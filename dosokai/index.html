@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>同窓生ページ 試作</title>
-<meta name="claude:search" content="専門学校の卒業生（同窓生）向けページの試作。IDとパスワードの入力画面から入り（試作のため何を入れても入れる）、同窓会や学院からのお知らせ、行事の出欠、勤務先や連絡先の変更、証明書の申し込み、求人と復職支援、卒業後の調査、後輩への協力を試せる。白地に深い青緑の帯の落ち着いた画面で、名前や内容はすべて架空の見本。">
+<meta name="claude:search" content="専門学校の卒業生（同窓生）向けページの試作。IDとパスワードの入力画面から入り（試作のため何を入れても入れる）、同窓会や学院からのお知らせ、行事の出欠、勤務先や連絡先の変更、証明書の申し込み、求人と復職支援、卒業後の調査、後輩への協力を試せる。白地に深い青緑の帯の落ち着いた画面で、入力した内容は試作用の共有の台帳（Supabase）に保存され、行事の出席人数や調査の回答数はみんなの回答から数える。お知らせや求人は架空の見本。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
 <style>
@@ -73,11 +73,31 @@ nav button[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1;fo
 <script type="module">
 // 感想アンケート（Googleフォーム）。別のフォームに替えるときは、このURLだけ直す
 const FEEDBACK_URL='https://docs.google.com/forms/d/e/1FAIpQLScHJZfhEK7mlx5OQVBiK0plFbmnWwU-1qwo0-1BLupBRwmNSg/viewform';
+// ===== 共有の台帳：Supabase（学院ポータルと同じ docs の台帳。同窓生は col='dosokai_members' に1人1件）=====
+// key は公開用の anon（publishable）の鍵だけを入れる。service_role（secret）の鍵は絶対に入れない。
+const SUPA={url:'https://oqpdpmpajlovnanevsvu.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9xcGRwbXBhamxvdm5hbmV2c3Z1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwODgxNTUsImV4cCI6MjExMjY2NDE1NX0.Tn-r374lZQaj-8mKZ-gpRJOCS75TxSSAwssRAp2tPjA'};
+const COL='dosokai_members';
+const sbH=x=>({apikey:SUPA.key,Authorization:'Bearer '+SUPA.key,'Content-Type':'application/json',...x});
+async function sbFetch(path,opt){const r=await fetch(SUPA.url+'/rest/v1/'+path,opt);if(!r.ok)throw new Error(r.status+' '+await r.text());return r}
+async function sbList(){return (await (await sbFetch(`docs?select=data&col=eq.${COL}`,{headers:sbH()})).json()).map(x=>x.data).filter(Boolean)}
+// data の中にも id を入れておく（学院ポータルが台帳を読み直すとき、id で1件を見分けるため）
+async function sbPut(o){await sbFetch('docs?on_conflict=col,id',{method:'POST',headers:sbH({Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify([{col:COL,id:o.id,ord:o.ord||Date.now(),data:o,updated_at:new Date().toISOString()}])})}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const st={view:'top',in:false,att:{},certs:[{kind:'卒業証明書',n:1,date:'2026-11-18',status:'発行済み（郵送）'}],fav:{}};
+const st={view:'top',in:false,me:null,all:[]};
+const today=()=>{const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`};
+// はじめて入った人の記録（中身は架空の見本）
+const blank=uid=>({id:uid,ord:Date.now(),att:{},fav:{},certs:[{kind:'卒業証明書',n:1,date:'2026-11-18',status:'発行済み（郵送）'}],
+  profile:{name:'中山 遥（見本）',kyusei:'',menkyo:'登録済み',addr:'',mail:'',tel:'',now:'歯科診療所に勤務',work:'あおぞら歯科クリニック（見本）',c_mail:'1',c_post:'',c_job:'1',c_share:''},survey:null,support:null});
+const P=()=>st.me.profile;
+const v=(o,k)=>`value="${esc((o||{})[k])}"`;
+const ck=(o,k)=>(o||{})[k]?'checked':'';
+const opt=(o,k,a)=>a.map(x=>`<option ${(o||{})[k]===x?'selected':''}>${esc(x)}</option>`).join('');
+const sent=o=>o&&o.date?`<p class="small"><span class="badge ok">${esc(o.date)} に送りました</span> 直して送り直すこともできます。</p>`:'';
+async function store(){st.me.updated=today();await sbPut(st.me)}
+async function refresh(){try{const a=await sbList();st.all=a;const m=a.find(x=>x.id===st.me.id);if(m)st.me=m}catch(e){console.error(e)}}
 const NAV=[['home','お知らせ・行事'],['profile','登録情報'],['cert','証明書'],['jobs','求人・復職支援'],['survey','卒業後の調査'],['support','後輩への協力']];
-const note='<p class="small"><span class="badge warn">見本</span> 画面のイメージです。名前や内容は架空で、入力した内容は保存も送信もされません。実際の個人情報は入力しないでください。</p>';
+const note='<p class="small"><span class="badge warn">試作</span> お知らせ・求人などの名前や内容は架空です。入力した内容は<b>試作用の台帳に保存され、試している人みんなが見られます</b>。実際の個人情報は入力せず、架空の内容で試してください。</p>';
 const place='<p><b>この同窓生のページは、学院のホームページ上に置いてください。</b>（卒業生が、ホームページからそのまま入れるようにします）</p>';
 const ideas=a=>`<div class="card note"><h3>こんなことができると便利</h3><ul class="ideas">${a.map(i=>`<li>${i}</li>`).join('')}</ul><p class="muted small" style="margin:10px 0 0">「これは要る」「これは要らない」を、右上の「感想を送る」からお聞かせください。</p></div>`;
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.className='on';clearTimeout(tt);tt=setTimeout(()=>t.className='',2600)}
@@ -95,76 +115,86 @@ const V={
     ${ideas(['卒業のときに、在校生のIDをそのまま同窓生のIDに引き継ぐ','はじめて入る人は、卒業年と氏名・生年月日で本人確認をする','しばらく入っていない人には、年に1回、近況うかがいを送る'])}`},
 
   login(){return `<form class="card login" data-form="login" novalidate><h3>同窓生のページに入る</h3>
-    <p class="muted small">これは試作です。IDとパスワードは<b>何を入れても、空のままでも</b>入れます。実際の個人情報は入力しないでください。</p>
+    <p class="muted small">これは試作です。IDとパスワードは<b>何を入れても、空のままでも</b>入れます。同じIDで入ると、前に入れた内容が出ます（空のままだと、みんなで共有の見本の卒業生になります）。実際の個人情報は入力しないでください。</p>
     <label>ID（卒業時の学籍番号・メールアドレス）<input name="id" autocomplete="off" placeholder="例 sample@example.com"></label>
     <label>パスワード<input type="password" name="pw" autocomplete="off"></label>
     <button style="width:100%">入る</button>
     <p class="small" style="margin:14px 0 0"><button type="button" class="ghost" data-act="go" data-v="top" style="min-height:36px;padding:0 12px;font-size:14px">← 最初の画面に戻る</button></p></form>`},
 
-  home(){return `<div class="card"><h3>行事の出欠</h3>${note}${EVENTS.map(([id,d,t,p,dl])=>{const a=st.att[id];return `<div style="border-top:1px solid var(--line);padding:12px 0"><div class="meta">${d}・回答は${dl}${a?` <span class="badge ${a==='出席'?'ok':''}">${a}で回答済み</span>`:' <span class="badge warn">未回答</span>'}</div><p><b>${t}</b><br><span class="muted small">${p}</span></p>
+  home(){return `<div class="card"><h3>行事の出欠</h3>${note}${EVENTS.map(([id,d,t,p,dl])=>{const a=st.me.att[id],n=st.all.filter(m=>m.att&&m.att[id]==='出席').length;return `<div style="border-top:1px solid var(--line);padding:12px 0"><div class="meta">${d}・回答は${dl}・<span class="num">出席 ${n}人</span>${a?` <span class="badge ${a==='出席'?'ok':''}">${a}で回答済み</span>`:' <span class="badge warn">未回答</span>'}</div><p><b>${t}</b><br><span class="muted small">${p}</span></p>
       <div class="actions" style="margin-top:6px"><button class="${a==='出席'?'':'ghost'}" data-act="att" data-id="${id}" data-a="出席">出席</button><button class="${a==='欠席'?'':'ghost'}" data-act="att" data-id="${id}" data-a="欠席">欠席</button></div></div>`}).join('')}</div>
     <h3 class="sec">同窓会・学院からのお知らせ</h3>${POSTS.map(([d,w,t,b])=>`<article class="card"><div class="meta">${d}・${w}</div><h3>${t}</h3><p>${b}</p></article>`).join('')}
     ${ideas(['読んでいない人にだけ、もう一度お知らせを送れる','期（卒業年）ごとに、クラス会の案内を送れる','会報をPDFで読める（郵送を希望制にできる）','会費の納入状況を確認できる','研修会の受講の記録が残る'])}`},
 
-  profile(){return `<form class="card" data-form="noop" novalidate><h3>登録情報</h3>${note}
-    <div class="grid2"><label>氏名<input value="中山 遥（見本）"></label><label>旧姓<input placeholder="（あれば）"></label></div>
-    <div class="grid2"><label>卒業した期<input value="65期（2024年3月 卒業）" disabled></label><label>歯科衛生士免許<select><option>登録済み</option><option>申請中</option></select></label></div>
-    <label>住所<input placeholder="例 岡山県岡山市…"></label>
-    <div class="grid2"><label>メールアドレス<input placeholder="例 sample@example.com"></label><label>電話番号<input inputmode="tel" placeholder="例 090-0000-0000"></label></div>
-    <div class="grid2"><label>いまの状況<select><option>歯科診療所に勤務</option><option>病院に勤務</option><option>行政・施設などに勤務</option><option>離職中</option><option>その他</option></select></label><label>勤務先<input value="あおぞら歯科クリニック（見本）"></label></div>
+  profile(){const p=P();return `<form class="card" data-form="profile" novalidate><h3>登録情報</h3>${note}${st.me.profileDate?`<p class="small"><span class="badge ok">${esc(st.me.profileDate)} に届け出ました</span></p>`:''}
+    <div class="grid2"><label>氏名<input name="name" ${v(p,'name')}></label><label>旧姓<input name="kyusei" ${v(p,'kyusei')} placeholder="（あれば）"></label></div>
+    <div class="grid2"><label>卒業した期<input value="65期（2024年3月 卒業）" disabled></label><label>歯科衛生士免許<select name="menkyo">${opt(p,'menkyo',['登録済み','申請中'])}</select></label></div>
+    <label>住所<input name="addr" ${v(p,'addr')} placeholder="例 岡山県岡山市…"></label>
+    <div class="grid2"><label>メールアドレス<input name="mail" ${v(p,'mail')} placeholder="例 sample@example.com"></label><label>電話番号<input name="tel" ${v(p,'tel')} inputmode="tel" placeholder="例 090-0000-0000"></label></div>
+    <div class="grid2"><label>いまの状況<select name="now">${opt(p,'now',['歯科診療所に勤務','病院に勤務','行政・施設などに勤務','離職中','その他'])}</select></label><label>勤務先<input name="work" ${v(p,'work')}></label></div>
     <fieldset style="border:0;padding:0;margin:0 0 6px"><legend style="font-weight:700;font-size:15px;padding:0">学院・同窓会からの連絡</legend>
-      <label class="chk"><input type="checkbox" checked> メールで受け取る</label><label class="chk"><input type="checkbox"> 会報は郵送でも受け取る</label>
-      <label class="chk"><input type="checkbox" checked> 求人・復職支援の案内を受け取る</label><label class="chk"><input type="checkbox"> 同期の人に、勤務先を知らせてよい</label></fieldset>
-    <div class="actions"><button type="button" data-act="save">変更を届け出る</button></div></form>
+      <label class="chk"><input type="checkbox" name="c_mail" value="1" ${ck(p,'c_mail')}> メールで受け取る</label><label class="chk"><input type="checkbox" name="c_post" value="1" ${ck(p,'c_post')}> 会報は郵送でも受け取る</label>
+      <label class="chk"><input type="checkbox" name="c_job" value="1" ${ck(p,'c_job')}> 求人・復職支援の案内を受け取る</label><label class="chk"><input type="checkbox" name="c_share" value="1" ${ck(p,'c_share')}> 同期の人に、勤務先を知らせてよい</label></fieldset>
+    <div class="actions"><button>変更を届け出る</button></div></form>
     ${ideas(['住所や勤務先の変更を、本人がスマホから届け出る（はがきがいらない）','何を誰に知らせてよいかを、本人が選べる','連絡を受け取りたくない人は、自分で止められる','結婚などで姓が変わっても、同じ人として記録がつながる'])}`},
 
   cert(){return `<form class="card" data-form="cert" novalidate><h3>証明書の申し込み</h3>${note}
     <div class="grid2"><label>種類<select name="kind"><option>卒業証明書</option><option>成績証明書</option><option>単位修得証明書</option><option>修業証明書（英文）</option></select></label><label>通数<select name="n"><option>1</option><option>2</option><option>3</option></select></label></div>
-    <label>受け取り方<select><option>郵送</option><option>学院の窓口で受け取る</option></select></label>
-    <label>使いみち（任意）<input placeholder="例 転職先への提出"></label><button>申し込む</button></form>
-    <div class="card"><h3>これまでの申し込み</h3><div class="scroll"><table><thead><tr><th>申し込んだ日</th><th>種類</th><th>通数</th><th>状態</th></tr></thead><tbody>
-      ${st.certs.map(c=>`<tr><td class="num">${esc(c.date)}</td><td>${esc(c.kind)}</td><td class="num">${esc(c.n)}通</td><td><span class="badge ${c.status.startsWith('発行')?'ok':'warn'}">${esc(c.status)}</span></td></tr>`).join('')}</tbody></table></div></div>
+    <label>受け取り方<select name="how"><option>郵送</option><option>学院の窓口で受け取る</option></select></label>
+    <label>使いみち（任意）<input name="use" placeholder="例 転職先への提出"></label><button>申し込む</button></form>
+    <div class="card"><h3>これまでの申し込み</h3><div class="scroll"><table><thead><tr><th>申し込んだ日</th><th>種類</th><th>通数</th><th>受け取り方</th><th>状態</th></tr></thead><tbody>
+      ${st.me.certs.map(c=>`<tr><td class="num">${esc(c.date)}</td><td>${esc(c.kind)}</td><td class="num">${esc(c.n)}通</td><td>${esc(c.how||'郵送')}</td><td><span class="badge ${c.status.startsWith('発行')?'ok':'warn'}">${esc(c.status)}</span></td></tr>`).join('')}</tbody></table></div></div>
     ${ideas(['申し込みから発行までの状態が分かり、できあがると通知が届く','手数料の支払いもWebでできる','本人確認の書類を、スマホで撮って添えられる','電子の証明書（PDF）で受け取れる'])}`},
 
   jobs(){return `<div class="card"><h3>求人・復職支援</h3>${note}<p>学院に届いた求人のうち、卒業生も応募できるものです。医院名・条件は架空です。</p></div>
-    ${JOBS.map(([id,n,a,t,p,pt])=>`<article class="card"><div class="meta">${a} <span class="badge">${t}</span></div><div class="head"><h3>${n}</h3><button class="${st.fav[id]?'':'ghost'}" style="min-height:36px;padding:0 14px" data-act="fav" data-id="${id}" aria-pressed="${!!st.fav[id]}">${st.fav[id]?'★ 気になる':'☆ 気になる'}</button></div><p><b>${p}</b>　${pt}</p></article>`).join('')}
+    ${JOBS.map(([id,n,a,t,p,pt])=>`<article class="card"><div class="meta">${a} <span class="badge">${t}</span></div><div class="head"><h3>${n}</h3><button class="${st.me.fav[id]?'':'ghost'}" style="min-height:36px;padding:0 14px" data-act="fav" data-id="${id}" aria-pressed="${!!st.me.fav[id]}">${st.me.fav[id]?'★ 気になる':'☆ 気になる'}</button></div><p><b>${p}</b>　${pt}</p></article>`).join('')}
     <div class="card"><h3>しばらく仕事を離れていた方へ</h3><p>復職を考えている方に、次のような支援を案内します（見本）。</p><ul style="margin:0;padding-left:1.3em"><li>復職に向けた実技の研修（学院の実習室で、器具の扱いを確かめる）</li><li>見学だけでも受け入れる歯科医院の紹介</li><li>学院の就職担当への相談（平日 9:00〜17:00）</li><li>歯科医師会などの復職支援の窓口の案内</li></ul></div>
     ${ideas(['希望の地域・働き方を登録しておくと、合う求人が届いたときに知らせが来る','見学の申し込みを、学院を通して出せる','同じ医院に勤めている卒業生がいるかが分かる','卒業生の勤務先から、学院へ求人を出せる'])}`},
 
-  survey(){return `<form class="card" data-form="noop" novalidate><h3>卒業後の就業状況の調査</h3>${note}<p class="muted small">学校の評価や、奨学金・修学資金の報告に使います。3分ほどで終わります。</p>
-    <label>いまの就業の状況<select><option>歯科衛生士として勤務している</option><option>歯科以外の仕事をしている</option><option>仕事をしていない</option></select></label>
-    <label>勤務の形<select><option>正社員</option><option>パート・アルバイト</option><option>その他</option></select></label>
-    <label>卒業してから、勤務先は変わりましたか<select><option>変わっていない</option><option>1回変わった</option><option>2回以上変わった</option></select></label>
-    <label>在学中に、もっと学んでおきたかったこと（任意）<textarea rows="3"></textarea></label>
-    <div class="actions"><button type="button" data-act="save">回答を送る</button></div></form>
+  survey(){const o=st.me.survey,n=st.all.filter(m=>m.survey&&m.survey.date).length;return `<form class="card" data-form="survey" novalidate><h3>卒業後の就業状況の調査</h3>${note}<p class="muted small">学校の評価や、奨学金・修学資金の報告に使います。3分ほどで終わります。いままでに <span class="num">${n}人</span> が答えています。</p>${sent(o)}
+    <label>いまの就業の状況<select name="job">${opt(o,'job',['歯科衛生士として勤務している','歯科以外の仕事をしている','仕事をしていない'])}</select></label>
+    <label>勤務の形<select name="type">${opt(o,'type',['正社員','パート・アルバイト','その他'])}</select></label>
+    <label>卒業してから、勤務先は変わりましたか<select name="change">${opt(o,'change',['変わっていない','1回変わった','2回以上変わった'])}</select></label>
+    <label>在学中に、もっと学んでおきたかったこと（任意）<textarea name="wish" rows="3">${esc((o||{}).wish)}</textarea></label>
+    <div class="actions"><button>回答を送る</button></div></form>
     ${ideas(['答えていない人にだけ、もう一度お願いを送れる','結果は自動で集計され、年度ごとの推移が見られる','修学資金の返還免除の届けなど、提出物も同じしくみで集められる','回答の内容は、授業や実習の見直しに生かせる'])}`},
 
-  support(){return `<form class="card" data-form="noop" novalidate><h3>後輩への協力</h3>${note}<p>在校生の実習や就職に、力を貸していただける方を募っています。</p>
-    <label class="chk"><input type="checkbox"> 勤務先で、臨床実習を受け入れられる（院長に相談のうえ）</label>
-    <label class="chk"><input type="checkbox"> 勤務先の求人を、学院に出したい</label>
-    <label class="chk"><input type="checkbox"> 在校生の職場見学に応じられる</label>
-    <label class="chk"><input type="checkbox"> 在校生に、仕事の話をしてもよい（就職ガイダンス・座談会）</label>
-    <label class="chk"><input type="checkbox"> 国家試験の勉強の相談にのれる</label>
-    <label style="margin-top:12px">ひとこと（任意）<textarea rows="2"></textarea></label>
-    <div class="actions"><button type="button" data-act="save">学院に伝える</button></div></form>
+  support(){const o=st.me.support;return `<form class="card" data-form="support" novalidate><h3>後輩への協力</h3>${note}<p>在校生の実習や就職に、力を貸していただける方を募っています。</p>${sent(o)}
+    <label class="chk"><input type="checkbox" name="jisshu" value="1" ${ck(o,'jisshu')}> 勤務先で、臨床実習を受け入れられる（院長に相談のうえ）</label>
+    <label class="chk"><input type="checkbox" name="kyujin" value="1" ${ck(o,'kyujin')}> 勤務先の求人を、学院に出したい</label>
+    <label class="chk"><input type="checkbox" name="kengaku" value="1" ${ck(o,'kengaku')}> 在校生の職場見学に応じられる</label>
+    <label class="chk"><input type="checkbox" name="hanashi" value="1" ${ck(o,'hanashi')}> 在校生に、仕事の話をしてもよい（就職ガイダンス・座談会）</label>
+    <label class="chk"><input type="checkbox" name="kokushi" value="1" ${ck(o,'kokushi')}> 国家試験の勉強の相談にのれる</label>
+    <label style="margin-top:12px">ひとこと（任意）<textarea name="msg" rows="2">${esc((o||{}).msg)}</textarea></label>
+    <div class="actions"><button>学院に伝える</button></div></form>
     ${ideas(['申し出の内容が、学院の実習管理・就職管理につながる','在校生が、同じ地域や分野で働く先輩を探せる（先輩が同意した範囲で）','協力の記録が残り、お礼や次回のお願いがしやすい'])}`}
 };
 
 const ACT={
-  go(el){st.view=el.dataset.v;if(st.view==='login'&&st.in)st.view='home';render()},
-  view(el){st.view=el.dataset.v;render()},
-  att(el){st.att[el.dataset.id]=el.dataset.a;toast(el.dataset.a+'で回答しました（見本のため、送信はされません）');render(true)},
-  fav(el){st.fav[el.dataset.id]=!st.fav[el.dataset.id];render(true)},
-  save(){toast('見本の画面です。保存や送信はされません')},
-  logout(){st.in=false;st.view='top';render()}
+  async go(el){st.view=el.dataset.v;if(st.view==='login'&&st.in)st.view='home';render()},
+  async view(el){st.view=el.dataset.v;if(['home','survey'].includes(st.view))await refresh();render()},
+  async att(el){const id=el.dataset.id,a=el.dataset.a,old=st.me.att[id];st.me.att[id]=a;
+    try{await store();await refresh();toast(a+'で回答しました')}catch(e){console.error(e);st.me.att[id]=old;toast('送れませんでした。通信を確かめてください')}render(true)},
+  async fav(el){const id=el.dataset.id;st.me.fav[id]=!st.me.fav[id];render(true);
+    try{await store()}catch(e){console.error(e);st.me.fav[id]=!st.me.fav[id];render(true);toast('保存できませんでした。通信を確かめてください')}},
+  logout(){st.in=false;st.me=null;st.all=[];st.view='top';render()}
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(el)ACT[el.dataset.act](el)});
-document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.closest('[data-form]');if(!f)return;
-  if(f.dataset.form==='login'){st.in=true;st.view='home';toast('同窓生のページに入りました');render()}
-  if(f.dataset.form==='cert'){const d=Object.fromEntries(new FormData(f));const n=new Date();st.certs.unshift({kind:d.kind,n:d.n,date:`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`,status:'受付'});toast('申し込みました（見本のため、送信はされません）');render(true)}});
+const FORM={
+  async login(d){const uid=(d.id||'').trim().toLowerCase()||'sample';
+    const a=await sbList();st.all=a;st.me=a.find(x=>x.id===uid)||blank(uid);st.in=true;st.view='home';return '同窓生のページに入りました'},
+  async profile(d){st.me.profile={...st.me.profile,c_mail:'',c_post:'',c_job:'',c_share:'',...d};st.me.profileDate=today();await store();return '登録情報の変更を届け出ました'},
+  async cert(d){st.me.certs.unshift({kind:d.kind,n:d.n,how:d.how,use:d.use||'',date:today(),status:'受付'});await store();return '申し込みました'},
+  async survey(d){st.me.survey={...d,date:today()};await store();await refresh();return '回答を送りました。ご協力ありがとうございます'},
+  async support(d){st.me.support={...d,date:today()};await store();return '学院に伝えました。ありがとうございます'}
+};
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target.closest('[data-form]');if(!f||!FORM[f.dataset.form])return;
+  const k=f.dataset.form,btn=f.querySelector('button:not([type=button])'),back=st.me&&JSON.stringify(st.me);if(btn)btn.disabled=true;
+  try{const m=await FORM[k](Object.fromEntries(new FormData(f)));toast(m);render(k!=='login')}
+  catch(err){console.error(err);if(back)st.me=JSON.parse(back);if(btn)btn.disabled=false;toast(k==='login'?'台帳を読み込めませんでした。通信を確かめてください':'送れませんでした。通信を確かめてください')}});
 
 function render(keep){
-  $('#who').innerHTML=(st.in?'<span>中山 遥（65期・見本）</span><button data-act="logout">ログアウト</button>':'')+`<a href="${FEEDBACK_URL}" target="_blank" rel="noopener">感想を送る</a>`;
+  $('#who').innerHTML=(st.in?`<span>${esc(P().name||st.me.id)}（65期）</span><button data-act="logout">ログアウト</button>`:'')+`<a href="${FEEDBACK_URL}" target="_blank" rel="noopener">感想を送る</a>`;
   $('#nav').innerHTML=st.in?NAV.map(([v,l])=>`<button data-act="view" data-v="${v}" ${st.view===v?'aria-current="page"':''}>${l}</button>`).join(''):'';
   if(!st.in&&st.view!=='login')st.view='top';
   $('#main').innerHTML=V[st.view]();if(!keep)scrollTo(0,0);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>WEB出願 試作</title>
-<meta name="claude:search" content="専門学校の受験生向けWEB出願ページの試作。入試日程を見て、メールアドレスとパスワードの入力画面から入り（試作のため何を入れても入れる）、基本情報・志望動機・写真と書類・検定料・確認の5つの手順を進め、出願後のマイページで受験票や合否の表示を確かめられる。白地に深い青緑の帯の落ち着いた画面で、入力した内容は保存も送信もされない見本。">
+<meta name="claude:search" content="専門学校の受験生向けWEB出願ページの試作。入試日程を見て、メールアドレスとパスワードの入力画面から入り（試作のため何を入れても入れる）、基本情報・志望動機・写真と書類・検定料・確認の5つの手順を進め、出願後のマイページで受験番号の入った受験票を確かめられる。白地に深い青緑の帯の落ち着いた画面で、入力した内容は試作用の共有の台帳（Supabase）に保存され、同じメールアドレスで入ると続きから進められる。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
 <style>
@@ -65,12 +65,36 @@ td{border-bottom:1px solid var(--line);padding:10px}
 <script type="module">
 // 感想アンケート（Googleフォーム）。別のフォームに替えるときは、このURLだけ直す
 const FEEDBACK_URL='https://docs.google.com/forms/d/e/1FAIpQLScHJZfhEK7mlx5OQVBiK0plFbmnWwU-1qwo0-1BLupBRwmNSg/viewform';
+// ===== 共有の台帳：Supabase（学院ポータルと同じ docs の台帳。出願は col='shutsugan_apps' に1人1件）=====
+// key は公開用の anon（publishable）の鍵だけを入れる。service_role（secret）の鍵は絶対に入れない。
+const SUPA={url:'https://oqpdpmpajlovnanevsvu.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9xcGRwbXBhamxvdm5hbmV2c3Z1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwODgxNTUsImV4cCI6MjExMjY2NDE1NX0.Tn-r374lZQaj-8mKZ-gpRJOCS75TxSSAwssRAp2tPjA'};
+const COL='shutsugan_apps';
+const sbH=x=>({apikey:SUPA.key,Authorization:'Bearer '+SUPA.key,'Content-Type':'application/json',...x});
+async function sbFetch(path,opt){const r=await fetch(SUPA.url+'/rest/v1/'+path,opt);if(!r.ok)throw new Error(r.status+' '+await r.text());return r}
+async function sbGet(id){const a=await (await sbFetch(`docs?select=data&col=eq.${COL}&id=eq.${encodeURIComponent(id)}`,{headers:sbH()})).json();return a[0]?a[0].data:null}
+async function sbList(col=COL){return (await (await sbFetch(`docs?select=data&col=eq.${col}`,{headers:sbH()})).json()).map(x=>x.data).filter(Boolean)}
+// data の中にも id を入れておく（学院ポータルが台帳を読み直すとき、id で1件を見分けるため）
+async function sbPut(o,col=COL){await sbFetch('docs?on_conflict=col,id',{method:'POST',headers:sbH({Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify([{col,id:o.id,ord:o.ord||Date.now(),data:o,updated_at:new Date().toISOString()}])})}
+// 学院ポータルの「メール通知」で「WEB出願が届いたとき」を選んだ専任・事務に、通知の記録を残す（試作のため、実際のメールは送らない）
+async function notifyStaff(subject){const ms=await sbList('mailSettings');const when=new Date().toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  for(const r of ms)if(r.email&&(r.kinds||[]).includes('shutsugan')){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    await sbPut({id,to:r.email,who:'専任教員・事務',subject,kind:'shutsugan',when,at:new Date().toISOString()},'mailLog')}}
+
 const $=s=>document.querySelector(s);
-const st={view:'top',step:1,in:false};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st={view:'top',step:1,in:false,uid:'',app:null};
 const STEPS=['基本情報','志望動機・自己PR','写真・書類','検定料','確認'];
-const note='<p class="small"><span class="badge warn">見本</span> 画面のイメージです。入試日程・検定料・学費は学院ホームページの情報ですが、受験番号や状態などは見本です。入力した内容は保存も送信もされません。実際の個人情報は入力しないでください。</p>';
+// 入試区分・試験日・試験内容
+const KUBUN=[['一般 B日程（2/13）','2月13日（土）','小論文・国語（現代文）・面接'],['指定校推薦（10/10）','10月10日（土）','口頭試問・面接'],['一般推薦（11/7）','11月7日（土）','小論文・面接'],['一般 A日程（12/12）','12月12日（土）','小論文・国語（現代文）・面接']];
+const note='<p class="small"><span class="badge warn">試作</span> 入試日程・検定料・学費は学院ホームページの情報です。入力した内容は<b>試作用の台帳に保存され、試している人みんなが見られます</b>。実際の個人情報は入力せず、架空の内容で試してください。</p>';
 const HP='<span class="badge ok">ホームページより</span>';
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.className='on';clearTimeout(tt);tt=setTimeout(()=>t.className='',2600)}
+const today=()=>{const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`};
+const F=()=>st.app.f;
+const val=k=>`value="${esc(F()[k])}"`;
+const opts=(k,a)=>a.map(o=>`<option ${F()[k]===o?'selected':''}>${esc(o)}</option>`).join('');
+const blank=uid=>({id:uid,status:'入力中',step:1,ord:Date.now(),f:{kubun:KUBUN[0][0],oc:'参加した',pay:'銀行振込'}});
+const kubunOf=k=>KUBUN.find(x=>x[0]===k)||KUBUN[0];
 
 const V={
   top(){return `<div class="card note"><h3>WEB出願のページ（試作）</h3>${note}<p>受験を考えている方が、スマホやパソコンから出願できるページの見本です。在校生・教職員のポータルとは、入口を分けています。</p><p><b>このWEB出願のページは、学院のホームページやSNS上に置いてください。</b>（受験を考えている方が、ホームページやSNSの案内からそのまま出願に進めるようにします）</p></div>
@@ -109,7 +133,7 @@ const V={
     <div class="card"><h3>お問い合わせ ${HP}</h3><p>岡山高等歯科衛生専門学院　TEL 086-223-0202　FAX 086-233-4363<br>〒700-0813 岡山市北区石関町1-5 岡山県歯科医師会館内5階</p><p class="muted small">路面電車「城下」から徒歩3分／岡山駅から徒歩15分</p></div>${ideas()}`},
 
   login(){return `<form class="card login" data-form="login" novalidate><h3>マイページに入る</h3>
-    <p class="muted small">これは試作です。メールアドレスとパスワードは<b>何を入れても、空のままでも</b>入れます。実際の個人情報は入力しないでください。</p>
+    <p class="muted small">これは試作です。メールアドレスとパスワードは<b>何を入れても、空のままでも</b>入れます。同じメールアドレスで入ると、前に入力した続きから進められます（空のままだと、みんなで共有の見本の受験生になります）。実際の個人情報は入力しないでください。</p>
     <label>メールアドレス<input name="id" autocomplete="off" placeholder="例 sample@example.com"></label>
     <label>パスワード<input type="password" name="pw" autocomplete="off"></label>
     <button style="width:100%">入る</button>
@@ -117,43 +141,44 @@ const V={
 
   form(){const s=st.step;
     const body=[
-      `<div class="grid2"><label>入試区分<select><option>一般 B日程（2/13）</option><option>指定校推薦（10/10）</option><option>一般推薦（11/7）</option><option>一般 A日程（12/12）</option></select></label><label>氏名<input placeholder="例 岡山 花子（見本）"></label></div>
-       <div class="grid2"><label>フリガナ<input placeholder="例 オカヤマ ハナコ"></label><label>生年月日<input type="date"></label></div>
-       <div class="grid2"><label>出身校（卒業見込みを含む）<input placeholder="例 ○○高等学校"></label><label>電話番号<input inputmode="tel" placeholder="例 090-0000-0000"></label></div>
-       <label>住所<input placeholder="例 岡山県岡山市…"></label>`,
-      `<label>志望動機（800字まで）<textarea rows="5" placeholder="歯科衛生士を目指した理由、本学院を選んだ理由など"></textarea></label>
-       <label>自己PR（400字まで）<textarea rows="3" placeholder="がんばってきたこと、得意なことなど"></textarea></label>
-       <label>オープンキャンパスに参加しましたか<select><option>参加した</option><option>参加していない</option></select></label>`,
+      `<div class="grid2"><label>入試区分<select name="kubun">${opts('kubun',KUBUN.map(x=>x[0]))}</select></label><label>氏名<input name="name" ${val('name')} placeholder="例 岡山 花子（架空）"></label></div>
+       <div class="grid2"><label>フリガナ<input name="kana" ${val('kana')} placeholder="例 オカヤマ ハナコ"></label><label>生年月日<input type="date" name="birth" ${val('birth')}></label></div>
+       <div class="grid2"><label>出身校（卒業見込みを含む）<input name="school" ${val('school')} placeholder="例 ○○高等学校"></label><label>電話番号<input name="tel" ${val('tel')} inputmode="tel" placeholder="例 090-0000-0000"></label></div>
+       <label>住所<input name="addr" ${val('addr')} placeholder="例 岡山県岡山市…"></label>`,
+      `<label>志望動機（800字まで）<textarea name="motive" maxlength="800" rows="5" placeholder="歯科衛生士を目指した理由、本学院を選んだ理由など">${esc(F().motive)}</textarea></label>
+       <label>自己PR（400字まで）<textarea name="pr" maxlength="400" rows="3" placeholder="がんばってきたこと、得意なことなど">${esc(F().pr)}</textarea></label>
+       <label>オープンキャンパスに参加しましたか<select name="oc">${opts('oc',['参加した','参加していない'])}</select></label>`,
       `<p style="margin:0;font-weight:700;font-size:15px">顔写真</p><div class="drop">ここに写真を入れる（見本のため、選べません）<br>スマホで撮った写真をそのまま使えます</div>
        <p style="margin:0;font-weight:700;font-size:15px">提出書類の画像（調査書・卒業証明書など）</p><div class="drop">ここに書類の画像を入れる（見本のため、選べません）</div>
        <p class="muted small">調査書の原本は、高校から学院へ郵送してもらいます。届いたかどうかは、マイページで分かります。</p>`,
       `<p><b>入学検定料　15,000円</b>（学院ホームページより。指定校推薦は免除、姉妹が在籍・姉妹や母親が卒業生の場合は10,000円）</p>
        <p class="muted small">今は郵便普通為替で納めています。WEB出願にするときの納め方の案です。</p>
-       <label class="chk"><input type="radio" name="pay" checked> 銀行振込（振込先は、出願後にマイページとメールでお知らせします）</label>
-       <label class="chk"><input type="radio" name="pay"> オンライン決済（クレジットカード・コンビニ払い）</label>
+       <label class="chk"><input type="radio" name="pay" value="銀行振込" ${F().pay!=='オンライン決済'?'checked':''}> 銀行振込（振込先は、出願後にマイページとメールでお知らせします）</label>
+       <label class="chk"><input type="radio" name="pay" value="オンライン決済" ${F().pay==='オンライン決済'?'checked':''}> オンライン決済（クレジットカード・コンビニ払い）</label>
        <p class="muted small" style="margin-top:10px">入金が確認できると、マイページの「検定料」が「入金を確認」に変わります。</p>`,
-      `<p>入力した内容を確かめて、「出願する」を押します。</p><div class="scroll"><table><tbody>
-       <tr><td class="muted">入試区分</td><td>一般 B日程（2/13）</td></tr><tr><td class="muted">氏名</td><td>（入力した内容がここに出ます）</td></tr>
-       <tr><td class="muted">顔写真・書類</td><td><span class="badge ok">添付あり</span></td></tr><tr><td class="muted">検定料</td><td>銀行振込</td></tr></tbody></table></div>
-       <label class="chk" style="margin-top:10px"><input type="checkbox"> 募集要項と、個人情報の取り扱いを確認しました</label>`
+      `<p>入力した内容を確かめて、「出願する」を押します。直したいところは「戻る」で直せます。</p><div class="scroll"><table><tbody>
+       ${[['入試区分','kubun'],['氏名','name'],['フリガナ','kana'],['生年月日','birth'],['出身校','school'],['電話番号','tel'],['住所','addr'],['志望動機','motive'],['自己PR','pr'],['オープンキャンパス','oc'],['検定料の納め方','pay']].map(([l,k])=>`<tr><td class="muted">${l}</td><td style="white-space:pre-wrap">${F()[k]?esc(F()[k]):'<span class="badge warn">未入力</span>'}</td></tr>`).join('')}
+       <tr><td class="muted">顔写真・書類</td><td><span class="badge">試作のため添付なし</span></td></tr></tbody></table></div>
+       <label class="chk" style="margin-top:10px"><input type="checkbox" name="agree" value="1"> 募集要項と、個人情報の取り扱いを確認しました</label>`
     ][s-1];
-    return `<div class="card"><h3>出願の入力</h3>${note}
+    return `<div class="card"><h3>出願の入力</h3>${note}${st.app.status!=='入力中'?`<p class="small"><span class="badge ok">出願済み</span> 受験番号 ${esc(st.app.no)}。直して「出願する」を押すと、出願内容が新しくなります。</p>`:''}
       <ol class="steps">${STEPS.map((t,i)=>`<li class="${i+1===s?'on':i+1<s?'done':''}">${i+1} ${t}</li>`).join('')}</ol>
-      <form data-form="noop" novalidate>${body}</form>
+      <form data-form="app" id="appform" novalidate>${body}</form>
       <div class="actions">${s>1?'<button class="ghost" data-act="step" data-d="-1">戻る</button>':''}<button class="ghost" data-act="save">途中で保存する</button>
       ${s<5?'<button data-act="step" data-d="1">次へ進む</button>':'<button data-act="submit">出願する</button>'}</div></div>`},
 
-  my(){return `<div class="card"><h3>マイページ</h3>${note}<div class="scroll"><table><thead><tr><th>項目</th><th>状態</th><th>次にすること</th></tr></thead><tbody>
-      <tr><td>出願内容</td><td><span class="badge ok">受付済み</span></td><td>—</td></tr>
-      <tr><td>提出書類</td><td><span class="badge warn">調査書が未着</span></td><td>高校から郵送（2/5 必着）</td></tr>
-      <tr><td>検定料</td><td><span class="badge ok">入金を確認</span></td><td>—</td></tr>
+  my(){const a=st.app,k=kubunOf(a.f.kubun);return `<div class="card"><h3>マイページ</h3>${note}<p>${esc(a.f.name||'（氏名 未入力）')} さん　<span class="muted small">出願日 ${esc(a.date)}</span></p><div class="scroll"><table><thead><tr><th>項目</th><th>状態</th><th>次にすること</th></tr></thead><tbody>
+      <tr><td>出願内容</td><td><span class="badge ok">${esc(a.status)}</span> ${a.check==='確認済み'?'<span class="badge ok">学院が確認しました</span>':'<span class="badge">学院の確認待ち</span>'}</td><td>—</td></tr>
+      <tr><td>提出書類</td><td>${a.docs==='受領'?'<span class="badge ok">調査書を受け取りました</span>':'<span class="badge warn">調査書が未着</span>'}</td><td>${a.docs==='受領'?'—':'高校から郵送（願書受付の締切まで）'}</td></tr>
+      <tr><td>検定料</td><td>${a.fee==='入金を確認'?'<span class="badge ok">入金を確認</span>':'<span class="badge warn">入金待ち</span>'}</td><td>${a.fee==='入金を確認'?'—':esc(a.f.pay)+'で 15,000円'}</td></tr>
       <tr><td>受験票</td><td><span class="badge ok">表示中</span></td><td>当日、この画面か印刷を持参</td></tr>
-      <tr><td>合否</td><td><span class="badge">試験のあと1週間以内に表示</span></td><td>合格後、入学手続きへ</td></tr></tbody></table></div>
+      <tr><td>合否</td><td>${a.result==='合格'?'<span class="badge ok">合格</span>':a.result==='不合格'?'<span class="badge warn">不合格</span>':'<span class="badge">試験のあと1週間以内に表示</span>'}</td><td>${a.result==='合格'?'入学手続きの案内をお待ちください':'合格後、入学手続きへ'}</td></tr></tbody></table></div>
+      ${a.msg?`<p><b>学院から</b><br><span style="white-space:pre-wrap">${esc(a.msg)}</span></p>`:''}
       <div class="actions"><button class="ghost" data-act="edit">出願内容を見直す</button></div></div>
-    <div class="card"><h3>受験票（見本）</h3><div class="ticket"><span class="muted small">一般 B日程　受験番号（見本）</span><span class="no num">1023</span>
-      <span>試験日　2月13日（土）　受付の時刻は見本</span><span>会場　本学院（岡山県歯科医師会館内）</span><span>試験内容　小論文・国語（現代文）・面接</span><span class="muted small">持ち物：受験票（この画面でも可）、筆記用具</span></div></div>
-    <div class="card"><h3>学院からのお知らせ</h3><p class="muted small">1/22（見本）</p><p>出願を受け付けました。調査書が届きましたら、マイページでお知らせします。</p>
-      <p class="muted small">2/6（見本）</p><p>試験の1週間前です。会場までの行き方と、当日の流れをご案内します。</p></div>${ideas()}`}
+    <div class="card"><h3>受験票</h3><div class="ticket"><span class="muted small">${esc(k[0].replace(/（.*/,''))}　受験番号</span><span class="no num">${esc(a.no)}</span>
+      <span>試験日　${esc(k[1])}　受付の時刻は見本</span><span>会場　本学院（岡山県歯科医師会館内）</span><span>試験内容　${esc(k[2])}</span><span class="muted small">持ち物：受験票（この画面でも可）、筆記用具</span></div></div>
+    <div class="card"><h3>学院からのお知らせ</h3><p class="muted small">${esc(a.date)}</p><p>出願を受け付けました。調査書が届きましたら、マイページでお知らせします。</p>
+      <p class="muted small">試験の1週間前（見本）</p><p>会場までの行き方と、当日の流れをご案内します。</p></div>${ideas()}`}
 };
 function ideas(){return `<div class="card note"><h3>こんなことができると便利</h3><ul class="ideas">
   <li>顔写真や書類を、スマホで撮ってそのまま添付できる</li><li>途中まで入力して保存し、あとで続きから入力できる</li>
@@ -162,19 +187,38 @@ function ideas(){return `<div class="card note"><h3>こんなことができる�
   <li>入力のもれ・まちがいを、送信の前に知らせる</li><li>合否と入学手続きの案内も、マイページで受け取れる</li><li>資料請求・オープンキャンパスの申し込みも、同じマイページでできる</li></ul>
   <p class="muted small" style="margin:10px 0 0">「これは要る」「これは要らない」を、右上の「感想を送る」からお聞かせください。</p></div>`}
 
+// いま開いている手順の入力を、st.app.f に取り込む
+function collect(){const f=$('#appform');if(!f)return;const d=Object.fromEntries(new FormData(f));delete d.agree;Object.assign(F(),d)}
+// 受験生が入れた項目だけを書き込む（学院が付けた「書類・検定料・合否・確認」は消さない）
+const MINE=['id','ord','f','step','status','no','date','updated','check','changed'];
+async function store(){st.app.step=st.step;st.app.updated=today();const cur=(await sbGet(st.app.id))||{};const o={...cur};for(const k of MINE)if(k in st.app)o[k]=st.app[k];st.app=o;await sbPut(o)}
 const ACT={
-  go(el){st.view=el.dataset.v;if(st.view==='login'&&st.in)st.view='my';render()},
-  step(el){st.step=Math.min(5,Math.max(1,st.step+Number(el.dataset.d)));render()},
-  save(){toast('見本の画面です。保存はされません')},
-  submit(){st.view='my';toast('出願しました（見本のため、送信はされません）');render()},
+  go(el){st.view=el.dataset.v;if(st.view==='login'&&st.in)st.view=st.app.status==='入力中'?'form':'my';render()},
+  step(el){collect();st.step=Math.min(5,Math.max(1,st.step+Number(el.dataset.d)));render()},
+  async save(){collect();try{await store();toast('途中まで保存しました。同じメールアドレスで入ると続きから進められます')}catch(e){console.error(e);toast('保存できませんでした。通信を確かめてください')}},
+  async submit(el){const ok=$('#appform input[name=agree]')?.checked;collect();
+    if(!ok){toast('「募集要項と、個人情報の取り扱いを確認しました」に印をつけてください');return}
+    if(!F().name){toast('氏名が入っていません。「戻る」で基本情報に戻って入れてください');return}
+    el.disabled=true;
+    try{const first=st.app.status==='入力中';
+      if(first){const all=await sbList();st.app.no=String(1001+all.filter(x=>x&&x.no).length);st.app.date=today()}
+      st.app.status='受付済み';st.app.check='未確認';st.app.changed=!first;await store();
+      try{await notifyStaff(`${first?'WEB出願が届きました':'WEB出願の内容が直されました'}（${kubunOf(F().kubun)[0]}・受験番号 ${st.app.no}・${F().name}）`)}catch(e){console.error(e)}
+      st.view='my';toast(first?'出願しました。学院の専任・事務に届きました':'出願内容を新しくしました。学院に知らせました');render()}
+    catch(e){console.error(e);el.disabled=false;toast('送れませんでした。通信を確かめてください')}},
   edit(){st.view='form';st.step=1;render()},
-  logout(){st.in=false;st.view='top';st.step=1;render()}
+  logout(){st.in=false;st.app=null;st.uid='';st.view='top';st.step=1;render()}
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(el)ACT[el.dataset.act](el)});
-document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.closest('[data-form]');if(f&&f.dataset.form==='login'){st.in=true;st.view='form';st.step=1;toast('マイページに入りました');render()}});
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target.closest('[data-form]');if(!f||f.dataset.form!=='login')return;
+  const btn=f.querySelector('button:not([type=button])');btn.disabled=true;
+  const uid=(new FormData(f).get('id')||'').trim().toLowerCase()||'sample@example.com';
+  try{st.app=(await sbGet(uid))||blank(uid)}catch(e){console.error(e);btn.disabled=false;toast('台帳を読み込めませんでした。通信を確かめてください');return}
+  st.uid=uid;st.in=true;st.step=st.app.step||1;st.view=st.app.status==='入力中'?'form':'my';
+  toast(st.app.status==='入力中'&&st.app.updated?'前に保存した続きから進めます':'マイページに入りました');render()});
 
 function render(){
-  $('#who').innerHTML=(st.in?'<span>受験生（見本）</span><button data-act="logout">ログアウト</button>':'')+`<a href="${FEEDBACK_URL}" target="_blank" rel="noopener">感想を送る</a>`;
+  $('#who').innerHTML=(st.in?`<span>${esc(st.uid)}</span><button data-act="logout">ログアウト</button>`:'')+`<a href="${FEEDBACK_URL}" target="_blank" rel="noopener">感想を送る</a>`;
   $('#main').innerHTML=V[st.view]();scrollTo(0,0);
 }
 render();
