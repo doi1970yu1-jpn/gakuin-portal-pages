@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WEB出願 試作</title>
+<meta name="claude:search" content="専門学校の受験生向けWEB出願ページの試作。入試日程を見て、メールアドレスとパスワードの入力画面から入り（試作のため何を入れても入れる）、基本情報・志望動機・写真と書類・検定料・確認の5つの手順を進め、出願後のマイページで受験票や合否の表示を確かめられる。白地に深い青緑の帯の落ち着いた画面で、入力した内容は保存も送信もされない見本。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f8f9,#0c1416);--card:light-dark(#fff,#142024);--ink:light-dark(#14262b,#e3eef0);--mut:light-dark(#5b6f74,#93a8ad);--line:light-dark(#d6e2e5,#2a3b40);--pri:light-dark(#0a5f73,#3fb3cc);--pri2:light-dark(#e3f1f4,#17323a);--acc:light-dark(#d4452c,#ff7a5e);--ok:light-dark(#1d7a55,#5fd3a2)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.25;margin:0 0 .5em;text-wrap:balance}h3{font-size:19px}
+.muted{color:var(--mut)}.num{font-variant-numeric:tabular-nums;white-space:nowrap}.small{font-size:14px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 20px;border:0;border-radius:10px;background:var(--pri);color:light-dark(#fff,#062026);font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--pri);border:1.5px solid var(--pri)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input:not([type=radio]):not([type=checkbox]),select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card)}
+header{background:var(--pri);color:light-dark(#fff,#062026);padding:18px max(5vw,16px)}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;max-width:860px;margin:auto}
+.brand b{display:block;font-size:22px;line-height:1.2}.brand span{font-size:13px;opacity:.85}
+.who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.who button{min-height:40px;padding:0 14px;background:transparent;color:inherit;border:1.5px solid currentColor}
+.who a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;background:light-dark(#fff,#062026);color:var(--pri);font-weight:700;text-decoration:none}
+main{max-width:860px;margin:0 auto;padding:18px max(5vw,16px) 64px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px clamp(16px,3vw,26px);margin:0 0 14px}
+.card.note{background:var(--pri2);border-color:transparent}
+.card p{margin:.3em 0 .6em}
+label{display:block;margin:0 0 14px;font-size:15px;font-weight:700}
+label>input,label>select,label>textarea{margin-top:6px;font-weight:400}
+label.chk{display:flex;gap:10px;align-items:center;font-weight:400;min-height:44px;margin:0}
+label.chk input{width:20px;height:20px;accent-color:var(--pri)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 12px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--pri2);color:var(--pri);white-space:nowrap}
+.badge.ok{background:light-dark(#e2f4ec,#143327);color:var(--ok)}.badge.warn{background:light-dark(#fbe8e4,#3a1d17);color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:700;border-bottom:1.5px solid var(--line);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:10px}
+.scroll{overflow-x:auto}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;padding:0;list-style:none;font-size:14px}
+.steps li{padding:4px 12px;border-radius:99px;background:var(--pri2);color:var(--pri);font-weight:700}
+.steps li.on{background:var(--pri);color:light-dark(#fff,#062026)}
+.steps li.done{opacity:.6}
+.drop{border:1.5px dashed var(--line);border-radius:10px;padding:16px;text-align:center;color:var(--mut);font-size:14px;margin:6px 0 14px}
+.ticket{border:2px solid var(--pri);border-radius:14px;padding:16px 18px;display:grid;gap:4px;max-width:420px}
+.ticket .no{font-size:34px;font-weight:700;letter-spacing:.1em;color:var(--pri);line-height:1.1}
+.ideas li{margin:0 0 6px}
+.login{max-width:440px;margin:0 auto 14px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;font-weight:700;transition:transform .25s;max-width:90vw;z-index:9}
+#toast.on{transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="top">
+  <div class="brand"><b>岡山高等歯科衛生専門学院</b><span>WEB出願（試作）</span></div>
+  <div class="who" id="who"></div>
+</div></header>
+<main id="main"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+// 感想アンケート（Googleフォーム）。別のフォームに替えるときは、このURLだけ直す
+const FEEDBACK_URL='https://docs.google.com/forms/d/e/1FAIpQLScHJZfhEK7mlx5OQVBiK0plFbmnWwU-1qwo0-1BLupBRwmNSg/viewform';
+const $=s=>document.querySelector(s);
+const st={view:'top',step:1,in:false};
+const STEPS=['基本情報','志望動機・自己PR','写真・書類','検定料','確認'];
+const note='<p class="small"><span class="badge warn">見本</span> 画面のイメージです。入試日程・検定料・学費は学院ホームページの情報ですが、受験番号や状態などは見本です。入力した内容は保存も送信もされません。実際の個人情報は入力しないでください。</p>';
+const HP='<span class="badge ok">ホームページより</span>';
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.className='on';clearTimeout(tt);tt=setTimeout(()=>t.className='',2600)}
+
+const V={
+  top(){return `<div class="card note"><h3>WEB出願のページ（試作）</h3>${note}<p>受験を考えている方が、スマホやパソコンから出願できるページの見本です。在校生・教職員のポータルとは、入口を分けています。</p><p><b>このWEB出願のページは、学院のホームページやSNS上に置いてください。</b>（受験を考えている方が、ホームページやSNSの案内からそのまま出願に進めるようにします）</p></div>
+    <div class="card"><h3>令和9年度 入試日程 ${HP}</h3><div class="scroll"><table><thead><tr><th>入試区分</th><th>願書受付（必着）</th><th>試験日</th><th>試験内容</th><th>合格発表</th><th></th></tr></thead><tbody>
+      <tr><td>指定校推薦（専願）</td><td class="num">9/14〜10/2</td><td class="num">10/10（土）</td><td>口頭試問・面接</td><td class="num">10/16（金）</td><td><span class="badge">終了</span></td></tr>
+      <tr><td>一般推薦（専願）</td><td class="num">10/14〜10/30</td><td class="num">11/7（土）</td><td>小論文・面接</td><td class="num">11/13（金）</td><td><span class="badge">終了</span></td></tr>
+      <tr><td>一般 A日程</td><td class="num">11/18〜12/4</td><td class="num">12/12（土）</td><td>小論文・国語（現代文）・面接</td><td class="num">12/18（金）</td><td><span class="badge warn">出願は締切</span></td></tr>
+      <tr><td>一般 B日程</td><td class="num">1/20〜2/5</td><td class="num">2/13（土）</td><td>小論文・国語（現代文）・面接</td><td>1週間以内に通知</td><td><span class="badge ok">1/20から受付</span></td></tr></tbody></table></div>
+      <p class="muted small">一般入試B日程は、定員に達した場合は行わないことがあります。試験会場は本学院（岡山県歯科医師会館内）です。受付の状態は、12月10日ごろを想定した見本です。</p>
+      <div class="actions"><button data-act="go" data-v="login">出願をはじめる</button><button class="ghost" data-act="go" data-v="login">マイページに入る</button></div></div>
+    <div class="card"><h3>出願の流れ</h3><ol style="margin:0;padding-left:1.4em"><li>メールアドレスを登録して、マイページを作る</li><li>基本情報・志望動機を入力する（途中で保存できる）</li><li>顔写真と書類の画像を添える</li><li>検定料を納める</li><li>マイページに受験票が出る（郵送はありません）</li></ol></div>
+    <div class="card"><h3>募集要項 ${HP}</h3><div class="scroll"><table><tbody>
+      <tr><td class="muted">課程・学科</td><td>歯科医療専門課程 歯科衛生科</td></tr>
+      <tr><td class="muted">修業年限</td><td>3年</td></tr>
+      <tr><td class="muted">募集人員</td><td>50名（女子）</td></tr>
+      <tr><td class="muted">受験資格</td><td>高等学校の卒業者または令和9年3月卒業見込みの者、ほか同等以上の学力があると認められた者</td></tr>
+      <tr><td class="muted">卒業後の特典</td><td>歯科衛生士国家試験の受験資格。「専門士（医療専門課程）」の称号</td></tr>
+      <tr><td class="muted">出願</td><td>入学検定料15,000円。今は、入学願書・調査書などを郵送（書留・速達）、検定料は郵便普通為替です。WEB出願にすると、このページから出せます。</td></tr></tbody></table></div></div>
+    <div class="card"><h3>学費の目安 ${HP}</h3><div class="scroll"><table><thead><tr><th></th><th>1年次</th><th>2年次</th><th>3年次</th></tr></thead><tbody>
+      <tr><td>入学金</td><td class="num">220,000円</td><td>—</td><td>—</td></tr>
+      <tr><td>授業料</td><td class="num">320,000円</td><td class="num">320,000円</td><td class="num">320,000円</td></tr>
+      <tr><td>実習費</td><td class="num">120,000円</td><td class="num">120,000円</td><td class="num">120,000円</td></tr>
+      <tr><td>諸経費</td><td class="num">約280,000円</td><td class="num">約161,000円</td><td class="num">約146,000円</td></tr></tbody></table></div>
+      <p class="muted small">授業料・実習費は4月と10月の2回に分けて納入。諸経費は教科書、器具材料費、制服、実習着、傷害保険料、学友会費など。</p></div>
+    <div class="card"><h3>入学前の支援制度 ${HP}</h3>
+      <p><b>入学検定料</b><br>指定校推薦入試の受験者は全額免除。姉妹が在籍、または姉妹・母親が卒業生の場合は10,000円。</p>
+      <p><b>入学金</b><br>指定校推薦入試の合格者は50,000円を減免。</p>
+      <p><b>高等教育の修学支援新制度</b><br>本学院は対象機関です。授業料・入学金の減免と給付奨学金（世帯収入などの要件あり）。</p>
+      <p><b>日本学生支援機構（JASSO）</b><br>第一種（無利息）・第二種（利息付）。高校3年生は高校で予約申込ができます。</p>
+      <p><b>国の教育ローン</b><br>日本政策金融公庫の公的な融資制度。350万円まで。</p></div>
+    <div class="card"><h3>体験入学・見学 ${HP}</h3><div class="scroll"><table><tbody>
+      <tr><td class="num">6/13（土）10:30〜14:00</td><td>体験実習あり</td></tr>
+      <tr><td class="num">7/25（土）10:30〜14:00</td><td>体験実習あり</td></tr>
+      <tr><td class="num">9/5（土）13:00〜14:00</td><td>入試説明会（体験実習はありません）</td></tr></tbody></table></div>
+      <p class="small">今年度のオープンスクールは終わりました。<b>個別見学</b>は、ご希望の日時に学院内をご案内します。</p></div>
+    <div class="card"><h3>お問い合わせ ${HP}</h3><p>岡山高等歯科衛生専門学院　TEL 086-223-0202　FAX 086-233-4363<br>〒700-0813 岡山市北区石関町1-5 岡山県歯科医師会館内5階</p><p class="muted small">路面電車「城下」から徒歩3分／岡山駅から徒歩15分</p></div>${ideas()}`},
+
+  login(){return `<form class="card login" data-form="login" novalidate><h3>マイページに入る</h3>
+    <p class="muted small">これは試作です。メールアドレスとパスワードは<b>何を入れても、空のままでも</b>入れます。実際の個人情報は入力しないでください。</p>
+    <label>メールアドレス<input name="id" autocomplete="off" placeholder="例 sample@example.com"></label>
+    <label>パスワード<input type="password" name="pw" autocomplete="off"></label>
+    <button style="width:100%">入る</button>
+    <p class="small" style="margin:14px 0 0"><button type="button" class="ghost" data-act="go" data-v="top" style="min-height:36px;padding:0 12px;font-size:14px">← 入試日程に戻る</button></p></form>`},
+
+  form(){const s=st.step;
+    const body=[
+      `<div class="grid2"><label>入試区分<select><option>一般 B日程（2/13）</option><option>指定校推薦（10/10）</option><option>一般推薦（11/7）</option><option>一般 A日程（12/12）</option></select></label><label>氏名<input placeholder="例 岡山 花子（見本）"></label></div>
+       <div class="grid2"><label>フリガナ<input placeholder="例 オカヤマ ハナコ"></label><label>生年月日<input type="date"></label></div>
+       <div class="grid2"><label>出身校（卒業見込みを含む）<input placeholder="例 ○○高等学校"></label><label>電話番号<input inputmode="tel" placeholder="例 090-0000-0000"></label></div>
+       <label>住所<input placeholder="例 岡山県岡山市…"></label>`,
+      `<label>志望動機（800字まで）<textarea rows="5" placeholder="歯科衛生士を目指した理由、本学院を選んだ理由など"></textarea></label>
+       <label>自己PR（400字まで）<textarea rows="3" placeholder="がんばってきたこと、得意なことなど"></textarea></label>
+       <label>オープンキャンパスに参加しましたか<select><option>参加した</option><option>参加していない</option></select></label>`,
+      `<p style="margin:0;font-weight:700;font-size:15px">顔写真</p><div class="drop">ここに写真を入れる（見本のため、選べません）<br>スマホで撮った写真をそのまま使えます</div>
+       <p style="margin:0;font-weight:700;font-size:15px">提出書類の画像（調査書・卒業証明書など）</p><div class="drop">ここに書類の画像を入れる（見本のため、選べません）</div>
+       <p class="muted small">調査書の原本は、高校から学院へ郵送してもらいます。届いたかどうかは、マイページで分かります。</p>`,
+      `<p><b>入学検定料　15,000円</b>（学院ホームページより。指定校推薦は免除、姉妹が在籍・姉妹や母親が卒業生の場合は10,000円）</p>
+       <p class="muted small">今は郵便普通為替で納めています。WEB出願にするときの納め方の案です。</p>
+       <label class="chk"><input type="radio" name="pay" checked> 銀行振込（振込先は、出願後にマイページとメールでお知らせします）</label>
+       <label class="chk"><input type="radio" name="pay"> オンライン決済（クレジットカード・コンビニ払い）</label>
+       <p class="muted small" style="margin-top:10px">入金が確認できると、マイページの「検定料」が「入金を確認」に変わります。</p>`,
+      `<p>入力した内容を確かめて、「出願する」を押します。</p><div class="scroll"><table><tbody>
+       <tr><td class="muted">入試区分</td><td>一般 B日程（2/13）</td></tr><tr><td class="muted">氏名</td><td>（入力した内容がここに出ます）</td></tr>
+       <tr><td class="muted">顔写真・書類</td><td><span class="badge ok">添付あり</span></td></tr><tr><td class="muted">検定料</td><td>銀行振込</td></tr></tbody></table></div>
+       <label class="chk" style="margin-top:10px"><input type="checkbox"> 募集要項と、個人情報の取り扱いを確認しました</label>`
+    ][s-1];
+    return `<div class="card"><h3>出願の入力</h3>${note}
+      <ol class="steps">${STEPS.map((t,i)=>`<li class="${i+1===s?'on':i+1<s?'done':''}">${i+1} ${t}</li>`).join('')}</ol>
+      <form data-form="noop" novalidate>${body}</form>
+      <div class="actions">${s>1?'<button class="ghost" data-act="step" data-d="-1">戻る</button>':''}<button class="ghost" data-act="save">途中で保存する</button>
+      ${s<5?'<button data-act="step" data-d="1">次へ進む</button>':'<button data-act="submit">出願する</button>'}</div></div>`},
+
+  my(){return `<div class="card"><h3>マイページ</h3>${note}<div class="scroll"><table><thead><tr><th>項目</th><th>状態</th><th>次にすること</th></tr></thead><tbody>
+      <tr><td>出願内容</td><td><span class="badge ok">受付済み</span></td><td>—</td></tr>
+      <tr><td>提出書類</td><td><span class="badge warn">調査書が未着</span></td><td>高校から郵送（2/5 必着）</td></tr>
+      <tr><td>検定料</td><td><span class="badge ok">入金を確認</span></td><td>—</td></tr>
+      <tr><td>受験票</td><td><span class="badge ok">表示中</span></td><td>当日、この画面か印刷を持参</td></tr>
+      <tr><td>合否</td><td><span class="badge">試験のあと1週間以内に表示</span></td><td>合格後、入学手続きへ</td></tr></tbody></table></div>
+      <div class="actions"><button class="ghost" data-act="edit">出願内容を見直す</button></div></div>
+    <div class="card"><h3>受験票（見本）</h3><div class="ticket"><span class="muted small">一般 B日程　受験番号（見本）</span><span class="no num">1023</span>
+      <span>試験日　2月13日（土）　受付の時刻は見本</span><span>会場　本学院（岡山県歯科医師会館内）</span><span>試験内容　小論文・国語（現代文）・面接</span><span class="muted small">持ち物：受験票（この画面でも可）、筆記用具</span></div></div>
+    <div class="card"><h3>学院からのお知らせ</h3><p class="muted small">1/22（見本）</p><p>出願を受け付けました。調査書が届きましたら、マイページでお知らせします。</p>
+      <p class="muted small">2/6（見本）</p><p>試験の1週間前です。会場までの行き方と、当日の流れをご案内します。</p></div>${ideas()}`}
+};
+function ideas(){return `<div class="card note"><h3>こんなことができると便利</h3><ul class="ideas">
+  <li>顔写真や書類を、スマホで撮ってそのまま添付できる</li><li>途中まで入力して保存し、あとで続きから入力できる</li>
+  <li>志望動機や自己PRなど、学院独自の項目を足せる</li><li>出願のあと、LINEやメールで次の手順を自動で案内する（途中でやめた人にも声をかける）</li>
+  <li>受験票はマイページに出るので、郵送がいらない</li><li>検定料は銀行振込を基本にし、オンライン決済も選べる</li>
+  <li>入力のもれ・まちがいを、送信の前に知らせる</li><li>合否と入学手続きの案内も、マイページで受け取れる</li><li>資料請求・オープンキャンパスの申し込みも、同じマイページでできる</li></ul>
+  <p class="muted small" style="margin:10px 0 0">「これは要る」「これは要らない」を、右上の「感想を送る」からお聞かせください。</p></div>`}
+
+const ACT={
+  go(el){st.view=el.dataset.v;if(st.view==='login'&&st.in)st.view='my';render()},
+  step(el){st.step=Math.min(5,Math.max(1,st.step+Number(el.dataset.d)));render()},
+  save(){toast('見本の画面です。保存はされません')},
+  submit(){st.view='my';toast('出願しました（見本のため、送信はされません）');render()},
+  edit(){st.view='form';st.step=1;render()},
+  logout(){st.in=false;st.view='top';st.step=1;render()}
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(el)ACT[el.dataset.act](el)});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.closest('[data-form]');if(f&&f.dataset.form==='login'){st.in=true;st.view='form';st.step=1;toast('マイページに入りました');render()}});
+
+function render(){
+  $('#who').innerHTML=(st.in?'<span>受験生（見本）</span><button data-act="logout">ログアウト</button>':'')+`<a href="${FEEDBACK_URL}" target="_blank" rel="noopener">感想を送る</a>`;
+  $('#main').innerHTML=V[st.view]();scrollTo(0,0);
+}
+render();
+</script>
+</body>
+</html>

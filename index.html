@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学院ポータル 試作</title>
+<meta name="claude:search" content="専門学校向けの学生・教職員ポータルの試作アプリ。IDとパスワードの入力画面から学生・教員・事務のいずれかで入り（試作のため何を入れても入れる）、時間割、出欠・成績照会（欠席・遅刻・早退は先生が授業後に報告し、専任・事務が確認）、届け出、シラバス、求人検索、授業評価、意見箱、相談窓口、学籍管理を操作できる。募集、入試、実習、模試、学納金、健康診断などは見本の画面を一覧から開ける。保護者の立場では出席率・成績・学院とのメッセージを、事務は保護者・学生とのやりとりやメール通知、実習の持ち物や宿題のやることリストの配信、年度替わり（入学・進級・卒業・退学）と先生の交代の手続き（見本）、成績一覧、学生ごとの書類PDFの保管を扱える。白地に澄んだ青の帯で、上の帯と挨拶にもも丸と犬のイラストが入った、親しみやすい校務システム風の画面。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<style>
+/* VOICE: 落ち着いた校務の道具。学生にも職員にも迷わせない
+   IDEA: 学校の掲示板と出席簿をそのまま画面にしたもの
+   PICTURE: 動く機能そのもの（掲示・出席コード・評価フォーム）
+   COLOUR/TYPE: 白地＋澄んだ青の帯、注意だけ朱色。帯にもも丸と犬、挨拶にもも丸。Zen Kaku Gothic New
+   LAYOUT: 上に帯とタブ、下に1カラムのカード。スマホでは表を縦積み */
+:root{color-scheme:light dark;--bg:light-dark(#f4f8ff,#0a1222);--card:light-dark(#fff,#111c31);--ink:light-dark(#0f1f3d,#e5edfb);--mut:light-dark(#53658a,#9fb2d4);--line:light-dark(#d3e0f5,#22355a);--pri:light-dark(#1a62d6,#6ea8ff);--pri2:light-dark(#e6effd,#15284d);--sky:light-dark(#cfe1fd,#1b3363);--acc:light-dark(#d4452c,#ff7a5e);--ok:light-dark(#1d7a55,#5fd3a2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.25;margin:0 0 .5em;text-wrap:balance}h3{font-size:19px}
+.muted{color:var(--mut)}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 20px;border:0;border-radius:10px;background:var(--pri);color:light-dark(#fff,#062026);font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--pri);border:1.5px solid var(--pri)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input:not([type=radio]):not([type=checkbox]),select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:linear-gradient(120deg,light-dark(#1557c4,#0d2554),light-dark(#2f86f0,#173d80));color:#fff;padding:16px max(5vw,16px) 0}
+.brand{display:flex;align-items:center;gap:12px}
+.pals{display:flex;flex:none}
+.pals img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:50%;padding:5px;box-shadow:0 0 0 3px rgb(255 255 255 / .35)}
+.pals img+img{margin-left:-10px;padding:8px}
+@media(max-width:600px){.pals img{width:44px;height:44px;padding:4px}.pals img+img{padding:6px}.brand b{font-size:19px}}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;max-width:1100px;margin:auto}
+.brand b{display:block;font-size:22px;line-height:1.2}.brand span{font-size:13px;opacity:.85}
+.who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.who button{min-height:40px;padding:0 14px;background:transparent;color:inherit;border:1.5px solid currentColor;opacity:.75}
+.who a.fb{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;background:light-dark(#fff,#062026);color:var(--pri);font-weight:700;text-decoration:none}
+.who a.fb:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.who button[aria-pressed=true]{opacity:1;background:light-dark(#fff,#062026);color:var(--pri)}
+nav{display:flex;gap:4px;overflow-x:auto;max-width:1100px;margin:14px auto 0;scrollbar-width:none}
+nav button{flex:none;background:transparent;color:#fff;border-radius:10px 10px 0 0;opacity:.8;font-weight:400}
+nav button[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1;font-weight:700}
+@media(min-width:760px){nav{flex-wrap:wrap;overflow:visible}nav button{border-radius:10px;margin-bottom:6px}nav button[aria-current=page]{border-radius:10px}header{padding-bottom:8px}}
+.modebar{max-width:1100px;margin:12px auto 0;padding:0 max(5vw,16px);font-size:13px;color:var(--mut)}
+</style>
+<header>
+  <div class="top">
+    <div class="brand"><span class="pals"><img src="img/momomaru.png" alt="もも丸"><img src="img/dog.png" alt="犬"></span><div><b>岡山高等歯科衛生専門学院</b><span>学生・教職員ポータル（試作）</span></div></div>
+    <div class="who" id="who"></div>
+  </div>
+  <nav id="nav" aria-label="メニュー"></nav>
+</header>
+<p class="modebar" id="modebar"></p>
+
+<style>
+main{max-width:1100px;margin:0 auto;padding:8px max(5vw,16px) 64px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px rgb(15 31 61 / .05);padding:20px clamp(16px,3vw,26px);margin:0 0 14px}
+.card.note{background:var(--pri2);border-color:transparent}
+.card p{margin:.3em 0 .6em}
+.meta{font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px}
+.sec{margin:26px 0 12px}
+label{display:block;margin:0 0 14px;font-size:15px;font-weight:700}
+label>input,label>select,label>textarea{margin-top:6px;font-weight:400}
+label.chk{display:flex;gap:10px;align-items:center;font-weight:400;min-height:44px;margin:0}
+label.chk input{width:20px;height:20px;accent-color:var(--pri)}
+label.inline{display:flex;gap:10px;align-items:center;margin:0;white-space:nowrap}label.inline select{width:auto;margin:0}
+fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:700;font-size:15px;margin-bottom:6px;padding:0}
+.head{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:10px}.head h3{margin:0}
+.actions,.filters{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.filters{margin:0 0 12px}.filters input{flex:1 1 220px}.filters select{flex:0 1 140px}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--pri2);color:var(--pri);white-space:nowrap}
+.badge.ok{background:light-dark(#e2f4ec,#143327);color:var(--ok)}.badge.warn{background:light-dark(#fbe8e4,#3a1d17);color:var(--acc)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+details.card summary{cursor:pointer;font-weight:700;display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:32px}
+details.card form{margin-top:16px}
+.rate{display:flex;gap:6px}.rate label{flex:1;margin:0}.rate input{position:absolute;opacity:0}
+.rate span{display:block;text-align:center;padding:9px 0;border:1.5px solid var(--line);border-radius:10px;font-weight:700}
+.rate input:checked+span{background:var(--pri);border-color:var(--pri);color:light-dark(#fff,#062026)}
+.rate input:focus-visible+span{outline:3px solid var(--acc)}
+.rate.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rate.roles span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:68px;padding:8px 6px;white-space:nowrap}
+.rate.roles span b{font-size:18px;line-height:1.2}
+.rate.roles span small{font-size:12.5px;font-weight:500;opacity:.8}
+.scale{display:flex;justify-content:space-between;font-size:13px;margin-top:2px}
+.reply{border-left:4px solid var(--pri);background:var(--pri2);padding:8px 14px;border-radius:0 10px 10px 0;margin-top:10px}.reply p{margin:0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:700;border-bottom:1.5px solid var(--line);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:10px}
+.mrow{display:flex;align-items:center;gap:10px}
+.meter{flex:1;height:10px;border-radius:99px;background:var(--pri2);overflow:hidden;min-width:60px}.meter i{display:block;height:100%;background:var(--pri)}.meter i.low{background:var(--acc)}
+.warn{color:var(--acc);font-weight:700}
+.score{max-width:110px;text-align:right}
+.codes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.codebox{border:1.5px dashed var(--line);border-radius:14px;padding:18px;text-align:center;display:grid;gap:8px;justify-items:center}
+.big{font-size:clamp(40px,8vw,60px);font-weight:700;letter-spacing:.12em;color:var(--pri);line-height:1;font-variant-numeric:tabular-nums}
+.bars>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;gap:12px;align-items:center;margin:8px 0;font-size:15px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end}
+.empty{text-align:center;color:var(--mut);padding:30px}
+.empty::before{content:"";display:block;width:60px;height:60px;margin:0 auto 8px;background:url(img/momomaru.png) center/contain no-repeat}
+.welcome{display:flex;gap:16px;align-items:center;background:linear-gradient(110deg,var(--pri2),var(--card) 70%);border-color:var(--sky)}
+.welcome img{width:clamp(64px,15vw,92px);height:auto;flex:none}
+.welcome h2{font-size:clamp(20px,4.5vw,26px);margin:0 0 4px}
+.welcome p{margin:0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;font-weight:700;transition:transform .25s;max-width:90vw;z-index:9}
+#toast.on{transform:translateX(-50%) translateY(0)}#toast.err{background:var(--acc);color:#fff}
+.login{max-width:420px;margin:30px auto}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px;margin-bottom:6px}
+.tile{display:flex;flex-direction:column;gap:2px;align-items:flex-start;justify-content:center;text-align:left;min-height:66px;height:auto;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-weight:700;line-height:1.35}
+button.tile:hover{border-color:var(--pri)}
+div.tile{opacity:.6}
+.tile small{font-weight:400;color:var(--mut);font-size:12px}
+.tile .badge{font-size:11px;padding:0 8px}
+table.vac select.vs{min-width:96px;min-height:38px;padding:4px 8px;font-weight:700}table.vac select.vs.ok{background:light-dark(#e2f4ec,#143327);color:var(--ok)}table.vac select.vs.ng{background:light-dark(#fbe8e4,#3a1d17);color:var(--acc)}table.vac td,table.vac th{white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0 0 14px}
+.kpi{background:var(--pri2);border-radius:12px;padding:10px 14px}.kpi b{display:block;font-size:22px;line-height:1.25}.kpi span{font-size:13px;color:var(--mut)}
+.scroll{overflow-x:auto}
+.tt{min-width:660px;font-size:14px}
+.tt th,.tt td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+.tt th small{display:block;font-weight:400}
+.tt td.ev{text-align:left;font-size:13px}
+.tt tr.we td{background:light-dark(#dcefe3,#173026)}
+.tt td.all{background:light-dark(#e4e8ea,#26353a);font-weight:700}
+.tt td.prac{color:var(--acc);font-weight:700}
+.tt tr.now td{border-top:2.5px solid var(--pri);border-bottom:2.5px solid var(--pri)}
+.sun{color:var(--acc)}.sat{color:var(--pri)}
+.todo{display:flex;flex-wrap:wrap;gap:8px}
+.todo button{min-height:40px;padding:0 14px;font-weight:400;background:var(--pri2);color:var(--ink)}
+.todo button b{color:var(--acc);margin-left:6px}
+.ideas li{margin:0 0 6px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:0;list-style:none;font-size:14px}
+.steps li{padding:4px 12px;border-radius:99px;background:var(--pri2);color:var(--pri);font-weight:700}
+.steps li.on{background:var(--pri);color:light-dark(#fff,#062026)}
+.drop{border:1.5px dashed var(--line);border-radius:10px;padding:14px;text-align:center;color:var(--mut);font-size:14px;margin:6px 0 14px}
+.alert{background:light-dark(#fdecea,#3a1612);border:2px solid var(--acc);border-radius:14px;padding:18px clamp(16px,3vw,24px);margin:0 0 14px}
+.alert h3{color:var(--acc);font-size:21px}
+.alert label{margin:10px 0 0}
+.safe{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.safe button:nth-child(n+2){background:var(--acc);color:#fff}
+.notices{border:2px solid var(--pri)}
+.nitem{border-top:1px solid var(--line);padding:10px 4px}
+.nitem summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:6px;align-items:center;list-style:none}
+.nitem summary::-webkit-details-marker{display:none}
+.nitem .ntitle{flex:1 1 55%}
+.nitem.unread .ntitle{font-weight:700}
+.nitem.imp{background:light-dark(#fff8f6,#2a1a17);border-radius:8px}
+.nitem p{margin:8px 0 0}
+.thread summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:6px;align-items:center;list-style:none}
+.thread summary::-webkit-details-marker{display:none}
+.chat{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.bub{max-width:88%;padding:10px 12px;border-radius:12px;background:light-dark(#f1f4f5,#23292b);border:1px solid var(--line)}
+.bub.me{align-self:flex-end;background:light-dark(#e6f2f3,#173236);border-color:var(--pri)}
+.bub p{margin:4px 0 0;white-space:pre-wrap}
+.bub .meta{font-size:13px}
+.reply{border-top:1px solid var(--line);padding-top:10px}
+.todocard.done{opacity:.7}
+.todocard label.chk span{line-height:1.4}
+.todocard input:checked+span{text-decoration:line-through;color:var(--mut)}
+.frow{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.frow:first-of-type{border-top:0}
+.pdfview{width:100%;height:70vh;border:1px solid var(--line);border-radius:10px}
+.btnlink{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:10px;background:var(--pri);color:light-dark(#fff,#062026);font-weight:700;text-decoration:none}
+.ok{color:var(--ok)}
+.backbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.backbar button{min-height:38px;padding:0 14px;font-size:14px}
+.card.flag{border:2px solid var(--acc);background:light-dark(#fff7f4,#24140f)}
+.card.flag h3{margin-top:0}
+.ystep{display:flex;gap:14px;align-items:flex-start}
+.ystep h3{margin:2px 0 4px}
+.yno{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--pri2);color:var(--pri)}
+.ystep.cur{border:2px solid var(--pri)}
+.ystep.cur .yno{background:var(--pri);color:light-dark(#fff,#062026)}
+.ystep.done{opacity:.75}
+.ystep.done .yno{background:light-dark(#e2f4ec,#143327);color:var(--ok)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--acc);display:inline-block;flex:none}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut);font-size:13px}.stack td:empty{display:none}.bars>div{grid-template-columns:minmax(0,1fr) auto}.bars .meter{grid-column:1/-1;grid-row:2}}
+</style>
+<main id="main"><p class="muted">読み込み中…</p></main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script type="module">
+{
+// ===== Firebaseに接続するときは、ここにFirebaseコンソールの設定を貼る（nullのままだとデモモード）=====
+const FIREBASE_CONFIG = null;
+/* 例:
+const FIREBASE_CONFIG = { apiKey:"...", authDomain:"xxx.firebaseapp.com", projectId:"xxx", appId:"..." };
+*/
+
+// 感想アンケート（Googleフォーム）。別のフォームに替えるときは、このURLだけ直す
+const FEEDBACK_URL='https://docs.google.com/forms/d/e/1FAIpQLScHJZfhEK7mlx5OQVBiK0plFbmnWwU-1qwo0-1BLupBRwmNSg/viewform';
+const FB_LINK=`<a class="fb" href="${FEEDBACK_URL}" target="_blank" rel="noopener">感想を送る</a>`;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=ymd(new Date());
+const $=s=>document.querySelector(s);
+const Q=['授業の内容は分かりやすかった','教材・資料は役に立った','臨床や国家試験に役立つと感じた'];
+const CATS=['施設・設備','授業・時間割','実習','学校生活','その他'];
+const STAT=['受付','検討中','対応済み'];
+const byDate=(a,b)=>String(b.date).localeCompare(String(a.date));
+
+// ===== サンプルデータ =====
+function seed(){
+  let x=11;const rnd=()=>((x=(x*16807)%2147483647)/2147483647);
+  const students=[['S001','山田 花子',1],['S002','佐々木 美咲',1],['S003','高橋 愛',1],['S004','井上 結衣',2],['S005','木村 七海',2],['S006','林 優花',2],['S007','清水 彩',3],['S008','森 千尋',3]]
+    .map(([id,name,grade])=>({id,name,grade,status:'在籍',admit:2027-grade}));
+  const courses=[{id:'C1',name:'歯科予防処置論',teacherId:'T01',teacher:'佐藤',gradesFinal:true},{id:'C2',name:'歯科保健指導論',teacherId:'T01',teacher:'佐藤',gradesFinal:false},{id:'C3',name:'臨床実習Ⅰ',teacherId:'T02',teacher:'中村',gradesFinal:false},{id:'C4',name:'口腔解剖学',teacherId:'T03',teacher:'小林',gradesFinal:false}];
+  const attendance=[],grades=[];
+  for(const s of students)for(const c of courses){
+    const abs=(s.id==='S001'&&c.id==='C4')?3:(s.id==='S005'&&c.id==='C2')?4:Math.floor(rnd()*2);
+    for(let i=0;i<12;i++){const d=new Date(2026,8,7+7*i);const date=ymd(d);
+      attendance.push({id:`${s.id}_${c.id}_${date}`,studentId:s.id,courseId:c.id,date,status:(i%4===1&&i/4<abs)||(abs>3&&i===10)?'欠席':'出席'});}
+    if(c.id==='C1')grades.push({id:`${s.id}_C1`,studentId:s.id,courseId:'C1',score:62+Math.floor(rnd()*34),final:true});
+    if(c.id==='C2'&&students.indexOf(s)<5)grades.push({id:`${s.id}_C2`,studentId:s.id,courseId:'C2',score:60+Math.floor(rnd()*35),final:false});
+  }
+  const ev=(n,base)=>Array.from({length:n},(_,i)=>({id:'E'+base+i,courseId:base,q1:3+Math.floor(rnd()*3),q2:2+Math.floor(rnd()*4),q3:3+Math.floor(rnd()*3),comment:['実技の動画がとても分かりやすかったです。','スケーリングの練習時間がもう少しほしいです。','','国試の過去問の解説が助かりました。','','資料の文字が小さくて見づらいことがありました。'][i%6]}));
+  return {students,courses,attendance,grades,
+    posts:[{id:'P00',title:'毎週水曜日は、本館前に「パンだパン」が来ます',body:'毎週水曜日に、パンの移動販売「パンだパン」が本館前に来ます。ぜひご利用ください。',author:'事務局',date:'2026-12-10'},
+           {id:'P0',title:'来週木曜日のキッチンカーは「プコチmini」',body:'12月17日（木）のキッチンカーは「プコチmini」です。お楽しみに！',author:'事務局',date:'2026-12-10'},
+           {id:'P1',title:'冬季休業中の実習室の開放について',body:'12月22日〜26日の10時〜16時、相互実習室を自主練習用に開放します。利用する人は前日までに担任へ申し出てください。',author:'教務課',date:'2026-12-08'},
+           {id:'P2',title:'インフルエンザ予防接種の証明書提出',body:'臨床実習に向けて、接種証明書の写しを12月18日までに事務室へ提出してください。',author:'事務局',date:'2026-12-03'},
+           {id:'P3',title:'第2回 国家試験模試の結果を返却しました',body:'3年生の模試結果を返却しました。分野別の得点は担任面談で確認します。',author:'3年担任',date:'2026-11-28'}],
+    'courses/C1/evaluations':ev(6,'C1'),'courses/C2/evaluations':ev(2,'C2'),
+    evalDone:[],attCodes:[],
+    opinions:[{id:'O1',cat:'施設・設備',body:'更衣室のロッカーが足りず、2人で1つを使っています。',anon:true,status:'対応済み',published:true,reply:'ご意見ありがとうございます。1月から更衣室にロッカーを12台増設します。',date:'2026-11-20'},
+              {id:'O2',cat:'授業・時間割',body:'実習の前日に筆記試験が重なる週が多いので、時間割を見直してほしいです。',anon:true,status:'検討中',published:true,reply:'教務会議で来年度の時間割を検討しています。決まり次第お知らせします。',date:'2026-12-01'},
+              {id:'O3',cat:'学校生活',body:'自習室を夜まで使えるようにしてほしいです。',anon:false,studentId:'S004',name:'井上 結衣',status:'受付',published:false,reply:'',date:'2026-12-09'}],
+    consults:[{id:'K1',studentId:'S004',name:'井上 結衣',to:'担任',body:'臨床実習先までの通学時間が長く、朝の集合に間に合うか不安です。',status:'受付',reply:'',date:'2026-12-07'}],
+    requests:[{id:'R1',studentId:'S004',name:'井上 結衣',kind:'欠席届',date:'2026-12-03',reason:'発熱のため、自宅で休みます。',status:'承認',created:'2026-12-03'},
+              {id:'R2',studentId:'S005',name:'木村 七海',kind:'公欠届',date:'2026-12-11',reason:'就職先の見学のため。',status:'申請中',created:'2026-12-08'}],
+    notices:[{id:'N1',scope:'all',type:'連絡',level:'重要',title:'警報が出たときの休校の決め方',body:'午前7時の時点で、岡山市に「暴風」「大雨」「大雪」などの警報が出ている場合は、午前の授業を休みとします。決まったことは、このページのいちばん上でお知らせします。',date:'2026-12-01',time:'9:00',at:'2026-12-01T00:00:00Z',from:'事務局'},
+             {id:'N2',scope:'grade',grade:2,type:'連絡',level:'通常',title:'12/18 全国模試の教室',body:'2年生の全国模試は、501教室で行います。8:50までに着席してください。',date:'2026-12-09',time:'16:30',at:'2026-12-09T07:30:00Z',from:'事務局'},
+             {id:'N3',scope:'person',studentId:'S004',type:'呼び出し',level:'重要',title:'事務室へお越しください',body:'奨学金の継続手続きの書類について、確認したいことがあります。12/11（金）までの昼休みに、事務室へ来てください。',date:'2026-12-10',time:'8:40',at:'2026-12-09T23:40:00Z',from:'事務局'}],
+    noticeReads:[],safetyAns:[],mailSettings:[],mailLog:[],todoChecks:[],yearSteps:[],
+    personnel:[{id:'PS1',kind:'staff',type:'着任',name:'森本 先生',target:'口腔衛生学の担当',date:'2026-04-01',memo:'前任の先生の退任による',by:'事務局 岡田',at:'2026-03-25T01:00:00Z'},
+               {id:'PS2',kind:'student',type:'休学',name:'3年 学生A',target:'',date:'2026-10-01',memo:'体調のため。2027年4月に復学の予定',by:'事務局 岡田',at:'2026-09-28T01:00:00Z'}],
+    todos:[{id:'TD1',scope:'grade',grade:2,cat:'実習の持ち物',title:'臨床実習（12/15〜）の持ち物',due:'2026-12-14',items:['白衣（名札をつける）','実習用シューズ','実習ノート・筆記用具（黒のボールペン）','マスク・キャップの予備','健康観察表（記入して持参）'],memo:'忘れ物があると実習に入れないことがあります。前日に確認してください。',from:'担任 佐藤',date:'2026-12-09',at:'2026-12-09T03:00:00Z'},
+           {id:'TD2',scope:'person',studentId:'S004',cat:'提出物',title:'インフルエンザ予防接種の証明書',due:'2026-12-18',items:['接種証明書の写しを事務室へ出す'],memo:'臨床実習先に出すために必要です。',from:'事務局 岡田',date:'2026-12-03',at:'2026-12-03T01:00:00Z'},
+           {id:'TD3',scope:'grade',grade:2,cat:'長期休暇の課題',title:'冬休みの課題',due:'2027-01-07',items:['国家試験の過去問（歯科予防処置論）50問','症例レポート（A4で2枚）','臨床実習の振り返りシート'],memo:'1月7日（木）の1限に、担任へ提出してください。',from:'担任 佐藤',date:'2026-12-10',at:'2026-12-10T05:00:00Z'},
+           {id:'TD4',scope:'all',cat:'宿題',title:'口腔解剖学 小テストの準備',due:'2026-12-16',items:['教科書 p.40〜52 を読む','歯の名称（永久歯）を書けるようにする'],memo:'',from:'小林 先生',date:'2026-12-10',at:'2026-12-10T06:00:00Z'}],
+    pmsgs:[{id:'M4',aud:'student',threadId:'M4',studentId:'S004',from:'admin',fromName:'担任 佐藤',kind:'学校生活の相談',subject:'就職ガイダンスの個人面談について',body:'来週の就職ガイダンスのあと、希望者に個人面談を行います。都合のよい日（12/15〜12/17の放課後）を返信で教えてください。',readByAdmin:true,readByStudent:false,date:'2026-12-10',time:'12:30',at:'2026-12-10T03:30:00Z'},
+            {id:'M1',studentId:'S004',from:'admin',fromName:'事務局 岡田',kind:'学納金・書類',subject:'後期の学納金のご案内',body:'後期分の授業料・実習費（220,000円）の納入期限は、1月31日です。口座振替の方は、残高のご確認をお願いします。',threadId:'M1',readByAdmin:true,readByParent:false,date:'2026-12-05',time:'10:00',at:'2026-12-05T01:00:00Z'},
+            {id:'M2',studentId:'S004',from:'parent',fromName:'井上 結衣さんの保護者',to:'担任',kind:'学校生活の相談',subject:'臨床実習の集合時間について',body:'実習先までの通学に時間がかかり、朝の集合に間に合うか心配しています。早めに出られるよう家でも準備しますが、何か配慮していただけることはありますか。',threadId:'M2',readByAdmin:true,readByParent:true,date:'2026-12-08',time:'20:15',at:'2026-12-08T11:15:00Z'},
+            {id:'M3',studentId:'S004',from:'admin',fromName:'担任 佐藤',kind:'学校生活の相談',subject:'Re: 臨床実習の集合時間について',body:'ご連絡ありがとうございます。実習先と相談し、集合時間を15分遅らせていただけることになりました。結衣さんにもお伝えしています。',threadId:'M2',readByAdmin:true,readByParent:false,date:'2026-12-09',time:'17:40',at:'2026-12-09T08:40:00Z'}],
+    favs:[],vaccines:seedVac(students),attReports:seedAbs(students,attendance),eligibility:seedElig(students,grades)};
+}
+// ===== 予防接種（すべて架空の見本）=====
+const VAC=[['hb','B型肝炎'],['hc','C型肝炎'],['flu','インフルエンザ'],['bcg','BCG'],['covid','新型コロナ'],['mumps','おたふくかぜ'],['other','その他']];
+const VST=['未','一部済','済','対象外'];
+function seedVac(students){const P={S001:['済','未','未','済','済','未','未'],S002:['一部済','未','済','済','未','済','未'],S003:['未','未','未','済','済','済','未'],
+  S004:['済','対象外','済','済','済','済','済'],S005:['一部済','対象外','未','済','済','未','未'],S006:['済','対象外','済','済','未','済','未'],
+  S007:['済','済','済','済','済','済','済'],S008:['済','済','未','済','済','済','未']};
+  const out=[];for(const s of students)VAC.forEach(([k],i)=>out.push({id:`${s.id}_${k}`,studentId:s.id,vkey:k,status:P[s.id][i],date:P[s.id][i]==='未'?'':'2026-11-'+String(10+i).padStart(2,'0'),
+    note:k==='other'&&P[s.id][i]==='済'?'麻しん・風しん（MR）':k==='hb'&&P[s.id][i]==='一部済'?'3回のうち2回まで':''}));return out}
+const vacBadge=s=>`<span class="badge ${s==='済'?'ok':s==='未'?'warn':''}">${esc(s||'未')}</span>`;
+
+// ===== データ層：デモ（このブラウザ内） =====
+const KEY='gakuin-demo-v1';let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S)S=seed();
+{const d0=seed();for(const k in d0)if(!(k in S))S[k]=d0[k];for(const m of S.pmsgs||[])if(!m.threadId)m.threadId=m.id==='M3'?'M2':m.id;if(Array.isArray(S.pmsgs)&&!S.pmsgs.some(m=>m.id==='M4'))S.pmsgs.push(seed().pmsgs[0])} // 以前の保存データに、後から増えた台帳を足す
+if(Array.isArray(S.posts))seed().posts.filter(p=>['P00','P0'].includes(p.id)&&!S.posts.some(q=>q.id===p.id)).forEach(p=>S.posts.push(p)); // 後から足したお知らせを、以前の保存データにも足す
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const Demo={
+  async list(col,where){let a=S[col]||[];if(where)a=a.filter(r=>Object.entries(where).every(([k,v])=>r[k]===v));return a.map(r=>({...r}))},
+  async get(col,id){const r=(S[col]||[]).find(r=>r.id===id);return r?{...r}:null},
+  async add(col,o){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);(S[col]=S[col]||[]).push({id,...o});save();return id},
+  async set(col,id,o){const a=S[col]=S[col]||[];const i=a.findIndex(r=>r.id===id);if(i>=0)a[i]={id,...o};else a.push({id,...o});save()},
+  async update(col,id,p){const r=(S[col]||[]).find(r=>r.id===id);if(r)Object.assign(r,p);save()},
+  async submitEval(uid,cid,data){if(await this.get('evalDone',uid+'_'+cid))throw new Error('この科目は回答済みです');
+    await this.set('evalDone',uid+'_'+cid,{uid,courseId:cid});await this.add(`courses/${cid}/evaluations`,{courseId:cid,...data})}
+};
+
+// ===== データ層：Firebase =====
+async function makeFire(){
+  const b='https://www.gstatic.com/firebasejs/10.12.2/';
+  const [{initializeApp},A,F]=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-auth.js'),import(b+'firebase-firestore.js')]);
+  const app=initializeApp(FIREBASE_CONFIG),auth=A.getAuth(app),db=F.getFirestore(app);
+  const snap=s=>s.docs.map(d=>({id:d.id,...d.data()}));
+  return {auth,A,
+    async list(col,where){let q=F.collection(db,col);if(where)q=F.query(q,...Object.entries(where).map(([k,v])=>F.where(k,'==',v)));return snap(await F.getDocs(q))},
+    async get(col,id){const d=await F.getDoc(F.doc(db,col,id));return d.exists()?{id:d.id,...d.data()}:null},
+    async add(col,o){return (await F.addDoc(F.collection(db,col),o)).id},
+    async set(col,id,o){await F.setDoc(F.doc(db,col,id),o)},
+    async update(col,id,p){await F.updateDoc(F.doc(db,col,id),p)},
+    async submitEval(uid,cid,data){const bt=F.writeBatch(db);bt.set(F.doc(db,'evalDone',uid+'_'+cid),{uid,courseId:cid});bt.set(F.doc(F.collection(db,`courses/${cid}/evaluations`)),{courseId:cid,...data});await bt.commit()}
+  };
+}
+
+let MODE='demo',DB=Demo,me=null;const st={view:'home'};
+const DEMO_USERS={student:{uid:'S004',role:'student',name:'井上 結衣',studentId:'S004',grade:2},parent:{uid:'G-S004',role:'parent',name:'井上 結衣さんの保護者',childName:'井上 結衣',studentId:'S004',grade:2},teacher:{uid:'T01',role:'teacher',name:'佐藤 先生',teacherId:'T01'},admin:{uid:'A01',role:'admin',name:'専任教員・事務'}};
+const NAV={parent:[['home','ホーム'],['record','出席率・成績'],['pmsg','学院とのやりとり'],['timetable','時間割・行事'],['syllabus','シラバス'],['guide','学院案内'],['mailset','メール通知']],
+  student:[['home','ホーム'],['menu','すべての機能'],['timetable','時間割'],['record','出欠・成績'],['request','届け出'],['vaccine','予防接種'],['syllabus','シラバス'],['jobs','求人検索'],['eval','授業評価'],['voice','意見箱'],['consult','相談窓口'],['smsg','学院とのやりとり'],['todo','やることリスト'],['guide','学院案内'],['mailset','メール通知']],
+  teacher:[['home','掲示板'],['todoAdmin','課題・持ち物'],['menu','すべての機能'],['guide','学院案内'],['timetable','時間割'],['absent','欠席・遅刻の報告'],['roster','出欠一覧'],['grades','成績入力'],['requestAdmin','届け出'],['syllabus','シラバス'],['evalres','授業評価の結果']],
+  admin:[['home','掲示板'],['yearend','年度替わり・人事'],['notice','学院からの連絡'],['pmsgAdmin','保護者・学生との連絡'],['todoAdmin','課題・持ち物'],['gradebook','成績一覧'],['sfiles','学生ファイル'],['mailset','メール通知'],['menu','すべての機能'],['guide','学院案内'],['students','学籍管理'],['absentCheck','出欠の確認'],['absent','欠席・遅刻の報告'],['alerts','欠席の警告'],['eligible','受験資格・進級'],['requestAdmin','届け出'],['vaccineAdmin','予防接種'],['voiceAdmin','意見箱の管理'],['consultAdmin','相談の受付'],['timetable','時間割']]};
+// どの立場でも開ける画面（見本の画面は SAMPLES 側で別に許可）
+const OPEN=['menu','timetable','syllabus','jobs','guide','mailset'];
+
+const empty=t=>`<div class="card empty">${esc(t)}</div>`;
+const badge=s=>`<span class="badge ${['対応済み','承認'].includes(s)?'ok':['受付','申請中','差し戻し'].includes(s)?'warn':''}">${esc(s)}</span>`;
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const rateOf=r=>{const t=r.length,ab=r.filter(x=>x.status==='欠席').length,lt=r.filter(x=>x.status==='遅刻'||x.status==='早退').length,p=t-ab-Math.floor(lt/3);return{t,p,r:pct(p,t),ab,lt}};
+const meter=p=>`<div class="mrow"><div class="meter"><i class="${p<=75?'low':''}" style="width:${p}%"></i></div><span class="num ${p<=75?'warn':''}">${p}%</span></div>`;
+const myCourses=()=>DB.list('courses',{teacherId:me.teacherId});
+const pick=cs=>{const c=cs.find(x=>x.id===st.course)||cs[0];if(c)st.course=c.id;return c};
+const courseSel=(cs,c)=>`<label class="inline">科目<select data-change="course">${cs.map(x=>`<option value="${esc(x.id)}" ${x.id===c.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`;
+
+// ===== 時間割（2026年12月）=====
+const PER=[['1限','9:00〜10:30'],['2限','10:40〜12:10'],['3限','13:00〜14:30'],['4限','14:40〜16:10']];
+const WD=['日','月','火','水','木','金','土'];
+const P=(...a)=>a.map(x=>Array.isArray(x)?x:[1,x]);
+const TT={
+  1:{title:'69期 1年生',note:'1年生の予定は、架空の見本です。',
+    week:{1:P('解剖学','生理学',[2,'予防処置(実)']),2:P('口腔解剖学','微生物学','歯科診療補助論','英語'),3:P('病理学','薬理学',[2,'保健指導(実)']),4:P('栄養学','歯科予防処置論','心理学','LHR'),5:P([2,'診療補助(実)'],'歯科保健指導論','情報処理')},
+    over:{11:['避難訓練',P([2,'診療補助(実)'],'歯科保健指導論','避難訓練')],18:['実技試験',P([4,'基礎実習 実技試験（相互実習）'])],24:['大掃除',P('栄養学','歯科予防処置論',[2,'大掃除・LHR'])]}},
+  2:{title:'68期 2年生',note:'2年生の予定は、実際の12月予定表をもとにした見本です。',
+    days:{1:['○・岡',P([4,'臨床実習／岡大5,6,7,8'])],2:['',P('歯科保健統計学','保健指導(実)',[2,'高齢者歯科学Ⅰ'])],3:['',P('障害者歯科学','小児歯科学','臨床検査法','歯周病予防処置')],4:['○・岡',P([4,'臨床実習／岡大5,6,7,8'])],
+      7:['',P([2,'診療補助(実)'],[2,'栄養代謝学Ⅱ'])],8:['○',P([4,'臨床実習'])],9:['②○岡大実習報告会',P('歯科保健統計学','岡大実習報告会','口腔外科学','高齢者歯科学Ⅰ')],10:['③○岡大実習報告会',P('予防処置(実)','小児歯科学','岡大実習報告会','歯周病予防処置')],11:['○',P([4,'臨床実習'])],
+      14:['',P([2,'予防処置(実)'],'保健指導(実)','栄養代謝学Ⅱ')],15:['○',P([4,'臨床実習'])],16:['',P('歯科保健統計学','診療補助(実)','口腔外科学','高齢者歯科学Ⅰ')],17:['③模試説明',P('障害者歯科学','小児歯科学','LHR','歯周病予防処置')],18:['全国模試',P([4,'特別講義：模擬試験'])],
+      21:['',P([2,'予防処置(実)'],[2,'栄養代謝学Ⅱ'])],22:['○・第1回評価日',P([4,'臨床実習'])],23:['',P('歯科保健統計学','保健指導(実)','口腔外科学','高齢者歯科学Ⅰ（中間）')],24:['',P('障害者歯科学','保健指導(実)','LHR','歯周病予防処置')]}},
+  3:{title:'67期 3年生',note:'3年生の予定は、架空の見本です。',
+    week:{1:P([4,'臨床実習']),2:P([4,'臨床実習']),3:P('国試対策：歯科予防処置','国試対策：歯科保健指導',[2,'卒業研究']),4:P([4,'臨床実習']),5:P('国試対策：歯科診療補助','国試対策：臨床歯科','総合演習','LHR')},
+    over:{11:['第3回 校内模試',P([4,'校内模擬試験'])],18:['全国模試',P([4,'特別講義：模擬試験'])],23:['卒業研究発表会',P([4,'卒業研究発表会'])],24:['国試出願書類の確認',P([4,'臨床実習'])]}}
+};
+function ttDay(g,d){const wd=new Date(2026,11,d).getDay();if(d>=25)return{rest:true,wd};if(wd===0||wd===6)return{we:true,wd};
+  const t=TT[g];const x=t.days?t.days[d]:(t.over[d]||['',t.week[wd]]);return{wd,ev:x?x[0]:'',c:x?x[1]:[]}}
+// 「今日」：2026年12月の授業日ならその日、それ以外は見本の日（12月10日）
+const NOW=new Date();
+const DEMO_DAY=(NOW.getFullYear()===2026&&NOW.getMonth()===11&&NOW.getDate()<=24&&NOW.getDay()%6!==0)?NOW.getDate():10;
+const DEMO_REAL=NOW.getFullYear()===2026&&NOW.getMonth()===11&&NOW.getDate()===DEMO_DAY;
+const myGrade=()=>Number(me.grade)||2;
+
+async function stuTop(){const g=myGrade(),day=ttDay(g,DEMO_DAY);const nb=await noticeBlock();
+  const [cs,att,rq,vx]=await Promise.all([DB.list('courses'),DB.list('attendance',{studentId:me.studentId}),DB.list('requests',{studentId:me.studentId}),DB.list('vaccines',{studentId:me.studentId})]);
+  const vacTodo=vx.filter(v=>v.status==='未'||v.status==='一部済').length;
+  let undone=0;for(const c of cs)if(!(await DB.get('evalDone',me.uid+'_'+c.id)))undone++;
+  const low=cs.filter(c=>{const x=rateOf(att.filter(a=>a.courseId===c.id));return x.t&&absLv(x)}).length;
+  const pend=rq.filter(r=>r.status==='申請中').length;let p=0;const tdo=(await myTodos()).filter(t=>!t.done).length;const unm=(await DB.list('pmsgs',{studentId:me.studentId})).filter(m=>m.aud==='student'&&m.from==='admin'&&!m.readByStudent).length;
+  const rows=(day.c||[]).map(([s,l])=>{const a=p;p+=s;return `<tr><td class="num">${PER[a][0]}${s>1?'〜'+PER[a+s-1][0]:''}</td><td class="num muted">${PER[a][1].split('〜')[0]}〜${PER[a+s-1][1].split('〜')[1]}</td><td><b>${esc(l)}</b></td></tr>`}).join('');
+  return `${nb}<div class="card"><div class="head"><h3>${DEMO_REAL?'今日':'ある日'}の授業　12月${DEMO_DAY}日（${WD[day.wd]}）</h3><span class="badge">${g}年生</span></div>
+    ${day.ev?`<p class="muted">行事：${esc(day.ev)}</p>`:''}<table><tbody>${rows}</tbody></table>
+    <div class="actions"><button class="ghost" data-act="view" data-v="timetable">月の予定表を見る</button></div></div>
+  <div class="card"><div class="head"><h3>12月の学院行事</h3><button class="ghost" style="min-height:36px;padding:0 14px" data-act="view" data-v="guide">年間行事を見る</button></div>${HPNOTE}<p>${HPCAL[12].map(e=>`<span class="badge">${esc(e)}</span>`).join(' ')}</p></div>
+  <div class="card"><h3>やること</h3><div class="todo">
+    <button data-act="view" data-v="eval">未回答の授業評価<b>${undone}件</b></button>
+    <button data-act="view" data-v="request">申請中の届け出<b>${pend}件</b></button>
+    <button data-act="view" data-v="record">欠席が多くなっている科目<b>${low}科目</b></button>
+    <button data-act="view" data-v="vaccine">済んでいない予防接種<b>${vacTodo}件</b></button>
+    <button data-act="view" data-v="smsg">学院からの未読のメッセージ<b>${unm}件</b></button>
+    <button data-act="view" data-v="todo">やることリスト（未完了）<b>${tdo}件</b></button></div></div>
+  <h3 class="sec">学校からのお知らせ</h3>`}
+
+// ===== 学院ホームページ（odhc.jp）から引用した情報 =====
+const HPCAL={4:['入学式','新入生歓迎会','交流集会'],5:['防災訓練'],6:['衛生教育実習（3年）','合同歯科検診','第1回オープンスクール'],7:['前期末試験','第2回オープンスクール'],8:['夏期休業'],9:['就職活動開始（3年）','臨地実習（3年）','戴帽式（2年）','球技大会'],10:['臨床実習（2年）','臨地実習（3年）','指定校推薦入試'],11:['臨床実習・岡大病院（2年）','一般推薦入試'],12:['一般入試A日程','お楽しみ会','冬期休業'],1:['後期末試験','卒業試験（3年）'],2:['後期末試験（1・2年）','一般入試B日程'],3:['歯科衛生士国家試験','送別会','卒業式・謝恩会']};
+const HPFEE=[['入学金','220,000円','—','—'],['授業料','320,000円','320,000円','320,000円'],['実習費','120,000円','120,000円','120,000円'],['諸経費','約280,000円','約161,000円','約146,000円']];
+const HPEXAM=[['指定校推薦','令和8年9/14〜10/2','10/10（土）','口頭試問・面接','10/16'],['一般推薦','10/14〜10/30','11/7（土）','小論文・面接','11/13'],['一般 A日程','11/18〜12/4','12/12（土）','小論文・国語（現代文）・面接','12/18'],['一般 B日程','令和9年1/20〜2/5','2/13（土）','小論文・国語（現代文）・面接','1週間以内に通知']];
+const HPSUP=[['入学検定料の免除','指定校推薦入試の受験者は全額免除。姉妹が在籍、または姉妹・母親が卒業生の場合は10,000円。'],['入学金の減免','指定校推薦入試の合格者は50,000円を減免。'],['授業料の一部免除','2・3年次の成績優秀者（各上位2名以内）は、授業料の一部50,000円を免除。'],['高等教育の修学支援新制度','学院は対象機関。授業料・入学金の減免と給付奨学金（世帯収入などの要件あり）。'],['日本学生支援機構（JASSO）','第一種（無利息）・第二種（利息付）の貸与奨学金。高校3年生は高校で予約申込ができます。'],['国の教育ローン','日本政策金融公庫の公的な融資制度。350万円まで。']];
+const HPNOTE='<p class="meta"><span class="badge ok">ホームページより</span><span>今の学院ホームページ（odhc.jp）から引用した、実際の情報です。</span></p>';
+
+// ===== シラバス（内容は架空の見本）=====
+const SYL=[
+  [1,'解剖学','小林','2単位・30時間','講義','人体の構造を、器官ごとに説明できる。',['骨格と筋','循環器・呼吸器','消化器','神経と感覚器']],
+  [1,'口腔解剖学','小林','2単位・30時間','講義','歯と口腔周囲の構造を、名称とともに説明できる。',['歯の形態（永久歯）','歯の形態（乳歯）','顎骨と顎関節','口腔の筋と神経']],
+  [1,'微生物学','非常勤 藤井','1単位・15時間','講義','口腔内の微生物と感染の成り立ちを理解する。',['細菌・ウイルスの基礎','口腔常在菌とプラーク','感染と免疫','消毒と滅菌']],
+  [1,'歯科予防処置論','佐藤','2単位・30時間','講義','う蝕と歯周病の予防の考え方を説明できる。',['予防の3段階','歯石と歯面の付着物','フッ化物の応用','リスク評価']],
+  [1,'予防処置（実習）','佐藤・中村','2単位・90時間','実習','マネキンと相互実習で、スケーリングの基本操作ができる。',['器具の把持と固定','手用スケーラーの操作','シャープニング','相互実習']],
+  [1,'歯科保健指導論','佐藤','2単位・30時間','講義','対象者に合わせた保健指導の計画を立てられる。',['行動変容の考え方','ブラッシング指導','ライフステージ別の指導','指導案の作り方']],
+  [2,'歯科保健統計学','非常勤 三宅','1単位・15時間','講義','歯科保健の指標と統計の基本を使える。',['DMF・CPIなどの指標','集計と図表','平均と割合の比較','調査の進め方']],
+  [2,'高齢者歯科学Ⅰ','非常勤 大森','1単位・30時間','講義','高齢者の口腔の特徴と、口腔機能の管理を理解する。',['加齢と口腔','摂食嚥下のしくみ','口腔機能低下への対応','在宅・施設での口腔ケア']],
+  [2,'障害者歯科学','非常勤 石原','1単位・15時間','講義','障害のある人への歯科診療と支援の基本を理解する。',['障害の種類と特徴','行動調整','診療時の安全管理','家族・施設との連携']],
+  [2,'小児歯科学','非常勤 原田','1単位・15時間','講義','小児の発育と、う蝕予防・診療補助の要点を説明できる。',['歯と顎の発育','小児のう蝕','予防填塞とフッ化物','小児への対応']],
+  [2,'歯周病予防処置','佐藤','1単位・30時間','講義','歯周組織の検査結果を読み、処置の計画に生かせる。',['歯周組織検査','SRPの考え方','メインテナンス','症例検討']],
+  [2,'栄養代謝学Ⅱ','非常勤 西川','1単位・30時間','講義','栄養と代謝を、口腔の健康と関連づけて説明できる。',['糖質と脂質の代謝','ビタミン・ミネラル','食生活と歯科疾患','栄養指導の基礎']],
+  [2,'診療補助（実習）','中村','2単位・90時間','実習','診療の流れに合わせた器材の準備と受け渡しができる。',['印象採得の補助','セメントの練和','ラバーダム防湿','感染対策']],
+  [2,'臨床実習Ⅰ','中村 ほか','10単位・450時間','実習','歯科診療所と大学病院で、指導のもと業務を経験する。',['実習前オリエンテーション','診療所実習','大学病院実習','実習報告会']],
+  [3,'臨床実習Ⅱ','中村 ほか','10単位・450時間','実習','対象者に合わせた予防処置・保健指導・診療補助を実施できる。',['診療所実習','病院・施設実習','症例のまとめ','総括評価']],
+  [3,'卒業研究','専任教員','2単位・60時間','演習','テーマを決めて調べ、発表と論文にまとめる。',['テーマ設定','文献・調査','まとめ','発表会']],
+  [3,'国家試験対策（総合演習）','専任教員','2単位・60時間','演習','国家試験の出題範囲を整理し、弱点を補う。',['分野別の復習','過去問題の演習','模擬試験と解説','個別指導']],
+  [3,'歯科衛生士概論Ⅱ','佐藤','1単位・15時間','講義','法令・倫理・医療安全を、実務に結びつけて理解する。',['歯科衛生士法','医療安全','個人情報と守秘','多職種連携']]
+];
+const sylEval=t=>t==='講義'?'筆記試験 80%、小テスト・提出物 20%':t==='実習'?'実技試験 60%、実習記録・レポート 30%、実習への取り組み 10%':'提出物 60%、発表 40%';
+
+// ===== 求人（すべて架空）=====
+const JOBS=[
+  {id:'J1',name:'あおぞら歯科クリニック',area:'岡山市北区',type:'正社員',pay:'月給 22.5万円〜',hours:'9:00〜18:30（休憩90分）',holiday:'木・日・祝',points:['卒業生2名が在籍','担当制でメインテナンス','見学歓迎'],date:'2026-12-08'},
+  {id:'J2',name:'みなと小児歯科',area:'岡山市南区',type:'正社員',pay:'月給 22万円〜',hours:'9:30〜18:00',holiday:'水・日・祝',points:['小児中心','保育士が常駐','奨学金の返還支援あり'],date:'2026-12-05'},
+  {id:'J3',name:'くらしき駅前デンタル',area:'倉敷市',type:'正社員',pay:'月給 23万円〜',hours:'9:00〜19:00（シフト制）',holiday:'週休2.5日',points:['新人研修3か月','訪問診療あり'],date:'2026-12-04'},
+  {id:'J4',name:'ひだまり歯科医院',area:'岡山市中区',type:'パート',pay:'時給 1,500円〜',hours:'9:00〜13:00 など応相談',holiday:'日・祝',points:['午前のみ可','ブランクのある方も歓迎'],date:'2026-12-02'},
+  {id:'J5',name:'つやま中央歯科',area:'津山市',type:'正社員',pay:'月給 21.5万円〜',hours:'8:30〜18:00',holiday:'木午後・日・祝',points:['住宅手当あり','車通勤可'],date:'2026-11-30'},
+  {id:'J6',name:'せとうち総合病院 歯科口腔外科',area:'倉敷市',type:'正社員',pay:'月給 21万円〜（賞与あり）',hours:'8:30〜17:15',holiday:'土・日・祝',points:['周術期の口腔管理','病棟での口腔ケア'],date:'2026-11-27'},
+  {id:'J7',name:'さくら訪問歯科',area:'岡山市北区',type:'正社員',pay:'月給 24万円〜',hours:'9:00〜18:00',holiday:'土・日',points:['訪問診療が中心','施設での口腔ケア'],date:'2026-11-25'},
+  {id:'J8',name:'たましま歯科',area:'倉敷市',type:'パート',pay:'時給 1,450円〜',hours:'週2日〜',holiday:'応相談',points:['扶養内可','卒業生1名が在籍'],date:'2026-11-20'}
+];
+
+// ===== 見本の画面（数字・名前はすべて架空。保存されない）=====
+// セルの先頭の記号： + 良い（緑） ／ ! 注意（朱） ／ ~ ふつうの印
+const SAMPLES={
+  recruit:{title:'募集管理',who:'事務（広報・入試担当）',lead:'資料請求から出願まで、入学を考えている人とのやり取りを、ひとりずつ時系列で残します。今年度のオープンスクールは 6/13・7/25・9/5（入試説明会）でした（学院ホームページより）。',
+    kpis:[['182件','資料請求（今年度）'],['96名','オープンキャンパス参加'],['41名','出願'],['＋8名','前年同日との差']],
+    tables:[{h:'入学を考えている人',cols:['氏名','高校（学年）','これまでの接点','最終の接点','状態'],rows:[['松本 さくら','A高校（3年）','資料請求 → OC参加 → 個別相談','12/05','+出願済み'],['岡 ひなた','B高校（3年）','資料請求 → OC参加','11/16','!フォロー要'],['藤原 美月','C高校（2年）','OC参加','10/25','~検討中'],['三宅 葵','社会人','資料請求 → 個別相談','12/01','~検討中']]}],
+    ideas:['オープンキャンパスの申込フォームと自動でつなぎ、参加の記録が残る','参加の翌日にお礼、出願締切の前に案内を、LINEやメールで自動で送る','しばらく連絡のない人を一覧にして、声かけの漏れを防ぐ','高校別・地域別・きっかけ別に集計し、高校訪問の計画に使う','高校訪問や進路ガイダンスの記録を残す']},
+  exam:{title:'入試管理',who:'事務（入試担当）・教員',lead:'入試区分ごとの出願・受験・合否・入学手続きを、ひとつの表で追います。入試区分と試験日は学院ホームページの令和9年度入試日程で、人数は架空です。受験生が使うWEB出願は、このポータルとは別のページに分け、学院のホームページやSNS上に置きます。',
+    kpis:[['50名','募集定員'],['41名','出願'],['24名','合格'],['21名','入学手続き済み']],
+    tables:[{h:'入試区分ごとの状況',cols:['入試区分','試験日','出願','受験','合格','手続き済み','状態'],rows:[['指定校推薦','10/10','12','12','12','12','+完了'],['一般推薦','11/7','14','14','12','9','~手続き中'],['一般 A日程','12/12','15','—','—','—','~出願締切済み（12/4）'],['一般 B日程','2/13','—','—','—','—','受付前（1/20〜）']]}],
+    ideas:['受験番号を自動で振り、受験票をマイページに出す（郵送がいらない）','面接・小論文の採点を、採点者がその場で入力し、自動で集計する','合否判定の会議用の一覧を、そのまま出力する','合否をマイページで通知し、入学金の入金を確認する','合格して手続きが済んだ人を、そのまま学籍に取り込む（入力し直さない）']},
+  promote:{title:'進級・卒業管理',who:'教員（担任・教務）・事務',lead:'単位と出席時数から、進級・卒業の判定の案を自動で出します。決めるのは判定会議です。',
+    kpis:[['3名','要審議'],['2名','出席時数が不足しそう'],['16名','卒業見込み（3年）']],
+    tables:[{h:'判定の案（2年生）',cols:['学籍番号','氏名','修得単位／必要','出席時数が不足の科目','未修得の科目','判定の案'],rows:[['S004','井上 結衣','46 / 46','なし','なし','+進級可'],['S005','木村 七海','43 / 46','歯科保健指導論','歯科保健統計学','!要審議'],['S006','林 優花','46 / 46','なし','なし','+進級可']]}],
+    ideas:['「あと何時間休むと不足するか」を、早い時期から本人と担任に知らせる','追試・再試の対象者と日程をまとめる','年度替わりに、学年・クラス・学籍番号をまとめて進める','卒業見込証明書、国家試験の受験資格の確認につなげる','休学・復学・留年の履歴を残す']},
+  alumni:{title:'卒業生管理',who:'事務・同窓会担当',lead:'卒業後の勤務先や連絡先を、本人の同意のうえで引き継ぎ、連絡と支援に使います。卒業生本人が使うページは、このポータルとは別に分け、学院のホームページ上に置きます。',
+    kpis:[['1,240名','卒業生（登録）'],['68%','連絡先が確認できている'],['12件','卒業生の勤務先からの求人']],
+    tables:[{h:'卒業生',cols:['期','氏名','勤務先','免許登録','連絡','最終更新'],rows:[['65期','中山 遥','あおぞら歯科クリニック','+済み','メール可','2026/10'],['64期','黒田 真央','せとうち総合病院','+済み','メール可','2026/04'],['62期','平松 彩花','（離職中）','+済み','郵送のみ','2024/11'],['60期','守屋 瞳','さくら訪問歯科','+済み','メール可','2026/08']]}],
+    ideas:['卒業生専用の掲示板で、同窓会・研修会の案内を送り、未読の人も分かる','勤務先や住所の変更を、本人がスマホから届け出る','卒業後の就業状況の調査を、Webで集める（奨学金・学校評価の報告に使う）','離職中の人に、復職支援の窓口や求人を案内する','卒業生の勤務先を、実習先・求人元の候補として生かす','証明書（卒業・成績）の申請をWebで受け付ける']},
+  enroll:{title:'履修管理',who:'教員（教務）・事務',lead:'だれがどの科目を受けるかの台帳です。名簿・出欠・成績・授業評価の対象が、ここから決まります。',
+    kpis:[['62科目','開講科目'],['3名','再履修あり'],['0件','時間割の重なり']],
+    tables:[{h:'開講科目（2年生・後期）',cols:['科目','区分','単位・時間','担当','履修者','状態'],rows:[['歯科保健統計学','必修','1単位・15時間','非常勤 三宅','42名','+確定'],['高齢者歯科学Ⅰ','必修','1単位・30時間','非常勤 大森','42名','+確定'],['臨床実習Ⅰ','必修','10単位・450時間','中村 ほか','42名','+確定'],['歯科保健指導論（再履修）','必修','2単位・30時間','佐藤','1名','!時間割を確認']]}],
+    ideas:['学年・クラスを決めると、必修科目がまとめて登録される','再履修や既修得単位の認定を、個別に扱える','時間割の重なりや、必要な科目のもれを自動で確かめる','名簿（出席簿・成績簿）を自動で作る','次年度の開講科目を、今年度から写して作る']},
+  license:{title:'資格管理',who:'教員（担任）・事務',lead:'国家試験の出願から合否、免許申請までと、在学中に取る講習・検定の記録です。',
+    kpis:[['16名','国家試験 出願予定'],['3名','出願書類が未提出'],['100%','昨年度の合格率（見本）']],
+    tables:[{h:'国家試験の出願準備（3年生）',cols:['学籍番号','氏名','写真','受験願書','卒業見込証明','受験手数料','状態'],rows:[['S007','清水 彩','+済','+済','+済','+済','+完了'],['S008','森 千尋','+済','!未','+済','!未','!未提出あり']]},
+            {h:'講習・検定',cols:['氏名','名称','受けた日','結果'],rows:[['井上 結衣','普通救命講習','2026/07/18','+修了'],['木村 七海','普通救命講習','2026/07/18','+修了'],['清水 彩','歯科医療事務の検定（見本）','2026/09/12','+合格']]}],
+    mine:{h:'あなたの資格・講習',cols:['名称','受けた日','結果'],rows:[['普通救命講習','2026/07/18','+修了']]},
+    ideas:['出願書類のチェック表で、未提出の人に自動で知らせる','合否と合格率を年度ごとに残す','免許申請の手順と必要書類を、合格者に案内する','取った資格を、履歴書や就職の記録に自動で入れる','修了証の写しを、本人の記録に保存する']},
+  mock:{title:'模試管理',who:'教員（担任・国試対策）',lead:'成績評価には入れない、校内模試・全国模試の結果を、回ごと・分野ごとに残します。',
+    kpis:[['第3回','直近の模試'],['71.4%','平均の正答率'],['4名','合格ラインに届いていない']],
+    tables:[{h:'回ごとの結果（3年生）',cols:['回','実施日','受験','校内平均','全国平均','合格ライン未満'],rows:[['第1回 校内','7/10','16名','62.1%','—','7名'],['第2回 全国','10/16','16名','67.8%','66.0%','5名'],['第3回 校内','12/11','16名','71.4%','—','!4名']]}],
+    mine:{h:'あなたの結果',cols:['回','正答率','校内順位','前回との差','弱い分野'],rows:[['第1回 校内','64%','8 / 16','—','歯科診療補助'],['第2回 全国','70%','6 / 16','+＋6','臨床歯科'],['第3回 校内','75%','5 / 16','+＋5','社会歯科']]},
+    ideas:['マークシートや業者の結果ファイルを取り込む（手入力しない）','分野別の正答率の推移をグラフで見る','弱い分野の練習問題を、スマホのミニテストとして配る','担任の面談記録・アドバイスを、回ごとに残す','成績表を本人に配る（印刷しない）','合格ラインに届かない人を、早めに一覧にする']},
+  practice:{title:'実習管理',who:'教員（実習担当）・実習先の指導者',lead:'実習先への配属、予定、日誌、時間数、評価をまとめます。',
+    kpis:[['24施設','実習先'],['42名','実習中（2年）'],['2名','実習時間が不足しそう'],['3件','日誌の未提出']],
+    tables:[{h:'配属と進み具合',cols:['氏名','実習先','期間','実習時間／必要','日誌','指導者の評価'],rows:[['井上 結衣','大学病院（岡大5,6,7,8）','12/1〜12/22','96 / 450時間','+提出済み','~入力待ち'],['木村 七海','あおぞら歯科クリニック','12/1〜12/22','88 / 450時間','!2日分 未提出','~入力待ち'],['林 優花','みなと小児歯科','12/1〜12/22','96 / 450時間','+提出済み','+入力済み']]}],
+    mine:{h:'あなたの実習',cols:['実習先','期間','集合','実習時間／必要','日誌'],rows:[['大学病院（岡大5,6,7,8）','12/1〜12/22（火・金）','8:30 外来受付前','96 / 450時間','+提出済み']]},
+    ideas:['実習グループと配属表を、通学時間や過去の配属を見ながら作る','実習日誌をスマホから出し、指導者と教員がコメントを返す','実習先の指導者が、評価をWebで入力する','実習時間を自動で集計し、不足しそうな人を知らせる','依頼状・お礼状・実習予定表を、台帳から自動で作る','実習中の欠席・遅刻の連絡を、学校と実習先の両方に届ける','実習前に、抗体価・予防接種の確認が済んでいるかを見る']},
+  scholarship:{title:'奨学金管理',who:'事務（奨学金担当）',lead:'奨学金・修学資金の種類、金額、手続きの期限を、学生ごとに管理します。',
+    kpis:[['38名','利用中'],['5名','継続手続きが未完了'],['1/15','次の締切']],
+    tables:[{h:'利用状況',cols:['氏名','種類','月額','状態','次の手続き'],rows:[['井上 結衣','日本学生支援機構 第一種','5.3万円','+継続中','継続願（1/15まで）'],['木村 七海','日本学生支援機構 第二種','8万円','!継続願 未提出','継続願（1/15まで）'],['森 千尋','自治体の修学資金（見本）','3万円','+継続中','返還免除の届け（卒業時）']]}],
+    mine:{h:'あなたの奨学金',cols:['種類','月額','状態','次の手続き'],rows:[['日本学生支援機構 第一種','5.3万円','+継続中','継続願（1/15まで）']]},
+    ideas:['締切の前に、本人へ自動でお知らせする','必要書類のチェック表で、足りない物が分かる','成績・出席の基準に届いているかを、自動で照らし合わせる','卒業後の就業状況の報告（返還免除など）につなげる','学納金の納入時期と並べて見る']},
+  career:{title:'就職・進学管理',who:'教員（担任・就職担当）',lead:'学生ごとの希望、見学・応募・内定の記録と、求人元の医院の台帳です。',
+    kpis:[['16名','3年生'],['11名','内定'],['69%','内定率'],['130件','受け付けた求人']],
+    tables:[{h:'就職活動の状況（3年生）',cols:['氏名','希望の地域','活動','内定先','最近の面談'],rows:[['清水 彩','岡山市','見学3件・応募1件','+あおぞら歯科クリニック','11/20'],['森 千尋','倉敷市','見学2件','~活動中','12/02']]},
+            {h:'就職活動の報告（学生から届いたもの）',cols:['日付','氏名','訪問先','内容','確認'],rows:[['12/04','森 千尋','くらしき駅前デンタル','見学。院内の雰囲気と勤務時間を確認','+担任 確認済み'],['11/28','清水 彩','あおぞら歯科クリニック','面接（2回目）','+担任 確認済み']]}],
+    ideas:['見学・面接のあと、学生がスマホから報告を出す（出先からでも）','求人票を登録すると、学生の「求人検索」に出る','内定率、地域別・勤務先の種類別の集計を、年度ごとに出す','履歴書の添削を、Web上でやり取りする','卒業生が勤めている医院かどうかが分かる','就職後の定着の確認（1年後の調査）につなげる']},
+  tuition:{title:'学納金管理',who:'事務（会計）',lead:'授業料などの請求、入金、残額を一覧にします。請求額は学院ホームページの授業料・実習費（4月と10月の2回に分けて納入）にそろえました。入金の状況は架空です。',
+    kpis:[['126名','請求の対象'],['118名','入金済み'],['8名','未納'],['2名','分納の申請中']],
+    tables:[{h:'後期分の納入状況',cols:['学籍番号','氏名','請求額','入金','残額','状態'],rows:[['S004','井上 結衣','220,000円','220,000円','0円','+入金済み'],['S005','木村 七海','220,000円','100,000円','120,000円','~分納中'],['S006','林 優花','220,000円','0円','220,000円','!期限を過ぎています']]}],
+    mine:{h:'あなたの納入状況',cols:['区分','請求額','納期限','状態'],rows:[['後期 授業料・実習費','220,000円','2026/10/05','+入金済み'],['前期 授業料・実習費','220,000円','2026/04/05','+入金済み']]},
+    ideas:['納入のお願い・払込票を、台帳から自動で作る','銀行の入金データを取り込み、自動で消し込む','期限を過ぎた人に、段階を踏んで案内する（文面のひな形つき）','分納・延納の申請を受け付け、承認の記録を残す','奨学金の振込時期と並べて見る','納付の証明書を、Webから申し込める']},
+  health:{title:'健康診断管理',who:'保健担当（見られる人を限定）',lead:'健康診断の結果と、臨床実習の前に必要な抗体価・予防接種の確認です。とくに慎重に扱う情報なので、見られる人をしぼります。',
+    kpis:[['126名','対象'],['3名','健康診断が未受診'],['5名','実習前の確認が未完了']],
+    tables:[{h:'実習前の確認（2年生）',cols:['氏名','健康診断','B型肝炎','麻しん・風しん','インフルエンザ','実習'],rows:[['井上 結衣','+済','+抗体あり','+済','+接種済み','+可'],['木村 七海','+済','!追加接種が必要','+済','!証明書 未提出','!確認中'],['林 優花','+済','+抗体あり','+済','+接種済み','+可']]}],
+    mine:{h:'あなたの記録',cols:['項目','結果','確認した日'],rows:[['定期健康診断','+異常なし','2026/04/20'],['B型肝炎 抗体','+あり','2026/05/11'],['インフルエンザ予防接種','+接種済み（証明書 提出済み）','2026/11/25']]},
+    ideas:['医療機関の結果ファイルを取り込む','前回の結果と並べて見る','接種証明書を、スマホで撮って提出する','実習の開始までに足りない項目を、本人と担当に知らせる','健康診断証明書・実習先に出す書類を、自動で作る','見た人の記録を残し、卒業後は決めた期間で消す']},
+  staff:{title:'職員管理',who:'事務（管理者）',lead:'専任教員・非常勤講師・事務の台帳と、システムの権限です。',
+    kpis:[['9名','専任教員'],['34名','非常勤講師'],['4名','事務']],
+    tables:[{h:'職員',cols:['氏名','区分','担当科目','担任・役割','システムの権限'],rows:[['佐藤 先生','専任教員','歯科予防処置論 ほか','2年担任','教員'],['中村 先生','専任教員','診療補助（実習）・臨床実習','実習担当','教員'],['非常勤 三宅','非常勤講師','歯科保健統計学','—','教員（担当科目のみ）'],['事務局 岡田','事務','—','学籍・会計','事務（管理者）']]}],
+    ideas:['非常勤講師の出講日と時間数を集計する（謝金の計算に使う）','担当科目・担任を、年度ごとに更新する','退職・契約終了のときに、権限をまとめて止める','休講・代講の調整と、学生への通知をつなげる','教員の資格・研修の記録を残す','職員どうしの掲示板（学生には見えない）']},
+  report:{title:'帳票・ファイル出力',who:'事務・教員',lead:'証明書や名簿を、台帳からそのまま作ります。ほかのソフトで使えるように、データの書き出しもできます。',
+    tables:[{h:'帳票',cols:['帳票','使う場面','形式'],rows:[['在学証明書','学生の申請 → 承認 → 発行','PDF'],['成績証明書・単位修得証明書','就職・進学','PDF'],['卒業見込証明書','国家試験の出願・就職','PDF'],['出席簿・成績一覧表','教務・判定会議','PDF / Excel'],['健康診断証明書','実習先・就職先','PDF'],['実習依頼状・お礼状・実習予定表','実習先への送付','PDF / Word'],['学納金の納入のお願い・払込票','会計','PDF']]},
+            {h:'データの書き出し',cols:['データ','内容','形式'],rows:[['学生情報','学籍・連絡先','CSV'],['履修情報','学生 × 科目','CSV'],['授業の出欠情報','授業回ごとの出欠','CSV'],['時間割・開講授業','科目・担当・教室','CSV'],['受験生情報','出願・合否','CSV'],['職員情報','担当・区分','CSV']]}],
+    ideas:['学生がスマホから証明書を申し込み、できあがりを通知で知る','発行番号と発行の履歴を残す','監督官庁や団体への定例の報告を、自動で集計する','様式（ひな形）を学院で差し替えられる','書き出しは、できる人と対象を限定し、記録を残す']},
+  files:{title:'ファイルボックス',who:'教員・事務・学生',lead:'学生ひとりずつ、職員ひとりずつの「個人の箱」に、書類や写真を保存します。全体に配る資料の置き場も兼ねます。',
+    tables:[{h:'みんなに配る資料',cols:['ファイル','対象','載せた人','載せた日'],rows:[['学生便覧 2026.pdf','全学年','事務局','2026/04/01'],['12月予定表（2年生）.pdf','2年生','2年担任','2026/11/25'],['臨床実習の手引き.pdf','2・3年生','実習担当','2026/09/01'],['国家試験 出願の手引き.pdf','3年生','3年担任','2026/11/10'],['各種届け出の様式.zip','全学年','事務局','2026/04/01']]},
+            {h:'個人の箱（井上 結衣さんの例）',cols:['ファイル','種類','保存した日'],rows:[['誓約書.pdf','入学時の書類','2025/04/03'],['普通救命講習 修了証.jpg','資格','2026/07/18'],['相互実習 レポート.docx','提出物','2026/11/12']]}],
+    ideas:['学年・クラスごとに、見られる範囲を決める','ドラッグして入れるだけで、学生ごとに振り分ける','実習の作品や記録の写真を、本人の箱に残す','職員の箱に、免許・資格の写しを保存する','期限を決めて公開する／古い版を残す']},
+  folder:{title:'授業フォルダ・授業カルテ',who:'教員・学生',lead:'授業ごとに、資料・出欠・成績・提出物・アンケートを、ひとまとめに見られる画面です。',
+    kpis:[['15回','授業回'],['12点','資料'],['2件','提出物'],['93%','平均の出席率']],
+    tables:[{h:'歯周病予防処置（2年生・後期）',cols:['回','日付','内容','資料','提出物・テスト'],rows:[['第9回','12/03','歯周組織検査の読み方','スライド.pdf','ミニテスト（5問）'],['第10回','12/10','SRPの考え方','スライド.pdf／動画（8分）','—'],['第11回','12/17','メインテナンス','（準備中）','レポート（12/24まで）']]}],
+    ideas:['スライド・動画・参考リンクを、授業回ごとに置く（予習・復習に使える）','学生がどこまで見たかが分かり、声かけに使える','前年度の内容を写して、次年度の準備を軽くする','その授業の出欠・成績・提出物・アンケートを、ひとつの画面で見る','休んだ学生が、その回の資料をあとで見られる']},
+  submit:{title:'提出物・レポート',who:'教員・学生',lead:'課題を配り、スマホやパソコンから集めます。出していない人が、ひと目で分かります。',
+    kpis:[['3件','受付中の課題'],['86%','提出率'],['6名','未提出']],
+    tables:[{h:'課題',cols:['課題','科目','締切','提出','状態'],rows:[['メインテナンス計画のレポート','歯周病予防処置','12/24','18 / 42名','~受付中'],['実習日誌（第2週）','臨床実習Ⅰ','12/11','39 / 42名','!締切間近'],['保健指導の指導案','保健指導（実習）','12/04','42 / 42名','+締切済み']]}],
+    mine:{h:'あなたの提出物',cols:['課題','締切','状態'],rows:[['メインテナンス計画のレポート','12/24','!未提出'],['実習日誌（第2週）','12/11','+提出済み'],['保健指導の指導案','12/04','+提出済み（コメントあり）']]},
+    ideas:['締切の前に、出していない人へ自動で知らせる','差し戻して、出し直してもらえる','教員がコメントや評価を返す','写真や動画（実技の記録）でも出せる','卒業生からの調査票も、同じしくみで集める']},
+  quiz:{title:'ミニテスト',who:'教員・学生',lead:'授業中の小テストや、国家試験対策の自習問題を、スマホで配ります。',
+    kpis:[['24回','配信したテスト'],['78%','平均の正答率'],['91%','取り組んだ人']],
+    tables:[{h:'テスト',cols:['テスト','科目','問題数','受けた人','平均の正答率'],rows:[['歯周組織検査（第9回）','歯周病予防処置','5問','41 / 42名','82%'],['国試対策：社会歯科','自習用','20問','30 / 42名','64%'],['器具の名称','診療補助（実習）','10問','42 / 42名','88%']]}],
+    mine:{h:'あなたの結果',cols:['テスト','正答','まちがえた分野'],rows:[['歯周組織検査（第9回）','4 / 5問','プロービング'],['国試対策：社会歯科','12 / 20問','統計・衛生行政']]},
+    ideas:['授業中に配ると、回答の様子がその場で分かり、解説に生かせる','まちがえた問題だけを、もう一度解ける','分野ごとの得意・不得意を、レーダーチャートで見る','模試の弱い分野と結びつけて、練習問題をすすめる','問題は年度をこえてためて、使い回せる']},
+  survey:{title:'アンケート',who:'教員・事務・学生',lead:'授業評価のほかにも、いろいろな調べものを配って集計します。',
+    kpis:[['2件','受付中'],['74%','回答率']],
+    tables:[{h:'アンケート',cols:['件名','対象','締切','回答','状態'],rows:[['就職ガイダンスの参加確認','3年生','12/12','14 / 16名','~受付中'],['臨床実習前の体調確認','2年生','毎朝','40 / 42名','~受付中'],['学校生活アンケート（後期）','全学年','11/30','109 / 126名','+集計済み']]}],
+    ideas:['結果がその場でグラフになる','記名・匿名を、アンケートごとに選べる','答えていない人にだけ、もう一度知らせる','保護者会の出欠など、保護者あてにも配れる','実習前の体調確認を、毎朝スマホで答える']},
+  safety:{title:'安否確認',who:'事務・教員・学生',lead:'大きな災害のときに、学生と職員へ一斉に安否をたずね、回答を集計します。',
+    kpis:[['126名','送信'],['118名','無事'],['3名','けが・困りごとあり'],['5名','未回答']],
+    tables:[{h:'訓練（11/5）の結果',cols:['学年','送信','無事','困りごとあり','未回答'],rows:[['1年生','44名','42名','1名','1名'],['2年生','42名','39名','1名','!2名'],['3年生','16名','14名','1名','!1名'],['職員','24名','23名','0名','1名']]}],
+    ideas:['あらかじめ文面を用意しておき、ボタンひとつで送る','答えていない人にだけ、くり返し送る','実習先にいる学生の所在（どの実習先か）と並べて見る','休校・自宅待機の連絡を、続けて送れる','年に1回、訓練として送ってみる']},
+  parents:{title:'保護者向けページ',who:'保護者（本人の同意が前提）',lead:'保護者が、学校からの連絡や、学生の出欠・成績を確認できるページです。入れるかどうか、何を見せるかは、学院で決めることです。',
+    tables:[{h:'保護者に見える内容（案）',cols:['内容','説明','本人の同意'],rows:[['保護者あての掲示板','学校からの連絡、行事の案内','不要'],['保護者会の出欠・アンケート','Webで回答','不要'],['出欠の状況','出席率と、欠席が続いたときの通知','必要'],['成績・単位','確定した成績だけ','必要'],['学納金','請求と入金の状況','必要']]}],
+    ideas:['成績表の印刷と郵送をなくせる','欠席が続いたときに、保護者へも知らせる','学生が成人であることをふまえ、見せる範囲は本人の同意で決める','保護者ごとにログインを分ける（きょうだいがいても混ざらない）']},
+  notify:{title:'お知らせの通知',who:'学生・教職員',lead:'新しい掲示、休講、締切、相談への返事を、メールやスマホの通知で知らせます。',
+    tables:[{h:'通知の例',cols:['いつ','だれに','内容','届け方'],rows:[['授業の前日 18:00','その授業の学生','休講・教室変更','通知・メール'],['締切の3日前','出していない学生','提出物・届け出・奨学金の手続き','通知'],['出席率が下がったとき','本人・担任','「あと2回休むと不足します」','通知・メール'],['相談に返事がついたとき','相談した学生','「返信が届きました」（内容は出さない）','通知'],['災害のとき','全員','安否確認','通知・メール・LINE']]}],
+    ideas:['通知は、ホーム画面に出るので見落としにくい','読んだかどうかが分かり、未読の人にだけもう一度送れる','通知の種類ごとに、受け取る・受け取らないを本人が選べる','夜おそくには送らない設定にできる']}
+};
+const cellHtml=c=>{c=String(c);const k=c[0];return k==='+'?`<span class="badge ok">${esc(c.slice(1))}</span>`:k==='!'?`<span class="badge warn">${esc(c.slice(1))}</span>`:k==='~'?`<span class="badge">${esc(c.slice(1))}</span>`:esc(c)};
+const sTable=t=>`<h3 class="sec" style="font-size:16px">${esc(t.h)}</h3><div class="scroll"><table class="stack"><thead><tr>${t.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(c=>`<td>${cellHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const sampleNote=who=>`<p class="meta"><span class="badge warn">見本</span><span>画面のイメージです。名前や数字はすべて架空で、押しても保存されません。</span></p><p class="meta">主に使う人：${esc(who)}</p>`;
+const ideasCard=a=>`<div class="card note"><h3>こんなことができると便利</h3><ul class="ideas">${a.map(i=>`<li>${esc(i)}</li>`).join('')}</ul><p class="muted" style="font-size:14px;margin:10px 0 0">「これは要る」「これは要らない」を、右上の「感想を送る」からお聞かせください。</p></div>`;
+const backBtn='<p><button class="ghost" data-act="view" data-v="menu">← すべての機能に戻る</button></p>';
+function sampleView(k){const s=SAMPLES[k];
+  return `${backBtn}<div class="card"><h3>${esc(s.title)}</h3>${sampleNote(s.who)}<p>${esc(s.lead)}</p>
+    ${s.kpis?`<div class="kpis">${s.kpis.map(([v,l])=>`<div class="kpi"><b class="num">${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>`:''}
+    ${me.role==='student'&&s.mine?sTable({...s.mine,h:s.mine.h+'（学生に見える画面）'})+'<p class="muted" style="font-size:14px;margin-top:14px">下は、教職員に見える画面です。</p>':''}
+    ${s.tables.map(sTable).join('')}</div>${ideasCard(s.ideas)}`}
+
+// 「すべての機能」のメニュー。行き先が文字なら全員共通、{立場:画面} なら立場ごと
+const MENU=[
+  ['入学前から卒業後まで',[['募集管理','recruit'],['入試管理','exam'],['学籍管理',{admin:'students'}],['進級・卒業管理','promote'],['卒業生管理','alumni']]],
+  ['教務・授業',[['時間割','timetable'],['履修管理','enroll'],['シラバス','syllabus'],['欠席・遅刻・早退の報告と確認',{teacher:'absent',admin:'absentCheck'}],['受験資格・進級の判定',{admin:'eligible'}],['出欠管理',{student:'record',teacher:'roster',admin:'alerts'}],['成績管理',{student:'record',teacher:'grades'}],['授業フォルダ・授業カルテ','folder'],['提出物・レポート','submit'],['ミニテスト','quiz'],['模試管理','mock'],['実習管理','practice'],['資格管理','license'],['授業評価',{student:'eval',teacher:'evalres'}]]],
+  ['支援・事務',[['各種届け出',{student:'request',teacher:'requestAdmin',admin:'requestAdmin'}],['求人検索','jobs'],['就職・進学管理','career'],['奨学金管理','scholarship'],['学納金管理','tuition'],['健康診断管理','health'],['予防接種の記録',{student:'vaccine',admin:'vaccineAdmin'}]]],
+  ['連絡・相談',[['掲示板','home'],['お知らせの通知','notify'],['アンケート','survey'],['学院からの連絡・安否確認',{admin:'notice',student:'home'}],['意見箱',{student:'voice',admin:'voiceAdmin'}],['相談窓口',{student:'consult',admin:'consultAdmin'}],['保護者向けページ（出席率・成績・学院との連絡）',{parent:'home',admin:'pmsgAdmin'}],['学院とのやりとり（メッセージ）',{student:'smsg',parent:'pmsg',admin:'pmsgAdmin'}]]],
+  ['課題・成績・書類',[['やることリスト（実習の持ち物・提出物・宿題）',{student:'todo',teacher:'todoAdmin',admin:'todoAdmin'}],['成績一覧',{admin:'gradebook'}],['学生ファイル（成績表・推薦文・個人表のPDF）',{admin:'sfiles'}]]],
+  ['運用・管理',[['年度替わり・人事（入学・進級・卒業・退学・先生の交代）',{admin:'yearend'}],['職員管理','staff'],['帳票・ファイル出力','report'],['ファイルボックス','files']]],
+  ['学院の情報（ホームページより）',[['学院案内（行事・学納金・支援制度）','guide']]]
+];
+const RL={student:'学生',parent:'保護者',teacher:'教員',admin:'専任・事務'};
+
+// ===== 画面 =====
+const V={
+  async home(){const ps=(await DB.list('posts')).sort(byDate);const hi=me.role==='student'?`こんにちは、${esc(me.name)}さん`:me.role==='parent'?`こんにちは。${esc(me.childName)}さんの保護者の方`:me.role==='teacher'?`おつかれさまです、${esc(me.name)}`:`おつかれさまです、${esc(me.name)}さん`;
+    const sub=me.role==='student'?'今日の授業と、学院からのお知らせをまとめています。':me.role==='parent'?'出席率・成績と、学院からの連絡を確認できます。':'掲示板と、学生・保護者からの連絡をまとめています。';
+    const welcome=`<div class="card welcome"><img src="img/momomaru.png" alt="もも丸"><div><h2>${hi}</h2><p class="muted">${sub}</p></div></div>`;const top=(me.role==='student'||me.role==='parent'?await absBlock(me.studentId):'')+(me.role==='student'?await stuTop():me.role==='parent'?await parentTop():me.role==='admin'?await absWait()+adminTop():'');
+    return `${welcome}${top}${me.role==='teacher'||me.role==='admin'?`<details class="card"><summary>お知らせを投稿する</summary><form data-form="post"><label>件名<input name="title" required></label><label>本文<textarea name="body" rows="3" required></textarea></label><button>投稿する</button></form></details>`:''}
+    ${ps.map(p=>`<article class="card"><div class="meta">${esc(p.date)}・${esc(p.author)}</div><h3>${esc(p.title)}</h3><p>${esc(p.body)}</p></article>`).join('')||empty('お知らせはありません')}`},
+
+  async attend(){const cs=await DB.list('courses');
+    return `<form class="card" data-form="attend" style="max-width:520px"><h3>出席登録</h3><p class="muted">授業の始めにスクリーンに表示される4桁のコードを入力してください。</p>
+    <label>科目<select name="c">${cs.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label>
+    <label>出席コード<input name="code" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off" placeholder="例 4821"></label>
+    <button>出席を登録</button>${MODE==='demo'?'<p class="muted" style="margin-top:12px">試作：ログアウトして「教員」で入り直し、「出席コード」でコードを発行すると試せます。</p>':''}</form>`},
+
+  async record(){const [cs,att,gr]=await Promise.all([DB.list('courses'),DB.list('attendance',{studentId:me.studentId}),DB.list('grades',{studentId:me.studentId,final:true})]);
+    return `<div class="card"><h3>出欠・成績${me.role==='parent'?`（${esc(me.childName)}さん）`:''}</h3><p class="muted">出席率が80%を下回った科目は朱色で表示します（基準値は試作用の仮のもの）。成績は担当教員が確定した科目だけ表示されます。</p>
+    <table class="stack"><thead><tr><th>科目</th><th>担当</th><th>出席</th><th>出席率</th><th>成績</th></tr></thead><tbody>
+    ${cs.map(c=>{const x=rateOf(att.filter(a=>a.courseId===c.id)),g=gr.find(g=>g.courseId===c.id);
+      return `<tr><td>${esc(c.name)}</td><td>${esc(c.teacher)}</td><td class="num">${x.p} / ${x.t}回</td><td>${meter(x.r)}</td><td>${g?`<b class="num">${esc(g.score)}点</b>`:'<span class="muted">未確定</span>'}</td></tr>`}).join('')}
+    </tbody></table></div>`},
+
+  async eval(){const cs=await DB.list('courses');const done={};
+    for(const c of cs)done[c.id]=!!(await DB.get('evalDone',me.uid+'_'+c.id));
+    return `<div class="card note"><h3>授業評価アンケート</h3><p>回答は<b>匿名</b>で保存されます。回答の中身には名前が残らず、別の場所に「回答済み」の印だけが残ります。結果は<b>成績が確定した後</b>、<b>回答が5件以上</b>集まった科目だけ担当教員に開示されます。</p></div>
+    ${cs.map(c=>done[c.id]?`<div class="card row"><b>${esc(c.name)}</b><span class="badge ok">回答済み</span></div>`:
+    `<details class="card"><summary>${esc(c.name)}<span class="muted">（${esc(c.teacher)}）</span><span class="badge warn">未回答</span></summary>
+     <form data-form="eval" data-c="${esc(c.id)}">${Q.map((q,i)=>`<fieldset><legend>${q}</legend><div class="rate">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="q${i+1}" value="${n}" required><span>${n}</span></label>`).join('')}</div><div class="scale muted"><span>そう思わない</span><span>そう思う</span></div></fieldset>`).join('')}
+     <label>自由記述（任意）<textarea name="comment" rows="3" placeholder="良かった点、改善してほしい点など"></textarea></label><button>匿名で送信</button></form></details>`).join('')}`},
+
+  async voice(){const ops=(await DB.list('opinions',{published:true})).sort(byDate);
+    return `<form class="card" data-form="opinion"><h3>意見箱</h3><p class="muted">施設、授業、実習、学校生活など、何でも書いてください。学校が内容を確認したうえで、回答と一緒に掲示します。</p>
+    <label>テーマ<select name="cat">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></label>
+    <label>内容<textarea name="body" rows="4" required></textarea></label>
+    <fieldset><legend>送り方</legend><label class="chk"><input type="radio" name="anon" value="1" checked> 匿名で送る（名前は一切記録されません）</label><label class="chk"><input type="radio" name="anon" value="0"> 名前を添えて送る（個別に返事がほしいとき）</label></fieldset>
+    <button>送信する</button></form>
+    <h3 class="sec">みんなの意見と学校の回答</h3>${ops.map(o=>`<article class="card"><div class="meta">${esc(o.date)}・${esc(o.cat)} ${badge(o.status)}</div><p>${esc(o.body)}</p>${o.reply?`<div class="reply"><b>学校より</b><p>${esc(o.reply)}</p></div>`:''}</article>`).join('')||empty('まだ掲示された意見はありません')}`},
+
+  async consult(){const cs=(await DB.list('consults',{studentId:me.studentId})).sort(byDate);
+    return `<form class="card" data-form="consult"><h3>相談窓口</h3><p class="muted">ここでの相談は、選んだ相手にだけ届きます。他の学生には公開されません。急ぎのときは直接声をかけてください。</p>
+    <label>相談先<select name="to"><option>担任</option><option>学生相談担当</option><option>学院長</option></select></label>
+    <label>相談内容<textarea name="body" rows="4" required></textarea></label><button>相談を送る</button></form>
+    ${cs.length?'<h3 class="sec">これまでの相談</h3>'+cs.map(c=>`<article class="card"><div class="meta">${esc(c.date)}・${esc(c.to)}宛 ${badge(c.status)}</div><p>${esc(c.body)}</p>${c.reply?`<div class="reply"><b>返信</b><p>${esc(c.reply)}</p></div>`:''}</article>`).join(''):''}`},
+
+  async code(){const [cs,codes]=await Promise.all([myCourses(),DB.list('attCodes',{date:today})]);
+    return `<div class="card"><h3>出席コードの発行</h3><p class="muted">授業の始めに発行してスクリーンに映します。学生はポータルの「出席登録」から入力します。コードは発行した日だけ有効です。</p>
+    <div class="codes">${cs.map(c=>{const k=codes.find(x=>x.courseId===c.id);return `<div class="codebox"><b>${esc(c.name)}</b>${k?`<div class="big">${esc(k.code)}</div><span class="muted">${esc(today)} 発行済み</span>`:`<button data-act="gencode" data-c="${esc(c.id)}">今日のコードを発行</button>`}</div>`}).join('')||'<p>担当科目がありません</p>'}</div></div>`},
+
+  async roster(){const cs=await myCourses(),c=pick(cs);if(!c)return empty('担当科目がありません');
+    const [ss,att]=await Promise.all([DB.list('students'),DB.list('attendance',{courseId:c.id})]);
+    const rows=ss.filter(s=>s.status==='在籍').map(s=>({s,x:rateOf(att.filter(a=>a.studentId===s.id))})).sort((a,b)=>a.x.r-b.x.r);
+    return `<div class="card"><div class="head"><h3>出欠一覧</h3>${courseSel(cs,c)}</div><p class="muted">出席率の低い順に並んでいます。</p>
+    <table class="stack"><thead><tr><th>学籍番号</th><th>氏名</th><th>学年</th><th>出席</th><th>出席率</th></tr></thead><tbody>
+    ${rows.map(({s,x})=>`<tr><td class="num">${esc(s.id)}</td><td>${esc(s.name)}</td><td>${esc(s.grade)}年</td><td class="num">${x.p} / ${x.t}回</td><td>${meter(x.r)}</td></tr>`).join('')}</tbody></table></div>`},
+
+  async grades(){const cs=await myCourses(),c=pick(cs);if(!c)return empty('担当科目がありません');
+    const [ss,gr]=await Promise.all([DB.list('students'),DB.list('grades',{courseId:c.id})]);
+    return `<form class="card" data-form="grades" data-c="${esc(c.id)}"><div class="head"><h3>成績入力</h3>${courseSel(cs,c)}</div>
+    ${c.gradesFinal?'<p><span class="badge ok">確定済み・学生に公開中</span></p>':'<p class="muted">「保存」だけでは学生に公開されません。「確定して公開」を押すと学生が見られるようになり、この科目の授業評価の結果も開示されます。</p>'}
+    <table class="stack"><thead><tr><th>学籍番号</th><th>氏名</th><th>学年</th><th>点数</th></tr></thead><tbody>
+    ${ss.filter(s=>s.status==='在籍').map(s=>{const g=gr.find(g=>g.studentId===s.id);return `<tr><td class="num">${esc(s.id)}</td><td>${esc(s.name)}</td><td>${esc(s.grade)}年</td><td><input class="score" type="number" min="0" max="100" inputmode="numeric" name="${esc(s.id)}" value="${esc(g?.score??'')}" aria-label="${esc(s.name)}の点数" ${c.gradesFinal?'disabled':''}></td></tr>`}).join('')}
+    </tbody></table>${c.gradesFinal?'':`<div class="actions"><button>保存</button><button type="button" class="ghost" data-act="finalize">確定して公開</button></div>`}</form>`},
+
+  async evalres(){const cs=await myCourses();let out='<div class="card note"><h3>授業評価の結果</h3><p>学生が安心して答えられるよう、結果は成績確定後、回答5件以上の科目だけ表示されます。回答者は分かりません。</p></div>';
+    for(const c of cs){
+      if(!c.gradesFinal){out+=`<div class="card row"><b>${esc(c.name)}</b><span class="muted">成績確定後に表示</span></div>`;continue}
+      const ev=await DB.list(`courses/${c.id}/evaluations`);
+      if(ev.length<5){out+=`<div class="card row"><b>${esc(c.name)}</b><span class="muted">回答${ev.length}件（5件以上で表示）</span></div>`;continue}
+      const avg=k=>ev.reduce((s,e)=>s+Number(e[k]||0),0)/ev.length;const com=ev.map(e=>e.comment).filter(Boolean);
+      out+=`<div class="card"><div class="head"><h3>${esc(c.name)}</h3><span class="muted">回答 ${ev.length}件</span></div><div class="bars">${Q.map((q,i)=>{const a=avg('q'+(i+1));return `<div><span>${q}</span><div class="meter"><i style="width:${a/5*100}%"></i></div><b class="num">${a.toFixed(1)} / 5</b></div>`}).join('')}</div>
+      ${com.length?`<h3 class="sec" style="font-size:16px">自由記述</h3>${com.map(t=>`<div class="reply" style="border-color:var(--line)"><p>${esc(t)}</p></div>`).join('')}`:''}</div>`;
+    }return out},
+
+  async students(){const ss=await DB.list('students');const q=st.q||'',g=st.g||'';
+    const f=ss.filter(s=>(!q||s.name.includes(q)||s.id.includes(q))&&(!g||String(s.grade)===g)).sort((a,b)=>a.id.localeCompare(b.id));
+    return `<div class="card"><div class="head"><h3>学籍管理</h3><span class="muted num">${f.length}名</span></div>
+    <div class="filters"><input type="search" placeholder="氏名・学籍番号で検索（Enter）" value="${esc(q)}" data-change="q" aria-label="検索"><select data-change="g" aria-label="学年"><option value="">全学年</option>${[1,2,3].map(n=>`<option value="${n}" ${g==n?'selected':''}>${n}年</option>`).join('')}</select></div>
+    <table class="stack"><thead><tr><th>学籍番号</th><th>氏名</th><th>学年</th><th>入学年度</th><th>学籍の状態</th></tr></thead><tbody>
+    ${f.map(s=>`<tr><td class="num">${esc(s.id)}</td><td>${esc(s.name)}</td><td>${esc(s.grade)}年</td><td class="num">${esc(s.admit)}年度</td><td><select data-change="status" data-id="${esc(s.id)}" aria-label="${esc(s.name)}の学籍">${['在籍','休学','退学','卒業'].map(x=>`<option ${x===s.status?'selected':''}>${x}</option>`).join('')}</select></td></tr>`).join('')||'<tr><td colspan="5" class="muted">該当なし</td></tr>'}
+    </tbody></table>${MODE==='fire'?'<div class="actions"><button class="ghost" data-act="seed">サンプルデータを投入</button></div>':''}</div>`},
+
+  async alerts(){const [ss,cs,att]=await Promise.all([DB.list('students'),DB.list('courses'),DB.list('attendance')]);const rows=[];
+    for(const s of ss.filter(s=>s.status==='在籍'))for(const c of cs){const x=rateOf(att.filter(a=>a.studentId===s.id&&a.courseId===c.id));if(x.t&&absLv(x))rows.push({s,c,x})}
+    return `<div class="card"><h3>出席率の警告</h3><p class="muted">出席率が80%を下回っている学生と科目です。担任への連絡や面談の目安にします。</p>
+    ${rows.length?`<table class="stack"><thead><tr><th>氏名</th><th>学年</th><th>科目</th><th>出席</th><th>出席率</th></tr></thead><tbody>${rows.map(({s,c,x})=>`<tr><td>${esc(s.name)}</td><td>${esc(s.grade)}年</td><td>${esc(c.name)}</td><td class="num">${x.p} / ${x.t}回</td><td>${meter(x.r)}</td></tr>`).join('')}</tbody></table>`:'<p>該当する学生はいません。</p>'}</div>`},
+
+  async voiceAdmin(){const ops=(await DB.list('opinions')).sort(byDate);
+    return `<div class="card note"><h3>意見箱の管理</h3><p>内容を確認し、回答を添えてから学生に掲示します。匿名の投稿は投稿者が記録されていません。</p></div>`+
+    (ops.map(o=>`<form class="card" data-form="opi" data-id="${esc(o.id)}"><div class="meta">${esc(o.date)}・${esc(o.cat)}・${o.anon?'匿名':esc(o.name)} ${badge(o.status)} ${o.published?'<span class="badge ok">掲示中</span>':'<span class="badge">未掲示</span>'}</div><p>${esc(o.body)}</p>
+    <div class="grid2"><label>対応状況<select name="status">${STAT.map(x=>`<option ${x===o.status?'selected':''}>${x}</option>`).join('')}</select></label><label class="chk" style="margin-bottom:14px"><input type="checkbox" name="published" ${o.published?'checked':''}> 学生に掲示する</label></div>
+    <label>学校からの回答<textarea name="reply" rows="2">${esc(o.reply||'')}</textarea></label><button>保存</button></form>`).join('')||empty('投稿はありません'))},
+
+  async consultAdmin(){const cs=(await DB.list('consults')).sort(byDate);
+    return `<div class="card note"><h3>相談の受付</h3><p>学生からの個別の相談です。閲覧できる職員は限定する想定です。</p></div>`+
+    (cs.map(c=>`<form class="card" data-form="cons" data-id="${esc(c.id)}"><div class="meta">${esc(c.date)}・${esc(c.name)}・${esc(c.to)}宛 ${badge(c.status)}</div><p>${esc(c.body)}</p>
+    <label>対応状況<select name="status">${STAT.map(x=>`<option ${x===c.status?'selected':''}>${x}</option>`).join('')}</select></label>
+    <label>学生への返信<textarea name="reply" rows="2">${esc(c.reply||'')}</textarea></label><button>保存</button></form>`).join('')||empty('相談はありません'))}
+};
+
+V.guide=async()=>{const m=12;
+  const tbl=(cols,rows)=>`<div class="scroll"><table class="stack"><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return `<div class="card note"><h3>学院案内</h3><p>学院ホームページ（odhc.jp）に載っている情報を、学生・教職員が見やすいようにまとめました。ホームページが変わったら、ここも合わせて直します。</p></div>
+  <div class="kpis"><div class="kpi"><b>1959年</b><span>創立（県下で最初の歯科衛生士学校）</span></div><div class="kpi"><b>2,600名余</b><span>卒業生</span></div><div class="kpi"><b>97.4%</b><span>国家試験合格率（令和8年3月）</span></div><div class="kpi"><b>100%</b><span>就職率（毎年）</span></div></div>
+  <div class="card"><h3>年間行事</h3>${HPNOTE}${tbl(['月','行事'],[4,5,6,7,8,9,10,11,12,1,2,3].map(n=>[(n===m?'▶ ':'')+n+'月',HPCAL[n].join('、')]))}</div>
+  <div class="card"><h3>学納金</h3>${HPNOTE}${tbl(['','1年次','2年次','3年次'],HPFEE)}<p class="muted" style="font-size:14px">授業料・実習費は4月と10月の2回に分けて納入。諸経費は教科書、器具材料費、制服、実習着、傷害保険料、学友会費など。</p></div>
+  <div class="card"><h3>在学中の学費の支援</h3>${HPNOTE}${HPSUP.slice(2).map(([t,b])=>`<p><b>${esc(t)}</b><br>${esc(b)}</p>`).join('')}</div>
+  <div class="card"><h3>就職・国家試験のサポート</h3>${HPNOTE}<ul class="ideas"><li>模擬試験：3年次の間に約12回</li><li>国試対策補講：3年次後期から全講師陣で</li><li>就職セミナー・相談：履歴書、面接、医院の選び方、マナー</li><li>求人票を確認し、希望する医院で見学・面接</li><li>卒業後も、学院の無料職業紹介で就職のあっせん</li><li>歯科医院からの求人は、学院所定の求人票で受け付け</li></ul></div>
+  <div class="card"><h3>連絡先・アクセス</h3>${HPNOTE}<p>〒700-0813 岡山市北区石関町1-5 岡山県歯科医師会館内5階<br>TEL 086-223-0202　FAX 086-233-4363</p><p class="muted" style="font-size:14px">路面電車：岡山駅から「東山行」、「城下」下車 徒歩3分／岡山駅から徒歩15分／天満屋バスセンターから徒歩10分</p></div>
+  ${ideasCard(['ホームページを直すと、このページにも自動で反映される（二重に直さない）','学院行事が、時間割の月の予定表にも自動で入る','納入の時期が近づくと、学納金のお知らせが届く','支援制度の申込期限を、対象の学生に知らせる'])}`};
+
+// ===== 学院からの連絡（個人・学年・全員。事務から送る）=====
+const myNotices=async()=>{const ns=await DB.list('notices');return ns.filter(n=>n.scope==='all'||(n.scope==='grade'&&Number(n.grade)===myGrade())||(n.scope==='person'&&n.studentId===me.studentId)).sort((a,b)=>String(b.at).localeCompare(String(a.at)))};
+async function noticeBlock(){
+  const [ns,reads,ans]=await Promise.all([myNotices(),DB.list('noticeReads',{uid:me.uid}),DB.list('safetyAns',{uid:me.uid})]);const rd=new Set(reads.map(r=>r.nid));
+  const urgent=ns.filter(n=>n.level==='緊急'&&(n.type==='安否確認'?!ans.some(a=>a.nid===n.id):!rd.has(n.id)));
+  const top=urgent.map(n=>`<section class="alert" role="alert"><div class="meta"><span class="badge warn">緊急</span><span>${esc(n.type)}・${esc(n.date)} ${esc(n.time||'')}・${esc(n.from)}より</span></div><h3>${esc(n.title)}</h3><p>${esc(n.body)}</p>${n.type==='安否確認'?`<p style="font-weight:700;margin-top:10px">あなたの状況を教えてください</p><div class="safe">${['無事です','けがをしている','困りごとがある'].map(s=>`<button data-act="safe" data-n="${esc(n.id)}" data-s="${s}">${s}</button>`).join('')}</div><label>いる場所・困りごと（任意。先に書いてからボタンを押す）<input id="safenote-${esc(n.id)}" placeholder="例：自宅にいます。家族も無事です。"></label>`:`<div class="actions"><button data-act="nread" data-n="${esc(n.id)}">確認しました</button></div>`}</section>`).join('');
+  const list=ns.filter(n=>!urgent.includes(n));const unread=list.filter(n=>!rd.has(n.id)).length;
+  const items=list.map(n=>{const u=!rd.has(n.id);const a=ans.find(a=>a.nid===n.id);
+    return `<details class="nitem ${u?'unread':''} ${n.level!=='通常'?'imp':''}" data-nid="${esc(n.id)}"><summary>${u?'<span class="dot" aria-label="未読"></span>':''}<span class="badge ${n.scope==='person'?'warn':''}">${n.scope==='all'?'全員へ':n.scope==='grade'?esc(n.grade)+'年生へ':'あなたへ'}</span>${n.level!=='通常'?`<span class="badge warn">${esc(n.level)}</span>`:''}<span class="ntitle">${esc(n.title)}</span><span class="muted" style="font-size:13px">${esc(n.date.slice(5).replace('-','/'))}</span></summary><p>${esc(n.body)}</p><p class="muted" style="font-size:13px">${esc(n.type)}・${esc(n.from)}より${a?`　あなたの回答：${esc(a.status)}`:''}</p></details>`}).join('');
+  return `${top}<div class="card notices"><div class="head"><h3>📣 学院からのお知らせ</h3>${unread?`<span class="badge warn">未読 ${unread}件</span>`:'<span class="badge ok">すべて既読</span>'}</div>${items||'<p class="muted">お知らせはありません</p>'}<p class="muted" style="font-size:13px;margin:8px 0 0">事務から、あなた個人・学年・全員にあてて届きます。開くと既読になります。</p></div>`}
+const NTPL={
+  kyuko:{type:'休校',level:'緊急',scope:'all',title:'【休校】大雨警報の発令により、本日は休校です',body:'岡山市に大雨警報が出ているため、本日の授業と実習は休みとします。外出は控え、安全な場所にいてください。明日の予定は、このページでお知らせします。'},
+  anpi:{type:'安否確認',level:'緊急',scope:'all',title:'【安否確認】地震が発生しました。状況を教えてください',body:'岡山県内で大きな地震がありました。けががないか、いまの状況をこのページから答えてください。実習先にいる人は、実習先の指示に従ってください。'},
+  yobi:{type:'呼び出し',level:'重要',scope:'person',studentId:'S004',title:'事務室へお越しください',body:'確認したいことがあります。今日の昼休みに、事務室へ来てください。'},
+  gakunen:{type:'連絡',level:'通常',scope:'grade',grade:2,title:'',body:''}
+};
+V.notice=async()=>{const t=NTPL[st.ntpl]||{};
+  const [all,ns,rs,as]=await Promise.all([DB.list('students'),DB.list('notices'),DB.list('noticeReads'),DB.list('safetyAns')]);
+  const ss=all.filter(s=>s.status==='在籍').sort((a,b)=>a.id.localeCompare(b.id));
+  const sel=(name,opts,v)=>`<select name="${name}">${opts.map(([val,l])=>`<option value="${esc(val)}" ${String(val)===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+  const tgt=n=>ss.filter(s=>n.scope==='all'||(n.scope==='grade'&&Number(n.grade)===Number(s.grade))||(n.scope==='person'&&n.studentId===s.id));
+  const sent=ns.sort((a,b)=>String(b.at).localeCompare(String(a.at))).map(n=>{const T=tgt(n);const rd=T.filter(s=>rs.some(r=>r.nid===n.id&&r.uid===s.id)).length;let extra='';
+    if(n.type==='安否確認'){const A=as.filter(a=>a.nid===n.id);const c=k=>A.filter(a=>a.status===k).length;const no=T.filter(s=>!A.some(a=>a.studentId===s.id));
+      extra=`<div class="kpis" style="margin-top:10px"><div class="kpi"><b class="num">${c('無事です')}名</b><span>無事</span></div><div class="kpi"><b class="num">${c('けがをしている')}名</b><span>けが</span></div><div class="kpi"><b class="num">${c('困りごとがある')}名</b><span>困りごと</span></div><div class="kpi"><b class="num warn">${no.length}名</b><span>未回答</span></div></div>${A.filter(a=>a.status!=='無事です'||a.note).map(a=>`<p style="font-size:14px;margin:4px 0">・${esc(a.name)}：<b class="${a.status==='無事です'?'':'warn'}">${esc(a.status)}</b>${a.note?'（'+esc(a.note)+'）':''}</p>`).join('')}${no.length?`<p class="muted" style="font-size:14px">未回答：${no.map(s=>esc(s.grade+'年 '+s.name)).join('、')}</p>`:''}`}
+    const to=n.scope==='all'?'全員':n.scope==='grade'?esc(n.grade)+'年生':esc((ss.find(s=>s.id===n.studentId)||{}).name||n.studentId);
+    return `<article class="card"><div class="meta">${esc(n.date)} ${esc(n.time||'')}・${to}あて <span class="badge">${esc(n.type)}</span>${n.level!=='通常'?`<span class="badge warn">${esc(n.level)}</span>`:''}</div><h3>${esc(n.title)}</h3><p>${esc(n.body)}</p><p class="muted" style="font-size:14px">既読 ${rd} / ${T.length}名</p>${extra}</article>`}).join('');
+  return `<div class="card note"><h3>学院からの連絡</h3><p>学生のホームのいちばん上に出ます。<b>個人あて</b>（呼び出し・注意）、<b>学年あて</b>、<b>全員あて</b>を選べます。<b>緊急</b>にすると、学生がログインしたとたん、画面の上に赤い枠で出ます。安否確認は、学生がボタンで答え、ここで集計されます。</p><p class="muted" style="font-size:14px">試作では、ここで送ったあと、ログアウトして「学生」で入り直すと、学生側の見え方を確かめられます（学生は 2年 井上 結衣 さん）。</p></div>
+  <div class="card"><h3>ひな形から作る</h3><div class="todo">${[['kyuko','警報で休校'],['anpi','災害の安否確認'],['yobi','個人の呼び出し'],['gakunen','学年への連絡']].map(([k,l])=>`<button data-act="tpl" data-t="${k}">${l}</button>`).join('')}</div></div>
+  <form class="card" data-form="notice"><h3>連絡を作る</h3>
+   <div class="grid2"><label>宛先${sel('scope',[['all','全員'],['grade','学年'],['person','個人']],t.scope||'all')}</label><label>学年（学年あてのとき）${sel('grade',[[1,'1年生'],[2,'2年生'],[3,'3年生']],t.grade||2)}</label><label>学生（個人あてのとき）${sel('studentId',ss.map(s=>[s.id,`${s.grade}年 ${s.name}`]),t.studentId||'S004')}</label></div>
+   <div class="grid2"><label>種類${sel('type',['連絡','呼び出し','注意','休校','安否確認'].map(x=>[x,x]),t.type||'連絡')}</label><label>重要度${sel('level',[['通常','通常'],['重要','重要'],['緊急','緊急（画面の上に赤く出す）']],t.level||'通常')}</label></div>
+   <label>件名<input name="title" required value="${esc(t.title||'')}"></label>
+   <label>本文<textarea name="body" rows="4" required>${esc(t.body||'')}</textarea></label>
+   <p class="muted" style="font-size:14px">本番では、送ると同時にスマホの通知・メール・LINEにも届けます（試作では、画面に出るだけです）。</p>
+   <button>送る</button></form>
+  <h3 class="sec">送った連絡</h3>${sent||empty('まだ送った連絡はありません')}`};
+
+// ===== 保護者 =====
+async function parentTop(){const g=myGrade();
+  const [cs,att,ns,ms]=await Promise.all([DB.list('courses'),DB.list('attendance',{studentId:me.studentId}),DB.list('notices'),DB.list('pmsgs',{studentId:me.studentId})]);
+  const all=rateOf(att);const low=cs.filter(c=>{const x=rateOf(att.filter(a=>a.courseId===c.id));return x.t&&absLv(x)});
+  const unread=ms.filter(m=>m.aud!=='student'&&m.from==='admin'&&!m.readByParent).length;
+  const mine=ns.filter(n=>n.scope==='all'||(n.scope==='grade'&&Number(n.grade)===g)).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  const urgent=mine.filter(n=>n.level==='緊急');
+  return `${urgent.map(n=>`<section class="alert" role="alert"><div class="meta"><span class="badge warn">緊急</span><span>${esc(n.type)}・${esc(n.date)} ${esc(n.time||'')}・${esc(n.from)}より</span></div><h3>${esc(n.title)}</h3><p>${esc(n.body)}</p><p class="muted" style="font-size:14px">学生にも同じ連絡が届いています。</p></section>`).join('')}
+  <div class="card notices"><div class="head"><h3>${esc(me.childName)}さん（${g}年生）</h3><span class="badge">保護者のページ</span></div>
+    <p style="margin:4px 0">全体の出席率</p>${meter(all.r)}
+    <p class="${low.length?'warn':'muted'}" style="font-size:15px">${low.length?`欠席が4分の1以上になった科目：${low.map(c=>esc(c.name)).join('、')}`:'欠席が4分の1以上になった科目はありません。'}</p>
+    <div class="todo"><button data-act="view" data-v="record">科目ごとの出席率・成績<b>見る</b></button><button data-act="view" data-v="pmsg">学院からの未読のメッセージ<b>${unread}件</b></button></div></div>
+  <div class="card"><h3>📣 学院からのお知らせ（全員・${g}年生あて）</h3>${mine.filter(n=>n.level!=='緊急').map(n=>`<details class="nitem"><summary><span class="badge">${n.scope==='all'?'全員へ':esc(n.grade)+'年生へ'}</span>${n.level!=='通常'?`<span class="badge warn">${esc(n.level)}</span>`:''}<span class="ntitle">${esc(n.title)}</span><span class="muted" style="font-size:13px">${esc(String(n.date).slice(5).replace('-','/'))}</span></summary><p>${esc(n.body)}</p></details>`).join('')||'<p class="muted">お知らせはありません</p>'}</div>
+  <div class="card"><div class="head"><h3>12月の学院行事</h3><button class="ghost" style="min-height:36px;padding:0 14px" data-act="view" data-v="guide">年間行事を見る</button></div>${HPNOTE}<p>${HPCAL[12].map(e=>`<span class="badge">${esc(e)}</span>`).join(' ')}</p></div>
+  <h3 class="sec">学校からのお知らせ</h3>`}
+const PTO=['事務局','担任','学院長'],PKIND=['欠席・遅刻の連絡','学納金・書類','学校生活の相談','その他'];
+const tid=m=>m.threadId||m.id;
+// 同じ件名の会話（スレッド）ごとにまとめる。新しく動いた会話が上
+const threads=ms=>{const g={};for(const m of ms)(g[tid(m)]=g[tid(m)]||[]).push(m);
+  return Object.values(g).map(x=>x.sort((a,b)=>String(a.at).localeCompare(String(b.at)))).sort((a,b)=>String(b[b.length-1].at).localeCompare(String(a[a.length-1].at)))};
+// 相手は aud（'parent' 保護者 / 'student' 学生）で分ける。古いデータは保護者あて
+const audOf=m=>m.aud==='student'?'student':'parent';
+const isRead=(m,side)=>side==='admin'?m.readByAdmin:(audOf(m)==='student'?m.readByStudent:m.readByParent);
+const readPatch=(m,side)=>side==='admin'?{readByAdmin:true}:audOf(m)==='student'?{readByStudent:true}:{readByParent:true};
+const AUDL={parent:'保護者',student:'学生'};
+const bubble=(m,side)=>{const mine=m.from===side;return `<div class="bub ${mine?'me':''}"><div class="meta">${mine?'あなた':esc(m.fromName)}・${esc(m.date.slice(5).replace('-','/'))} ${esc(m.time||'')}${!mine&&!isRead(m,side)?' <span class="badge warn">新着</span>':''}</div><p>${esc(m.body)}</p></div>`};
+const threadCard=(t,side,form)=>{const f=t[0],last=t[t.length-1];const un=t.filter(m=>m.from!==side&&!isRead(m,side)).length;
+  return `<details class="card thread" ${un||st.openT===tid(f)?'open':''}><summary><span class="ntitle"><b>${esc(f.subject)}</b></span>${f.kind?`<span class="badge">${esc(f.kind)}</span>`:''}${un?`<span class="badge warn">新着 ${un}</span>`:''}<span class="muted" style="font-size:13px;width:100%">${t.length}件・${f.from==='admin'?'学院':AUDL[audOf(f)]}から始まった会話${f.to?`（宛先：${esc(f.to)}）`:''}・最後 ${esc(last.date.slice(5).replace('-','/'))}</span></summary>
+    <div class="chat">${t.map(m=>bubble(m,side)).join('')}</div>
+    <form data-form="${form}" data-t="${esc(tid(f))}" data-s="${esc(f.studentId)}" class="reply"><label>返信（件名は「Re: ${esc(f.subject)}」になります）<textarea name="body" rows="2" required placeholder="この会話に返信する"></textarea></label>${side==='admin'?`<label>差出人<select name="fromName"><option>事務局 岡田</option><option>担任 佐藤</option><option>学院長</option></select></label>`:''}<button>返信する</button></form></details>`};
+const markRead=async(t,side)=>{for(const m of t.flat())if(m.from!==side&&!isRead(m,side))await DB.update('pmsgs',m.id,readPatch(m,side))};
+const newForm=(form,extra)=>`<details class="card"><summary><b>新しい話題で学院へ送る</b></summary><form data-form="${form}"${extra||''}><div class="grid2"><label>宛先<select name="to">${PTO.map(x=>`<option>${x}</option>`).join('')}</select></label><label>種類<select name="kind">${PKIND.map(x=>`<option>${x}</option>`).join('')}</select></label></div>
+   <label>件名<input name="subject" required></label><label>本文<textarea name="body" rows="4" required></textarea></label><button>送る</button></form></details>`;
+const mailHint=`新しいメッセージをメールで知らせてほしい方は、<button class="ghost" style="min-height:30px;padding:0 10px;font-size:13px" data-act="view" data-v="mailset">メール通知の登録</button>をしてください。`;
+V.pmsg=async()=>{const ms=(await DB.list('pmsgs',{studentId:me.studentId})).filter(m=>audOf(m)==='parent');const ts=threads(ms);
+  const html=`<div class="card note"><h3>学院とのやりとり</h3><p>${esc(me.childName)}さんについて、事務局・担任・学院長へメッセージを送れます。学院からの連絡には、会話の中の「返信する」から返事ができます。同じ話題は、ひとつの会話につながります。</p><p class="muted" style="font-size:14px">急ぎの欠席・遅刻の連絡は、お電話（086-252-0003）もご利用ください。${mailHint}試作のため、送った内容はこのブラウザの中にだけ保存されます。</p></div>
+  <h3 class="sec">会話</h3>${ts.map(t=>threadCard(t,'parent','pmReply')).join('')||empty('まだやりとりはありません')}${newForm('pmsg')}`;
+  await markRead(ts,'parent');return html};
+V.smsg=async()=>{const ms=(await DB.list('pmsgs',{studentId:me.studentId})).filter(m=>audOf(m)==='student');const ts=threads(ms);
+  const html=`<div class="card note"><h3>学院とのやりとり</h3><p>事務局・担任・学院長と、メッセージでやりとりできます。学院からの連絡には、会話の中の「返信する」から返事ができます。同じ話題は、ひとつの会話につながります。</p><p class="muted" style="font-size:14px">欠席・遅刻の正式な届けは「届け出」から出してください。${mailHint}保護者とのやりとりは、学生の画面には出ません。</p></div>
+  <h3 class="sec">会話</h3>${ts.map(t=>threadCard(t,'student','pmReply')).join('')||empty('まだやりとりはありません')}${newForm('smsg')}`;
+  await markRead(ts,'student');return html};
+V.pmsgAdmin=async()=>{const [ss,all,log]=await Promise.all([DB.list('students'),DB.list('pmsgs'),DB.list('mailLog')]);const act=ss.filter(s=>s.status==='在籍').sort((a,b)=>a.id.localeCompare(b.id));
+  const aud=st.pmAud==='student'?'student':'parent';const ms=all.filter(m=>audOf(m)===aud);
+  const cur=st.pms||'S004';const s=act.find(x=>x.id===cur)||act[0];
+  const cnt=(id,au)=>all.filter(m=>m.studentId===id&&audOf(m)===au&&m.from!=='admin'&&!m.readByAdmin).length;
+  const tot=au=>all.filter(m=>audOf(m)===au&&m.from!=='admin'&&!m.readByAdmin).length;
+  const list=act.filter(x=>ms.some(m=>m.studentId===x.id)).map(x=>`<button class="${x.id===s.id?'':'ghost'}" data-act="pmsel" data-s="${esc(x.id)}">${esc(x.grade)}年 ${esc(x.name)}${cnt(x.id,aud)?` <b class="warn">新着${cnt(x.id,aud)}</b>`:''}</button>`).join('');
+  const ts=threads(ms.filter(m=>m.studentId===s.id));const who=aud==='student'?`${esc(s.name)}さん`:`${esc(s.name)}さんの保護者`;
+  const html=`<div class="card note"><h3>保護者・学生との連絡</h3><p>保護者・学生とのやりとりを、話題（会話）ごとにまとめて表示します。会話の中の「返信する」で返事ができます。保護者は、学生の学籍番号と、学生とは別のパスワードで入ります。</p></div>
+  <div class="card"><div class="actions">${['parent','student'].map(au=>`<button class="${au===aud?'':'ghost'}" data-act="pmaud" data-a="${au}">${AUDL[au]}とのやりとり${tot(au)?` <b class="warn">新着${tot(au)}</b>`:''}</button>`).join('')}</div>
+   <h3 style="margin-top:12px">やりとりのある${AUDL[aud]}</h3><div class="actions" style="flex-wrap:wrap">${list||'<span class="muted">まだありません</span>'}</div>
+   <label style="margin-top:10px">ほかの学生${aud==='parent'?'の保護者':''}を選ぶ<select data-change="pms">${act.map(x=>`<option value="${esc(x.id)}" ${x.id===s.id?'selected':''}>${esc(x.grade)}年 ${esc(x.name)}（${esc(x.id)}）</option>`).join('')}</select></label></div>
+  <h3 class="sec">${who}との会話</h3>${ts.map(t=>threadCard(t,'admin','pmReply')).join('')||empty('まだやりとりはありません')}
+  <details class="card"><summary><b>${who}へ、新しい話題で送る</b></summary><form data-form="pmsgAdmin" data-s="${esc(s.id)}" data-aud="${aud}"><div class="grid2"><label>差出人<select name="fromName"><option>事務局 岡田</option><option>担任 佐藤</option><option>学院長</option></select></label><label>種類<select name="kind">${PKIND.map(x=>`<option>${x}</option>`).join('')}</select></label></div>
+   <label>件名<input name="subject" required></label><label>本文<textarea name="body" rows="4" required></textarea></label><button>送る</button></form></details>
+  <details class="card"><summary><b>送ったメール通知の記録（試作）</b> <span class="badge">${log.length}件</span></summary><p class="muted" style="font-size:14px">メッセージや連絡が届いたとき、通知を登録した人に送るメールの記録です。試作のため、実際のメールは送りません。</p>${mailLogTable(log)}</details>`;
+  await markRead(ts,'admin');return html};
+
+// ===== 年度替わり・人事（見本）=====
+const adminTop=()=>`<div class="card flag"><div class="meta"><span class="badge warn">見本</span><span>3月〜4月と、異動があったとき</span></div>
+  <h3>年度替わり・人事の手続き</h3><p>入学・進級・卒業・退学・休学・復学と、先生の着任・退任・担任の交代を、ここから順に進めます。</p>
+  <p class="warn" style="font-size:14px">この画面は見本です。押しても、実際の学籍や先生の登録は変わりません。</p>
+  <button data-act="view" data-v="yearend">手続きを開く</button></div>`;
+const YSTEPS=[
+  ['進級・卒業の判定を入れる','判定会議の結果（進級・卒業・留年）を入れます。修得単位と出席時数から、判定の案を自動で出します。'],
+  ['3年生を卒業にし、卒業生管理へ移す','卒業生は、本人の同意のうえで、連絡先と勤務先を卒業生管理に引き継ぎます。'],
+  ['1・2年生の学年を1つ上げる','留年・休学の人は、学年を上げずに残します。'],
+  ['合格者を新入生として登録する','入試管理の合格者に、学籍番号を振って学籍に入れます。保護者のIDも、学籍番号で作ります。'],
+  ['新しい年度の時間割と担任を決める','クラス担任・担当科目・時間割を、新しい年度に切り替えます。'],
+  ['卒業・退学した人のログインを止める','学生と保護者の両方を止めます。記録は消さずに、決められた年数のあいだ残します。']];
+const YTYPES={student:['入学','退学','休学','復学','留年','転入','除籍'],staff:['着任','退任','担任の交代','担当科目の交代','役職の変更']};
+V.yearend=async()=>{const [ss,done,ps]=await Promise.all([DB.list('students'),DB.list('yearSteps'),DB.list('personnel')]);const tab=st.ye||'year';
+  const act=ss.filter(s=>s.status==='在籍');const g=n=>act.filter(s=>Number(s.grade)===n).length;const out=ss.filter(s=>['卒業','退学'].includes(s.status)).length;
+  const cnt=[`1年 ${g(1)}名・2年 ${g(2)}名・3年 ${g(3)}名（在籍）`,`3年生 ${g(3)}名`,`1年 ${g(1)}名・2年 ${g(2)}名`,'合格者 3名（架空）',`担任 3クラス・担当 ${(await DB.list('courses')).length}科目`,`卒業・退学 ${out+g(3)}名とその保護者`];
+  const isDone=i=>done.some(d=>d.id==='Y'+(i+1)&&d.done);const next=YSTEPS.findIndex((_,i)=>!isDone(i));
+  const seg=[['year','年度の切り替え'],['student','学生の異動'],['staff','先生・職員の交代']].map(([k,l])=>`<button class="${tab===k?'':'ghost'}" data-act="yetab" data-t="${k}">${l}</button>`).join('');
+  const hist=k=>{const x=ps.filter(p=>p.kind===k).sort((a,b)=>String(b.date).localeCompare(String(a.date)));return x.length?`<div class="scroll"><table class="stack"><thead><tr><th>日付</th><th>種類</th><th>氏名</th><th>${k==='staff'?'担任・担当':''}</th><th>メモ</th><th>記録した人</th></tr></thead><tbody>${x.map(p=>`<tr><td class="num">${esc(p.date)}</td><td>${badge(p.type)}</td><td>${esc(p.name)}</td><td>${esc(p.target||'')}</td><td>${esc(p.memo||'')}</td><td>${esc(p.by)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">まだ記録はありません</p>'};
+  const head=`<div class="card flag"><h3>年度替わり・人事の手続き</h3><p class="warn" style="font-size:14px">見本の画面です。押しても、実際の学籍や先生の登録は変わりません。記録だけが、この画面に残ります。</p><p class="muted" style="font-size:14px">本番では、実行する前に人数を確かめる画面を出し、だれがいつ実行したかを残します。取り消しは、事務局の責任者だけができる形にします。</p><div class="actions">${seg}</div></div>`;
+  if(tab==='year')return head+`<h3 class="sec">年度の切り替え（2027年度へ）</h3>${YSTEPS.map(([t,d],i)=>{const ok=isDone(i),cur=i===next;return `<div class="card ystep ${ok?'done':''} ${cur?'cur':''}"><div class="yno">${ok?'✓':i+1}</div><div style="flex:1"><h3>${esc(t)}</h3><p class="muted" style="font-size:14px">${esc(d)}</p><p style="font-size:14px">対象：<b>${esc(cnt[i])}</b></p>${ok?`<p class="ok" style="font-size:14px;margin:0">済み（${esc(done.find(x=>x.id==='Y'+(i+1)).date)}・${esc(done.find(x=>x.id==='Y'+(i+1)).by)}）</p>`:cur?`<button data-act="yestep" data-n="${i+1}">確かめて進める（見本）</button>`:'<p class="muted" style="font-size:14px;margin:0">前の手続きが済むと進めます</p>'}</div></div>`}).join('')}
+    <div class="actions"><button class="ghost" data-act="yereset">見本を最初に戻す</button></div>`;
+  const sel=(n,opts)=>`<select name="${n}">${opts.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`;
+  if(tab==='student')return head+`<form class="card" data-form="ymove" data-k="student"><h3>学生の異動を記録する</h3><div class="grid2"><label>学生${`<select name="name">${ss.map(x=>`<option>${esc(x.grade+'年 '+x.name)}</option>`).join('')}<option>（新入生・転入生）</option></select>`}</label><label>種類${sel('type',YTYPES.student)}</label><label>日付<input type="date" name="date" required value="${today}"></label></div><label>理由・メモ<input name="memo" placeholder="例：家庭の事情のため。保護者と面談済み"></label><button>記録する（見本）</button></form><div class="card"><h3>学生の異動の記録</h3>${hist('student')}</div>`;
+  return head+`<form class="card" data-form="ymove" data-k="staff"><h3>先生・職員の交代を記録する</h3><div class="grid2"><label>種類${sel('type',YTYPES.staff)}</label><label>氏名<input name="name" required placeholder="例：森本 先生"></label><label>担任・担当<input name="target" placeholder="例：2年の担任、口腔解剖学"></label><label>日付<input type="date" name="date" required value="${today}"></label></div><label>メモ<input name="memo" placeholder="例：前任の佐藤先生から引き継ぎ"></label><button>記録する（見本）</button></form>
+   <div class="card note"><h3>交代のときに、本番でまとめて行うこと</h3><ul style="margin:0;padding-left:20px"><li>退任した先生のログインを止める</li><li>担当科目・担任・成績の入力の権限を、後任の先生へ移す</li><li>担任が替わったことを、その学年の学生と保護者に知らせる</li></ul></div>
+   <div class="card"><h3>先生・職員の交代の記録</h3>${hist('staff')}</div>`};
+
+// ===== やることリスト（実習の持ち物・提出物・宿題・長期休暇の課題）=====
+const TCATS=['実習の持ち物','提出物','宿題','長期休暇の課題','その他'];
+const forStu=(t,s)=>t.scope==='all'||(t.scope==='grade'&&Number(t.grade)===Number(s.grade))||(t.scope==='person'&&t.studentId===s.id);
+async function myTodos(){const [ts,ck]=await Promise.all([DB.list('todos'),DB.list('todoChecks',{uid:me.uid})]);const me2={id:me.studentId,grade:myGrade()};
+  return ts.filter(t=>forStu(t,me2)).map(t=>{const on=t.items.map((_,i)=>ck.some(c=>c.tid===t.id&&c.i===i&&c.on));return {...t,on,done:on.every(Boolean)}}).sort((a,b)=>Number(a.done)-Number(b.done)||String(a.due).localeCompare(String(b.due)))}
+const dueTxt=d=>{const days=Math.round((new Date(d+'T00:00')-new Date(today+'T00:00'))/864e5);return days<0?`<b class="warn">期限を${-days}日過ぎています</b>`:days===0?'<b class="warn">今日まで</b>':days<=3?`<b class="warn">あと${days}日</b>`:`あと${days}日`};
+V.todo=async()=>{const ts=await myTodos();
+  return `<div class="card note"><h3>やることリスト</h3><p>先生や事務から届いた、実習の持ち物・提出物・宿題・長期休暇の課題です。済んだものにチェックを入れてください。チェックの状況は、送った先生・事務にも見えます。</p></div>
+  ${ts.map(t=>{const n=t.on.filter(Boolean).length;return `<article class="card todocard ${t.done?'done':''}"><div class="meta"><span class="badge">${esc(t.cat)}</span><span>期限 ${esc(t.due.slice(5).replace('-','/'))}・${t.done?'<b class="ok">完了</b>':dueTxt(t.due)}</span><span>${esc(t.from)}より</span></div><h3>${esc(t.title)}</h3>
+    <div class="mrow"><div class="meter"><i style="width:${pct(n,t.items.length)}%"></i></div><span class="num">${n} / ${t.items.length}</span></div>
+    ${t.items.map((x,i)=>`<label class="chk"><input type="checkbox" data-act="todochk" data-t="${esc(t.id)}" data-i="${i}" ${t.on[i]?'checked':''}> <span>${esc(x)}</span></label>`).join('')}
+    ${t.memo?`<p class="muted" style="font-size:14px;margin-top:8px">${esc(t.memo)}</p>`:''}</article>`}).join('')||empty('いま、やることはありません')}`};
+V.todoAdmin=async()=>{const [ts,ss,ck]=await Promise.all([DB.list('todos'),DB.list('students'),DB.list('todoChecks')]);const act=ss.filter(s=>s.status==='在籍').sort((a,b)=>a.id.localeCompare(b.id));
+  const sel=(name,opts,v)=>`<select name="${name}">${opts.map(([val,l])=>`<option value="${esc(val)}" ${String(val)===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+  const list=ts.sort((a,b)=>String(b.at).localeCompare(String(a.at))).map(t=>{const T=act.filter(s=>forStu(t,s));
+    const doneBy=s=>t.items.every((_,i)=>ck.some(c=>c.uid===s.id&&c.tid===t.id&&c.i===i&&c.on));const fin=T.filter(doneBy),yet=T.filter(s=>!doneBy(s));
+    const to=t.scope==='all'?'全員':t.scope==='grade'?esc(t.grade)+'年生':esc((ss.find(s=>s.id===t.studentId)||{}).name||t.studentId)+'さん';
+    return `<article class="card"><div class="meta"><span class="badge">${esc(t.cat)}</span><span>${to}あて・期限 ${esc(t.due)}・${esc(t.from)}</span></div><h3>${esc(t.title)}</h3>
+     <ul style="margin:4px 0 8px;padding-left:20px">${t.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+     <div class="mrow"><div class="meter"><i style="width:${pct(fin.length,T.length)}%"></i></div><span class="num">完了 ${fin.length} / ${T.length}名</span></div>
+     ${yet.length?`<p class="muted" style="font-size:14px">まだの学生：${yet.map(s=>esc(s.grade+'年 '+s.name)).join('、')}</p>`:'<p class="ok" style="font-size:14px">全員が完了しました</p>'}</article>`}).join('');
+  return `<div class="card note"><h3>課題・持ち物の配信</h3><p>実習の持ち物、提出物、宿題、夏休み・冬休みの課題などを、チェックリストにして学生に送ります。学生がチェックを入れると、ここで完了した人数と、まだの学生がわかります。</p></div>
+  <form class="card" data-form="todo"><h3>リストを作って送る</h3>
+   <div class="grid2"><label>宛先${sel('scope',[['grade','学年'],['all','全員'],['person','個人']],'grade')}</label><label>学年（学年あてのとき）${sel('grade',[[1,'1年生'],[2,'2年生'],[3,'3年生']],2)}</label><label>学生（個人あてのとき）${sel('studentId',act.map(s=>[s.id,`${s.grade}年 ${s.name}`]),'S004')}</label></div>
+   <div class="grid2"><label>種類${sel('cat',TCATS.map(x=>[x,x]),'実習の持ち物')}</label><label>期限<input type="date" name="due" required value="${today}"></label></div>
+   <label>件名<input name="title" required placeholder="例：夏休みの課題"></label>
+   <label>やること（1行に1つ）<textarea name="items" rows="5" required placeholder="例：&#10;白衣（名札をつける）&#10;実習用シューズ"></textarea></label>
+   <label>メモ（任意）<input name="memo" placeholder="例：前日に確認してください"></label><button>送る</button></form>
+  <h3 class="sec">送ったリスト</h3>${list||empty('まだ送ったリストはありません')}`};
+
+// ===== 成績一覧（事務）=====
+V.gradebook=async()=>{const [ss,cs,gr,att]=await Promise.all([DB.list('students'),DB.list('courses'),DB.list('grades'),DB.list('attendance')]);const g=st.gbg||'';
+  const rows=ss.filter(s=>s.status==='在籍'&&(!g||String(s.grade)===g)).sort((a,b)=>a.id.localeCompare(b.id)).map(s=>{
+    const sc=cs.map(c=>{const x=gr.find(r=>r.studentId===s.id&&r.courseId===c.id&&r.final);return x?Number(x.score):null});const got=sc.filter(v=>v!==null);
+    const ar=rateOf(att.filter(a=>a.studentId===s.id)).r;
+    return `<tr><td class="num">${esc(s.id)}</td><td>${esc(s.name)}</td><td class="num">${esc(s.grade)}年</td>${sc.map(v=>`<td class="num ${v!==null&&v<60?'warn':''}">${v===null?'<span class="muted">—</span>':v+' '+gradeLetter(v)}</td>`).join('')}<td class="num"><b>${got.length?Math.round(got.reduce((a,b)=>a+b,0)/got.length):'—'}</b></td><td class="num ${ar<=75?'warn':''}">${ar}%</td><td><button class="ghost" style="min-height:34px;padding:0 10px;font-size:13px" data-act="tofiles" data-s="${esc(s.id)}">ファイル</button></td></tr>`}).join('');
+  return `<div class="card"><div class="head"><h3>成績一覧</h3><label class="inline">学年<select data-change="gbg"><option value="">全学年</option>${[1,2,3].map(x=>`<option value="${x}" ${String(x)===g?'selected':''}>${x}年生</option>`).join('')}</select></label></div>
+   <p class="muted" style="font-size:14px">担当教員が確定した成績だけを表示します（—は未確定）。60点未満（D・不合格）と、出席率75%以下（欠席4分の1以上）は朱色です。A〜Dは教務規定 第12条のとおりです。点数と出席は試作用の架空のデータです。</p>
+   <div class="scroll"><table><thead><tr><th>学籍番号</th><th>氏名</th><th>学年</th>${cs.map(c=>`<th>${esc(c.name)}</th>`).join('')}<th>平均</th><th>出席率</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`};
+
+// ===== 学生ファイル（PDFをこのブラウザの IndexedDB に保存。本番はサーバーの非公開の保管場所）=====
+const FCATS=['成績表','受験の成績','推薦文','家庭調査票','健康診断表','履歴書','その他'];
+const FDB=(()=>{let p;const open=()=>p||(p=new Promise((ok,ng)=>{const r=indexedDB.open('gakuin-files',1);r.onupgradeneeded=()=>r.result.createObjectStore('files',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ng(r.error)}));
+  const tx=async(mode,fn)=>{const db=await open();return new Promise((ok,ng)=>{const t=db.transaction('files',mode);const st=t.objectStore('files');const r=fn(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ng(t.error)})};
+  return {all:()=>tx('readonly',s=>s.getAll()),put:o=>tx('readwrite',s=>s.put(o)),del:id=>tx('readwrite',s=>s.delete(id)),get:id=>tx('readonly',s=>s.get(id))}})();
+let PREV=null;
+V.sfiles=async()=>{const ss=(await DB.list('students')).filter(s=>s.status==='在籍').sort((a,b)=>a.id.localeCompare(b.id));const s=ss.find(x=>x.id===(st.fs||'S004'))||ss[0];
+  let fs=[];try{fs=(await FDB.all()).filter(f=>f.studentId===s.id)}catch(e){}
+  if(PREV&&PREV.sid!==s.id){URL.revokeObjectURL(PREV.url);PREV=null}
+  const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+  return `<div class="card note"><h3>学生ファイル</h3><p>学生ごとに、成績表・受験の成績・推薦文・家庭調査票・健康診断表・履歴書などのPDFを保管します。事務だけが開けます。</p><p class="muted" style="font-size:14px">試作のため、ファイルはこのパソコンのブラウザの中にだけ保存され、ほかの人には見えません。<b>本物の書類は入れず、架空のPDFで試してください。</b>本番では、県歯名義の非公開の保管場所に置き、だれがいつ開いたかの記録を残します。</p></div>
+  <div class="card"><label>学生を選ぶ<select data-change="fs">${ss.map(x=>`<option value="${esc(x.id)}" ${x.id===s.id?'selected':''}>${esc(x.grade)}年 ${esc(x.name)}（${esc(x.id)}）</option>`).join('')}</select></label>
+   <form data-form="fileup" data-s="${esc(s.id)}"><div class="grid2"><label>書類の種類<select name="cat">${FCATS.map(x=>`<option>${x}</option>`).join('')}</select></label><label>PDFファイル<input type="file" name="file" accept="application/pdf,.pdf" required></label></div>
+   <label>メモ（任意）<input name="memo" placeholder="例：令和8年度 後期"></label><button>保存する</button></form></div>
+  ${FCATS.map(c=>{const x=fs.filter(f=>f.cat===c).sort((a,b)=>String(b.date).localeCompare(String(a.date)));return `<div class="card"><div class="head"><h3>${c}</h3><span class="badge">${x.length}件</span></div>${x.length?x.map(f=>`<div class="frow"><div><b>${esc(f.name)}</b><div class="muted" style="font-size:13px">${esc(f.date)}・${kb(f.size)}${f.memo?'・'+esc(f.memo):''}</div></div><div class="actions" style="margin:0"><button class="ghost" style="min-height:36px;padding:0 12px" data-act="fopen" data-id="${esc(f.id)}">開く</button><button class="ghost" style="min-height:36px;padding:0 12px" data-act="fdel" data-id="${esc(f.id)}">削除</button></div></div>`).join(''):'<p class="muted" style="margin:0">まだありません</p>'}</div>`}).join('')}
+  ${PREV?`<div class="card" id="fprev"><div class="head"><h3>${esc(PREV.name)}</h3><div class="actions" style="margin:0"><button class="ghost" style="min-height:36px;padding:0 12px" data-act="fclose">閉じる</button></div></div><object data="${PREV.url}" type="application/pdf" class="pdfview"><p class="muted">この画面ではPDFを表示できません。本番では、パソコンに保存して開けるようにします。</p></object></div>`:''}`};
+
+// ===== メール通知（登録した人だけに送る。試作では送ったことにして記録だけ残す）=====
+const MAILKINDS={student:[['attend','欠席・遅刻・早退の記録が上がったとき'],['todo','やることリスト（持ち物・提出物・宿題）が届いたとき'],['pmsg','学院からのメッセージ・返信'],['notice','学院からの連絡（お知らせ・休校・安否確認）']],parent:[['attend','欠席・遅刻・早退の記録が上がったとき'],['pmsg','学院からのメッセージ・返信'],['notice','学院からの連絡（全員・学年あて）']],admin:[['pmsg','保護者・学生からのメッセージ・返信']],teacher:[]};
+const mailLogTable=log=>log.length?`<div class="scroll"><table><thead><tr><th>日時</th><th>宛先</th><th>件名</th></tr></thead><tbody>${log.sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,30).map(l=>`<tr><td class="num">${esc(l.when)}</td><td>${esc(l.who)}<div class="muted" style="font-size:13px">${esc(l.to)}</div></td><td>${esc(l.subject)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">まだありません</p>';
+// uid ごとに登録を調べて、登録がある人にだけ通知を残す
+async function notify(uids,kind,who,subject){let n=0;for(const [uid,label] of uids){const r=await DB.get('mailSettings',uid);if(!r||!r.email||!(r.kinds||[]).includes(kind))continue;
+  await DB.add('mailLog',{to:r.email,who:label,subject,kind,when:new Date().toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}),at:new Date().toISOString()});n++}return n}
+const mailNote=n=>n?`（メール通知 ${n}件）`:'';
+V.mailset=async()=>{const r=(await DB.get('mailSettings',me.uid))||{};const ks=MAILKINDS[me.role]||[];const log=(await DB.list('mailLog')).filter(l=>l.to===r.email);
+  return `<div class="card note"><h3>メール通知の登録</h3><p>登録したメールアドレスに、<b>新しいメッセージや連絡が届いたことだけ</b>をお知らせします。メールには本文を書かず、「ポータルにログインしてご確認ください」とだけ送ります（個人情報をメールに載せないため）。</p><p class="muted" style="font-size:14px">試作のため、実際のメールは送りません。送ったことにして、下の記録に残すだけです。本物のアドレスではなく、架空のアドレス（例 test@example.jp）で試してください。</p></div>
+  ${ks.length?`<form class="card" data-form="mailset"><h3>${esc(me.name)}の通知先</h3><label>メールアドレス<input type="email" name="email" value="${esc(r.email||'')}" placeholder="例 test@example.jp" autocomplete="off"></label>
+   <fieldset><legend>知らせてほしいこと</legend>${ks.map(([k,l])=>`<label class="chk"><input type="checkbox" name="k_${k}" ${!r.email||(r.kinds||[]).includes(k)?'checked':''}> ${esc(l)}</label>`).join('')}</fieldset>
+   <div class="actions"><button>登録する</button>${r.email?'<button type="button" class="ghost" data-act="mailoff">登録をやめる</button>':''}</div></form>`:'<div class="card"><p class="muted">この立場では、メール通知はまだありません。</p></div>'}
+  <div class="card"><h3>このアドレスに送った通知（試作）</h3>${r.email?mailLogTable(log):'<p class="muted">登録すると、ここに記録が出ます。</p>'}</div>`};
+
+const KINDS=['欠席届','遅刻届','早退届','公欠届（就職活動・実習など）','忌引届','住所・連絡先の変更届','通学方法の届け','証明書の発行願','就職活動の報告'];
+Object.assign(V,{
+  async menu(){
+    return `<div class="card note"><h3>すべての機能</h3><p>学院のシステムとして考えられる機能を、ひととおり並べました。<span class="badge ok">動く</span> は実際に操作できる試作、<span class="badge warn">見本</span> は画面のイメージです。「これは要る」「これは要らない」「ここが足りない」を、右上の「感想を送る」からお聞かせください。</p></div>`+
+    MENU.map(([cat,items])=>`<h3 class="sec">${esc(cat)}</h3><div class="tiles">${items.map(([label,t])=>{
+      if(typeof t==='string'){const live=!SAMPLES[t];return `<button class="tile" data-act="view" data-v="${t}"><span>${esc(label)}</span><span class="badge ${live?'ok':'warn'}">${live?'動く':'見本'}</span></button>`}
+      const v=t[me.role];if(v)return `<button class="tile" data-act="view" data-v="${v}"><span>${esc(label)}</span><span class="badge ok">動く</span></button>`;
+      return `<div class="tile"><span>${esc(label)}</span><small>${Object.keys(t).map(r=>RL[r]).join('・')}で入ると試せます</small></div>`}).join('')}</div>`).join('')},
+
+  async timetable(){const g=Number(st.tg)||myGrade(),t=TT[g];let rows='';
+    for(let d=1;d<=31;d++){const x=ttDay(g,d);const wc=x.wd===0?'sun':x.wd===6?'sat':'';
+      const head=`<td class="num">${d}</td><td class="${wc}">${WD[x.wd]}</td>`;
+      if(x.rest){rows+=`<tr class="we">${head}<td class="ev">${d===25?'冬期休業':d>=29?'会館閉館':''}</td><td colspan="4"></td></tr>`;continue}
+      if(x.we){rows+=`<tr class="we">${head}<td></td><td colspan="4"></td></tr>`;continue}
+      rows+=`<tr class="${d===DEMO_DAY&&DEMO_REAL?'now':''}">${head}<td class="ev">${esc(x.ev)}</td>${x.c.map(([s,l])=>`<td colspan="${s}" class="${s===4?'all':''} ${/[(（]実[)）]/.test(l)?'prac':''}">${esc(l)}</td>`).join('')}</tr>`}
+    return `<div class="card"><div class="head"><h3>${esc(t.title)}　12月予定表（2026年）</h3><label class="inline">学年<select data-change="tg">${[1,2,3].map(n=>`<option value="${n}" ${n===g?'selected':''}>${n}年生</option>`).join('')}</select></label></div>
+    <p class="muted" style="font-size:14px">${esc(t.note)} 朱色の（実）は実習の授業、灰色は1日を通した予定です。</p>
+    <div class="scroll"><table class="tt"><thead><tr><th>日</th><th>曜</th><th>行事</th>${PER.map(([a,b])=>`<th>${a}<small>${b}</small></th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="muted" style="font-size:14px;margin-top:12px">12/25（金）〜1/7（木）冬期休業。会館閉館日 12/29（火）〜1/3（日）。次回登校日 1/8（金）臨床実習、次回学院登校日 1/13（水）点呼 8:50。休業中の連絡は平日 9:00〜17:00、学院まで。</p></div>
+    ${ideasCard(['休講・教室の変更が、その日のうちに予定表に反映され、通知が届く','自分の学年の「今日の授業」が、ホームに出る','授業をタップすると、シラバス・資料・出欠の記録に進める','実習の日は、実習先と集合時刻が出る','スマホのカレンダーに取り込める','教員は、自分の担当する授業だけを抜き出して見られる'])}`},
+
+  async syllabus(){const g=st.sg===undefined?String(me.role==='student'||me.role==='parent'?myGrade():''):st.sg,q=st.sq||'';
+    const f=SYL.filter(s=>(!g||String(s[0])===g)&&(!q||s[1].includes(q)||s[2].includes(q)));
+    return `<div class="card"><div class="head"><h3>シラバス</h3><span class="muted num">${f.length}科目</span></div>
+    <p class="muted" style="font-size:14px">科目の内容は、試作用の架空の見本です。</p>
+    <div class="filters"><input type="search" placeholder="科目名・担当で検索（Enter）" value="${esc(q)}" data-change="sq" aria-label="検索"><select data-change="sg" aria-label="学年"><option value="">全学年</option>${[1,2,3].map(n=>`<option value="${n}" ${g==n?'selected':''}>${n}年生</option>`).join('')}</select></div></div>
+    ${f.map(([gr,name,tc,unit,type,goal,plan])=>`<details class="card"><summary>${esc(name)}<span class="badge">${gr}年</span><span class="badge">${esc(type)}</span><span class="muted" style="font-weight:400">${esc(tc)}・${esc(unit)}</span></summary>
+      <p style="margin-top:12px"><b>到達目標</b><br>${esc(goal)}</p><p><b>授業の計画</b></p><ol style="margin:0 0 .8em;padding-left:1.4em">${plan.map(p=>`<li>${esc(p)}</li>`).join('')}</ol>
+      <p><b>成績の評価</b><br>${sylEval(type)}</p><p class="muted" style="font-size:14px">教科書・参考書、各回の日付と資料は、授業フォルダとつながる想定です。</p></details>`).join('')||empty('該当する科目がありません')}
+    ${ideasCard(['教員が画面上でシラバスを作り、前年度から写して直せる','学生は、次の授業の内容と持ち物を前の日に確認できる','授業の進み具合（予定とのずれ）が分かる','冊子にするためのファイルを、まとめて出力できる'])}`},
+
+  async jobs(){const q=st.jq||'',a=st.ja||'',ty=st.jt||'',fo=st.jf==='1';const favs=(await DB.list('favs',{uid:me.uid})).filter(x=>x.on).map(x=>x.jobId);
+    const f=JOBS.filter(j=>(!a||j.area===a)&&(!ty||j.type===ty)&&(!fo||favs.includes(j.id))&&(!q||[j.name,j.area,...j.points].some(t=>t.includes(q))));
+    const areas=[...new Set(JOBS.map(j=>j.area))];
+    return `<div class="card"><div class="head"><h3>求人検索</h3><span class="muted num">${f.length}件</span></div>
+    <p class="muted" style="font-size:14px">学院に届いた求人を探せます。医院名・条件はすべて架空の見本です。</p>
+    <div class="filters"><input type="search" placeholder="医院名・特徴で検索（Enter）" value="${esc(q)}" data-change="jq" aria-label="検索">
+      <select data-change="ja" aria-label="地域"><option value="">全地域</option>${areas.map(x=>`<option ${x===a?'selected':''}>${x}</option>`).join('')}</select>
+      <select data-change="jt" aria-label="雇用形態"><option value="">正社員・パート</option>${['正社員','パート'].map(x=>`<option ${x===ty?'selected':''}>${x}</option>`).join('')}</select>
+      <select data-change="jf" aria-label="表示"><option value="">すべて</option><option value="1" ${fo?'selected':''}>気になる求人だけ</option></select></div></div>
+    ${f.map(j=>{const on=favs.includes(j.id);return `<article class="card"><div class="meta">${esc(j.date)} 掲載・${esc(j.area)} <span class="badge">${esc(j.type)}</span></div>
+      <div class="head"><h3>${esc(j.name)}</h3><button class="${on?'':'ghost'}" style="min-height:36px;padding:0 14px" data-act="fav" data-id="${j.id}" aria-pressed="${on}">${on?'★ 気になる':'☆ 気になる'}</button></div>
+      <p><b>${esc(j.pay)}</b>　勤務 ${esc(j.hours)}　休日 ${esc(j.holiday)}</p><p>${j.points.map(p=>`<span class="badge">${esc(p)}</span>`).join(' ')}</p></article>`}).join('')||empty('条件に合う求人がありません')}
+    ${ideasCard(['求人票の全文（PDF）と、医院のホームページを開ける','見学の申し込みを、担任を通して出せる','見学・面接のあと、「就職活動の報告」をスマホから出す','卒業生が勤めている医院が分かり、話を聞ける','新しい求人が届くと通知が来る','卒業生・保護者も見られるようにするかは、学院で決める'])}`},
+
+  async request(){const rs=(await DB.list('requests',{studentId:me.studentId})).sort((a,b)=>String(b.created).localeCompare(String(a.created)));
+    return `<form class="card" data-form="request"><h3>届け出</h3><p class="muted">欠席・遅刻・公欠などの届けや、証明書の申し込みを、ここから出せます。担任と事務が確認します。急な欠席は、電話でも連絡してください。</p>
+    <div class="grid2"><label>種類<select name="kind">${KINDS.map(k=>`<option>${k}</option>`).join('')}</select></label><label>対象の日<input type="date" name="date" value="${today}" required></label></div>
+    <label>理由・内容<textarea name="reason" rows="3" required placeholder="例：発熱のため、自宅で休みます。"></textarea></label><button>届けを出す</button></form>
+    ${rs.length?'<h3 class="sec">これまでの届け出</h3>'+rs.map(r=>`<article class="card"><div class="meta">${esc(r.created)} 提出・対象日 ${esc(r.date)} ${badge(r.status)}</div><p><b>${esc(r.kind)}</b></p><p>${esc(r.reason)}</p></article>`).join(''):''}
+    ${ideasCard(['承認されると、出欠に自動で反映される（公欠・忌引は欠席に数えない）','診断書などの写真を添えて出せる','住所や通学方法の変更が、学籍の台帳に反映される','証明書は、できあがると通知が届く','実習の日の欠席は、実習先にも同時に届く'])}`},
+
+  async requestAdmin(){const rs=(await DB.list('requests')).sort((a,b)=>String(b.created).localeCompare(String(a.created)));
+    return `<div class="card note"><h3>届け出の確認</h3><p>学生から届いた届け出です。承認すると出欠に反映される想定です（この試作では、状態が変わるだけです）。</p></div>`+
+    (rs.map(r=>`<article class="card"><div class="meta">${esc(r.created)} 提出・${esc(r.name)}・対象日 ${esc(r.date)} ${badge(r.status)}</div><p><b>${esc(r.kind)}</b></p><p>${esc(r.reason)}</p>
+      ${r.status==='申請中'?`<div class="actions"><button data-act="reqset" data-id="${esc(r.id)}" data-s="承認">承認する</button><button class="ghost" data-act="reqset" data-id="${esc(r.id)}" data-s="差し戻し">差し戻す</button></div>`:''}</article>`).join('')||empty('届け出はありません'))},
+
+  // 学生：自分の予防接種（見るだけ。事務が付けた印がそのまま出る）
+  async vaccine(){const vx=await DB.list('vaccines',{studentId:me.studentId});const by=Object.fromEntries(vx.map(v=>[v.vkey,v]));
+    const todo=vx.filter(v=>v.status==='未'||v.status==='一部済').length;
+    return `<div class="card"><div class="head"><h3>予防接種の記録</h3>${todo?`<span class="badge warn">済んでいない項目 ${todo}件</span>`:'<span class="badge ok">すべて確認済み</span>'}</div>
+    <p class="muted" style="font-size:14px">事務が接種証明書を確認して付けた印です。この画面では変えられません。違っているときや、新しく接種したときは、証明書の写しを事務室へ出してください。記録はすべて架空の見本です。</p>
+    <table><thead><tr><th>予防接種</th><th>状態</th><th>確認した日</th></tr></thead><tbody>
+    ${VAC.map(([k,l])=>{const v=by[k]||{};return `<tr><td><b>${esc(l)}</b>${v.note?`<br><span class="muted" style="font-size:14px">${esc(v.note)}</span>`:''}</td><td>${vacBadge(v.status)}</td><td class="num muted">${esc(v.date||'—')}</td></tr>`}).join('')}</tbody></table></div>
+    ${ideasCard(['接種証明書をスマホで撮って、そのまま提出できる','臨床実習の前に、足りない接種を本人と担任に知らせる','B型肝炎のように回数のある接種は、何回目まで済んだかと次の予定日を記録する','抗体価の検査結果もあわせて記録する','実習先に出す接種の一覧を、本人の同意のうえで書類にする'])}`},
+
+  // 事務：全員の予防接種の印を付ける
+  async vaccineAdmin(){const g=st.vg||'';const ss=(await DB.list('students')).filter(s=>!g||String(s.grade)===g).sort((a,b)=>a.id.localeCompare(b.id));
+    const vx=await DB.list('vaccines');const by={};for(const v of vx)by[v.studentId+'_'+v.vkey]=v;
+    const cnt=st=>vx.filter(v=>ss.some(s=>s.id===v.studentId)&&v.status===st).length;
+    return `<div class="card"><div class="head"><h3>予防接種の管理</h3><span class="muted num">${ss.length}名</span></div>
+    <p class="muted" style="font-size:14px">接種証明書を確認したら、印を「済」に変えてください。変えるとすぐに保存され、その学生の画面にも同じ印が出ます。「その他」は、メモ欄に接種の名前を書いてください。氏名・記録はすべて架空の見本です。</p>
+    <div class="filters"><select data-change="vg" aria-label="学年"><option value="">全学年</option>${[1,2,3].map(n=>`<option value="${n}" ${g==n?'selected':''}>${n}年生</option>`).join('')}</select></div>
+    <div class="kpis"><div class="kpi"><b class="num">${cnt('未')}</b><span>未</span></div><div class="kpi"><b class="num">${cnt('一部済')}</b><span>一部済</span></div><div class="kpi"><b class="num">${cnt('済')}</b><span>済</span></div></div>
+    <div style="overflow-x:auto"><table class="vac"><thead><tr><th>氏名</th><th>学年</th>${VAC.map(([,l])=>`<th>${esc(l)}</th>`).join('')}<th>メモ（その他など）</th></tr></thead><tbody>
+    ${ss.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td class="num">${s.grade}年</td>${VAC.map(([k,l])=>{const v=by[s.id+'_'+k]||{};const cur=v.status||'未';
+      return `<td><select data-change="vac" data-s="${esc(s.id)}" data-k="${k}" aria-label="${esc(s.name)} ${esc(l)}" class="vs ${cur==='済'?'ok':cur==='未'?'ng':''}">${VST.map(x=>`<option ${x===cur?'selected':''}>${x}</option>`).join('')}</select></td>`}).join('')}
+      <td><input data-change="vacnote" data-s="${esc(s.id)}" value="${esc((by[s.id+'_other']||{}).note||'')}" placeholder="例：麻しん・風しん" aria-label="${esc(s.name)} メモ" style="min-width:160px"></td></tr>`).join('')}</tbody></table></div></div>
+    ${ideasCard(['学生が出した接種証明書の写真を見ながら、印を付けられる','実習の開始日から逆算して、未の学生を一覧にして知らせる','B型肝炎の2回目・3回目の予定日を入れると、近づいたら本人に知らせる','変えた人と日時の記録を残す（あとで確かめられるように）','見られる人を、保健担当と事務の一部にしぼる'])}`}
+});
+
+// ===== 操作 =====
+let tt;function toast(m,err){const t=$('#toast');t.textContent=m;t.className='on'+(err?' err':'');clearTimeout(tt);tt=setTimeout(()=>t.className=err?'err':'',2600)}
+
+async function saveGrades(f,final){const cid=f.dataset.c;
+  for(const i of f.querySelectorAll('input.score'))if(i.value!==''){const n=Number(i.value);if(n<0||n>100)throw new Error('点数は0〜100で入力してください');
+    await DB.set('grades',`${i.name}_${cid}`,{studentId:i.name,courseId:cid,score:n,final})}
+  if(final)await DB.update('courses',cid,{gradesFinal:true})}
+
+const FORM={
+  async post(f,d){await DB.add('posts',{title:d.title,body:d.body,author:me.name,date:today});return '投稿しました'},
+  async attend(f,d){const id=`${me.studentId}_${d.c}_${today}`;
+    if(MODE==='demo'){if(await DB.get('attendance',id))throw new Error('今日はすでに登録済みです');const k=await DB.get('attCodes',`${d.c}_${today}`);if(!k||k.code!==d.code)throw new Error('コードが違います')}
+    try{await DB.set('attendance',id,{studentId:me.studentId,courseId:d.c,date:today,status:'出席',code:d.code})}catch(e){throw new Error('コードが違うか、すでに登録済みです')}
+    return '出席を登録しました'},
+  async eval(f,d){await DB.submitEval(me.uid,f.dataset.c,{q1:+d.q1,q2:+d.q2,q3:+d.q3,comment:d.comment||''});return '匿名で送信しました。ありがとうございました'},
+  async opinion(f,d){const anon=d.anon==='1';const o={cat:d.cat,body:d.body,anon,status:'受付',published:false,reply:'',date:today};if(!anon){o.studentId=me.studentId;o.name=me.name}
+    await DB.add('opinions',o);return '送信しました。学校が確認してから掲示されます'},
+  async consult(f,d){await DB.add('consults',{studentId:me.studentId,name:me.name,to:d.to,body:d.body,status:'受付',reply:'',date:today});return '相談を送りました'},
+  async grades(f){await saveGrades(f,false);return '保存しました（まだ学生には非公開です）'},
+  async opi(f,d){await DB.update('opinions',f.dataset.id,{status:d.status,reply:d.reply,published:!!d.published});return '保存しました'},
+  async cons(f,d){await DB.update('consults',f.dataset.id,{status:d.status,reply:d.reply});return '保存しました'},
+  async login(f,d){await DB.A.signInWithEmailAndPassword(DB.auth,d.email,d.pw);return null},
+  // 試作のログイン：IDとパスワードは照合しない（空でも入れる）。入力値は保存しない
+  async demologin(f,d){me={...(DEMO_USERS[d.role]||DEMO_USERS.student)};
+    if(me.role==='parent'&&d.id){const s=await DB.get('students',String(d.id).trim().toUpperCase());if(s)Object.assign(me,{uid:'G-'+s.id,studentId:s.id,childName:s.name,name:s.name+'さんの保護者',grade:Number(s.grade)})}st.view=NAV[me.role][0][0];st.course=null;return `${me.name}として入りました`}
+};
+const ACT={
+  role(el){me=DEMO_USERS[el.dataset.r];st.view='home';st.course=null;render()},
+  view(el){st.view=el.dataset.v;render()},
+  async gencode(el){const c=el.dataset.c;await DB.set('attCodes',`${c}_${today}`,{courseId:c,date:today,code:String(1000+Math.floor(Math.random()*9000))});toast('コードを発行しました');render()},
+  async finalize(el){await saveGrades(el.closest('form'),true);toast('成績を確定し、学生に公開しました');render()},
+  async seed(){const d=seed();delete d.attCodes;const jobs=[];for(const [col,rows] of Object.entries(d))for(const {id,...o} of rows)jobs.push(DB.set(col,id,o));await Promise.all(jobs);toast('サンプルデータを投入しました');render()},
+  reset(){S=seed();save();toast('デモデータを初期状態に戻しました');render()},
+  back(){st.hist=st.hist||[];const v=st.hist.pop();st.view=v||NAV[me.role][0][0];st.backing=true;render()},
+  async logout(){st.hist=[];st.last=null;if(MODE==='demo'){me=null;render();return}await DB.A.signOut(DB.auth)}
+};
+Object.assign(FORM,{
+  async request(f,d){await DB.add('requests',{studentId:me.studentId,name:me.name,kind:d.kind,date:d.date,reason:d.reason,status:'申請中',created:today});return '届けを出しました。担任と事務が確認します'}
+});
+Object.assign(ACT,{
+  async reqset(el){await DB.update('requests',el.dataset.id,{status:el.dataset.s});toast(el.dataset.s==='承認'?'承認しました':'差し戻しました');render()},
+  async fav(el){const id=me.uid+'_'+el.dataset.id;const cur=await DB.get('favs',id);await DB.set('favs',id,{uid:me.uid,jobId:el.dataset.id,on:!(cur&&cur.on)});render()},
+  sample(){toast('見本の画面です。保存や送信はされません')}
+});
+Object.assign(FORM,{
+  async notice(f,d){const now=new Date();const o={scope:d.scope,type:d.type,level:d.level,title:d.title,body:d.body,date:today,time:`${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`,at:now.toISOString(),from:'事務局'};
+    if(d.scope==='grade')o.grade=Number(d.grade);if(d.scope==='person')o.studentId=d.studentId;await DB.add('notices',o);st.ntpl=null;
+    const ss=(await DB.list('students')).filter(s=>s.status==='在籍'&&(d.scope==='all'||(d.scope==='grade'&&Number(s.grade)===o.grade)||(d.scope==='person'&&s.id===o.studentId)));
+    const subj=`【学院ポータル】${o.level==='緊急'?'緊急の':''}連絡が届きました`;let n=await notify(ss.map(s=>[s.id,s.name]),'notice','',subj);
+    if(d.scope!=='person')n+=await notify(ss.map(s=>['G-'+s.id,s.name+'さんの保護者']),'notice','',subj);
+    return '送りました。学生のホームに出ます'+mailNote(n)}
+});
+Object.assign(ACT,{
+  async nread(el){const n=el.dataset.n;await DB.set('noticeReads',me.uid+'_'+n,{uid:me.uid,nid:n});toast('確認しました');render()},
+  async safe(el){const n=el.dataset.n;const note=(document.getElementById('safenote-'+n)||{}).value||'';
+    await DB.set('safetyAns',me.uid+'_'+n,{uid:me.uid,nid:n,studentId:me.studentId,name:me.name,status:el.dataset.s,note,at:new Date().toLocaleString('ja-JP')});
+    await DB.set('noticeReads',me.uid+'_'+n,{uid:me.uid,nid:n});toast('回答を学院に送りました');render()},
+  tpl(el){st.ntpl=el.dataset.t;render()},
+  pmsel(el){st.pms=el.dataset.s;render()}
+});
+const pmNow=()=>{const n=new Date();return {date:today,time:`${n.getHours()}:${String(n.getMinutes()).padStart(2,'0')}`,at:n.toISOString()}};
+const ADMIN_UID='A01';
+const toAdmin=async(sid,aud)=>{const s=await DB.get('students',sid);return notify([[ADMIN_UID,'事務局']],'pmsg','事務局',`【学院ポータル】${s?s.name+'さん'+(aud==='student'?'':'の保護者'):''}からメッセージが届きました`)};
+const toUser=async(sid,aud)=>{const s=await DB.get('students',sid);return notify([aud==='student'?[sid,s?s.name:sid]:['G-'+sid,(s?s.name+'さんの':'')+'保護者']],'pmsg','',`【学院ポータル】学院からメッセージが届きました`)};
+const newMsg=async(o)=>{const id=await DB.add('pmsgs',{...o,...pmNow()});await DB.update('pmsgs',id,{threadId:id});st.openT=id;return id};
+Object.assign(FORM,{
+  async pmsg(f,d){await newMsg({aud:'parent',studentId:me.studentId,from:'parent',fromName:me.name,to:d.to,kind:d.kind,subject:d.subject,body:d.body,readByAdmin:false,readByParent:true});
+    return '学院へ送りました'+mailNote(await toAdmin(me.studentId,'parent'))},
+  async smsg(f,d){await newMsg({aud:'student',studentId:me.studentId,from:'student',fromName:me.name,to:d.to,kind:d.kind,subject:d.subject,body:d.body,readByAdmin:false,readByStudent:true});
+    return '学院へ送りました'+mailNote(await toAdmin(me.studentId,'student'))},
+  async pmsgAdmin(f,d){const sid=f.dataset.s,aud=f.dataset.aud==='student'?'student':'parent';
+    await newMsg({aud,studentId:sid,from:'admin',fromName:d.fromName,kind:d.kind,subject:d.subject,body:d.body,readByAdmin:true,[aud==='student'?'readByStudent':'readByParent']:false});
+    return `${AUDL[aud]}へ送りました`+mailNote(await toUser(sid,aud))},
+  async pmReply(f,d){const t=f.dataset.t,sid=f.dataset.s;const first=await DB.get('pmsgs',t);const aud=first?audOf(first):'parent';const subj='Re: '+String(first?first.subject:'').replace(/^(Re: )+/,'');const isU=me.role!=='admin';
+    await DB.add('pmsgs',{aud,threadId:t,studentId:sid,from:isU?me.role:'admin',fromName:isU?me.name:(d.fromName||me.name),to:first&&first.to,kind:first&&first.kind,subject:subj,body:d.body,readByAdmin:!isU,[aud==='student'?'readByStudent':'readByParent']:isU,...pmNow()});st.openT=t;
+    return '返信しました'+mailNote(isU?await toAdmin(sid,aud):await toUser(sid,aud))},
+  async mailset(f,d){const ks=(MAILKINDS[me.role]||[]).map(([k])=>k).filter(k=>d['k_'+k]);if(!d.email)throw new Error('メールアドレスを入れてください');
+    await DB.set('mailSettings',me.uid,{uid:me.uid,role:me.role,name:me.name,email:d.email.trim(),kinds:ks});return 'メール通知を登録しました'}
+});
+Object.assign(FORM,{
+  async todo(f,d){const items=String(d.items).split(/\r?\n/).map(x=>x.replace(/^[・\-\s　]+/,'').trim()).filter(Boolean);if(!items.length)throw new Error('やることを1つ以上書いてください');
+    const o={scope:d.scope,cat:d.cat,title:d.title,due:d.due,items,memo:d.memo||'',from:me.name,date:today,at:new Date().toISOString()};if(d.scope==='grade')o.grade=Number(d.grade);if(d.scope==='person')o.studentId=d.studentId;
+    await DB.add('todos',o);const ss=(await DB.list('students')).filter(s=>s.status==='在籍'&&forStu(o,{id:s.id,grade:s.grade}));
+    const n=await notify(ss.map(s=>[s.id,s.name]),'todo','',`【学院ポータル】やることリストが届きました（${o.cat}）`);return `${ss.length}名に送りました`+mailNote(n)},
+  async fileup(f,d){const file=d.file;if(!file||!file.size)throw new Error('PDFファイルを選んでください');if(!/pdf$/i.test(file.type)&&!/\.pdf$/i.test(file.name))throw new Error('PDFファイルだけ保存できます');if(file.size>20*1048576)throw new Error('20MBまでのファイルにしてください');
+    await FDB.put({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),studentId:f.dataset.s,cat:d.cat,memo:d.memo||'',name:file.name,size:file.size,date:today,blob:file});return '保存しました'}
+});
+Object.assign(ACT,{
+  async todochk(el){const id=`${me.uid}_${el.dataset.t}_${el.dataset.i}`;await DB.set('todoChecks',id,{uid:me.uid,tid:el.dataset.t,i:Number(el.dataset.i),on:el.checked});render()},
+  tofiles(el){st.fs=el.dataset.s;st.view='sfiles';render()},
+  async fopen(el){const f=await FDB.get(el.dataset.id);if(!f)return;if(PREV)URL.revokeObjectURL(PREV.url);PREV={sid:f.studentId,name:f.name,url:URL.createObjectURL(f.blob)};await render();document.getElementById('fprev')?.scrollIntoView({behavior:'smooth'})},
+  fclose(){if(PREV)URL.revokeObjectURL(PREV.url);PREV=null;render()},
+  async fdel(el){if(!confirm('このファイルを削除します。元に戻せません。よろしいですか？'))return;await FDB.del(el.dataset.id);toast('削除しました');render()}
+});
+Object.assign(FORM,{
+  async ymove(f,d){await DB.add('personnel',{kind:f.dataset.k,type:d.type,name:d.name,target:d.target||'',date:d.date,memo:d.memo||'',by:me.name,at:new Date().toISOString()});return '記録しました（見本のため、学籍や先生の登録は変わりません）'}
+});
+Object.assign(ACT,{
+  yetab(el){st.ye=el.dataset.t;render()},
+  async yestep(el){const n=Number(el.dataset.n);const [t]=YSTEPS[n-1];if(!confirm(`「${t}」を進めます。\n見本のため、実際の学籍は変わりません。よろしいですか？`))return;
+    await DB.set('yearSteps','Y'+n,{done:true,date:today,by:me.name});toast('済みにしました（見本）');render()},
+  async yereset(){if(!confirm('年度の切り替えの見本を、最初の状態に戻します。'))return;for(let i=1;i<=YSTEPS.length;i++)await DB.set('yearSteps','Y'+i,{done:false});toast('最初に戻しました');render()}
+});
+
+// ===== 欠席・遅刻・早退の報告（授業を受け持った先生・専任の先生が授業後に上げ、専任・事務が確かめる）=====
+const ABS=['出席','欠席','遅刻','早退'];
+const absBadge=s=>`<span class="badge ${s==='出席'?'ok':'warn'}">${esc(s)}</span>`;
+function seedAbs(students,attendance){const date='2026-12-10',c='C4';
+  const mk={S001:['欠席',''],S004:['遅刻','15分遅れ']};
+  for(const s of students)attendance.push({id:`${s.id}_${c}_${date}`,studentId:s.id,courseId:c,date,status:(mk[s.id]||['出席'])[0]});
+  return [{id:`${c}_${date}`,courseId:c,courseName:'口腔解剖学',date,by:'小林 先生',at:'2026-12-10T06:10:00Z',checked:false,
+    items:students.filter(s=>mk[s.id]).map(s=>({studentId:s.id,name:s.name,status:mk[s.id][0],memo:mk[s.id][1]}))}]}
+const ABSWHY=`<div class="card note"><h3>出席コードをやめ、先生が報告する形にしました</h3>
+  <p style="margin:0 0 6px">いただいたご意見：</p><ul style="margin:0;padding-left:20px"><li>学生がスマホでコードを打ち込むには、授業中にスマホを持ち込むことになり、規約を変えないといけない</li><li>欠席した人の分を、友だちが代わりに入力できてしまう</li></ul>
+  <p style="margin:10px 0 0">そこで、<b>授業を受け持った先生や専任の先生が、授業のあとに欠席・遅刻・早退の人だけを上げ</b>、<b>専任・事務がもう一度確かめる</b>形にしました。上げたときに、本人と保護者の画面にすぐ出ます。</p></div>`;
+async function absList(sid){const rs=await DB.list('attReports');const out=[];
+  for(const r of rs)for(const it of (r.items||[]))if(it.studentId===sid&&it.status!=='出席')out.push({...it,course:r.courseName,date:r.date,checked:r.checked});
+  return out.sort((a,b)=>String(b.date).localeCompare(String(a.date)))}
+async function absBlock(sid){const xs=(await absList(sid)).slice(0,5);if(!xs.length)return '';
+  return `<div class="card flag"><h3>出欠のお知らせ${me.role==='parent'?`（${esc(me.childName)}さん）`:''}</h3><p class="muted" style="font-size:14px">授業のあとに、先生が上げた記録です。</p>
+  <table class="stack"><thead><tr><th>日付</th><th>科目</th><th>出欠</th><th>確認</th></tr></thead><tbody>${xs.map(x=>`<tr><td class="num">${esc(x.date)}</td><td>${esc(x.course)}</td><td>${absBadge(x.status)}${x.memo?` <span class="muted" style="font-size:13px">${esc(x.memo)}</span>`:''}</td><td>${x.checked?'<span class="badge ok">確認済み</span>':'<span class="muted">専任・事務で確認中</span>'}</td></tr>`).join('')}</tbody></table>
+  <p class="muted" style="font-size:13px;margin:8px 0 0">違っているときは、「${me.role==='parent'?'学院とのやりとり':'届け出'}」からお知らせください。</p></div>`}
+async function absWait(){const n=(await DB.list('attReports')).filter(r=>!r.checked).length;
+  return n?`<div class="card flag"><h3>出欠の確認待ち ${n}件</h3><p>先生が上げた欠席・遅刻・早退を、もう一度確かめてください。</p><button data-act="view" data-v="absentCheck">確認する</button></div>`:''}
+async function absFix(rid,i,v){const r=await DB.get('attReports',rid);if(!r)return;const items=[...r.items];const it={...items[i],status:v};items[i]=it;
+  await DB.update('attReports',rid,{items});await DB.set('attendance',`${it.studentId}_${r.courseId}_${r.date}`,{studentId:it.studentId,courseId:r.courseId,date:r.date,status:v});
+  toast(`「${v}」に直しました。本人と保護者の画面も直ります`);render()}
+V.absent=async()=>{const cs=me.role==='admin'?await DB.list('courses'):await myCourses();const c=pick(cs);if(!c)return ABSWHY+empty('担当科目がありません');
+  const d=st.absdate||today;const [ss,rep]=await Promise.all([DB.list('students'),DB.get('attReports',`${c.id}_${d}`)]);
+  const cur={};(rep?.items||[]).forEach(i=>cur[i.studentId]=i);
+  const act=ss.filter(s=>s.status==='在籍').sort((a,b)=>a.id.localeCompare(b.id));
+  return ABSWHY+`<form class="card" data-form="absent" data-c="${esc(c.id)}" data-d="${esc(d)}"><div class="head"><h3>欠席・遅刻・早退の報告</h3>${courseSel(cs,c)}</div>
+  <label class="inline">授業の日<input type="date" data-change="absdate" value="${esc(d)}"></label>
+  ${rep?`<p><span class="badge ${rep.checked?'ok':'warn'}">${rep.checked?'専任・事務が確認済み':'報告済み・専任・事務の確認待ち'}</span> <span class="muted" style="font-size:14px">${esc(rep.by)}が報告</span></p>`:'<p class="muted">はじめは全員「出席」です。欠席・遅刻・早退の人だけ変えて、「報告する」を押してください。</p>'}
+  <p class="muted" style="font-size:14px">遅刻は開始から30分未満の入室、早退は終了前30分以内の退室です。90分の授業に60分以上出ていないときは「欠席」（欠課）にしてください。遅刻・早退は合わせて3回で欠課1回と数えます。</p><div class="scroll"><table class="vac"><thead><tr><th>学籍番号</th><th>氏名</th><th>学年</th><th>出欠</th><th>メモ</th></tr></thead><tbody>
+  ${act.map(s=>{const v=cur[s.id]?.status||'出席';return `<tr><td class="num">${esc(s.id)}</td><td>${esc(s.name)}</td><td>${esc(s.grade)}年</td><td><select class="vs ${v==='出席'?'ok':'ng'}" name="s_${esc(s.id)}" aria-label="${esc(s.name)}の出欠">${ABS.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select></td><td><input name="m_${esc(s.id)}" value="${esc(cur[s.id]?.memo||'')}" placeholder="例 15分遅れ" aria-label="${esc(s.name)}のメモ"></td></tr>`}).join('')}
+  </tbody></table></div><div class="actions"><button>${rep?'直して報告し直す':'報告する'}</button></div>
+  <p class="muted" style="font-size:14px">報告すると、欠席・遅刻・早退の人の本人と保護者の画面にすぐ出ます。メール通知を登録している人には、通知も届きます。</p></form>`};
+V.absentCheck=async()=>{const rs=(await DB.list('attReports')).sort((a,b)=>(Number(!!a.checked)-Number(!!b.checked))||String(b.date).localeCompare(String(a.date)));
+  const wait=rs.filter(r=>!r.checked).length;
+  return `<div class="card note"><h3>出欠の確認（ダブルチェック）</h3><p>先生が授業のあとに上げた欠席・遅刻・早退を、専任・事務がもう一度確かめます。違っていたら、その場で直してください。直すと、本人と保護者の画面も直ります。</p><p style="margin:0"><b>確認待ち ${wait}件</b></p></div>
+  ${rs.length?rs.map(r=>`<div class="card"><div class="head"><h3>${esc(r.date)} ${esc(r.courseName)}</h3>${r.checked?`<span class="badge ok">確認済み（${esc(r.checkedBy||'')}）</span>`:'<span class="badge warn">確認待ち</span>'}</div><p class="muted" style="font-size:14px;margin-top:0">${esc(r.by)}が報告</p>
+   ${r.items.length?`<div class="scroll"><table class="vac"><thead><tr><th>氏名</th><th>出欠</th><th>メモ</th></tr></thead><tbody>${r.items.map((it,i)=>`<tr><td>${esc(it.name)}</td><td><select class="vs ${it.status==='出席'?'ok':'ng'}" data-change="abs" data-r="${esc(r.id)}" data-i="${i}" aria-label="${esc(it.name)}の出欠">${ABS.map(o=>`<option ${o===it.status?'selected':''}>${o}</option>`).join('')}</select></td><td>${esc(it.memo||'')}</td></tr>`).join('')}</tbody></table></div>`:'<p>欠席・遅刻・早退はありません（全員出席）。</p>'}
+   ${r.checked?'':`<div class="actions"><button data-act="abscheck" data-r="${esc(r.id)}">確認した</button></div>`}</div>`).join(''):empty('まだ報告はありません')}`};
+Object.assign(FORM,{
+  async absent(f,d){const c=f.dataset.c,date=f.dataset.d;const [cs,ss]=await Promise.all([DB.list('courses'),DB.list('students')]);const co=cs.find(x=>x.id===c);
+    const items=[];for(const s of ss.filter(s=>s.status==='在籍')){const v=d['s_'+s.id]||'出席';
+      await DB.set('attendance',`${s.id}_${c}_${date}`,{studentId:s.id,courseId:c,date,status:v});if(v!=='出席')items.push({studentId:s.id,name:s.name,status:v,memo:d['m_'+s.id]||''})}
+    await DB.set('attReports',`${c}_${date}`,{courseId:c,courseName:co?.name||'',date,items,by:me.name,at:new Date().toISOString(),checked:false,checkedBy:''});
+    const subj='【学院ポータル】出欠の記録が上がりました';
+    let n=await notify(items.map(i=>[i.studentId,i.name]),'attend','',subj);n+=await notify(items.map(i=>['G-'+i.studentId,i.name+'さんの保護者']),'attend','',subj);
+    return `報告しました。欠席・遅刻・早退 ${items.length}名の本人と保護者の画面に出ます${mailNote(n)}`}
+});
+Object.assign(ACT,{
+  async abscheck(el){await DB.update('attReports',el.dataset.r,{checked:true,checkedBy:me.name,checkedAt:today});toast('確認済みにしました');render()}
+});
+
+// ===== 学則に合わせた判定（学則 第25条・教務に関する規定 第12〜15条）=====
+// 第25条：学期または学年を通じて、授業・実習・特別講義などを3分の1以上欠席すると、試験の受験資格を失う。
+//   提出物の未提出、学納金の滞納でも受験資格を失う。病気などやむを得ない欠席は、学院長の判断で自主学習のうえ受験できることがある。
+// 4分の1は、早めに知らせるための試作の目安（学則の数字ではない）。
+function absRate(x){return x.t?(x.t-x.p)/x.t:0}
+function absLv(x){const a=absRate(x);return a>=1/3?'ng':a>=1/4?'warn':''}
+function absNote(x){const lv=absLv(x);return lv==='ng'?' <span class="badge warn">受験資格なし</span>':lv==='warn'?' <span class="badge warn">注意</span>':''}
+// 教務規定 第12条：100点満点、60点以上が合格。80以上A、70〜79 B、60〜69 C、60未満 D
+function gradeLetter(s){s=Number(s);return s>=80?'A':s>=70?'B':s>=60?'C':'D'}
+function gradeTag(s){const l=gradeLetter(s);return l==='D'?`<b class="num warn">${esc(s)}点</b> <span class="badge warn">D 不合格</span><div class="muted" style="font-size:13px">学院長が認めた場合、再試験を受けられます（申込は1科目2,000円）</div>`:`<b class="num">${esc(s)}点</b> <span class="badge ok">${l}</span>`}
+const RULE25=`<b>授業・実習などを3分の1以上欠席すると、その科目の試験を受ける資格を失います</b>（学則 第25条）。病気などやむを得ない欠席のときは、学院長の判断で、自主学習のうえ受験できることがあります。欠席が4分の1になったら「注意」を出します（早めに知らせるための目安です）。`;
+function seedElig(students,grades){const d=grades.find(g=>g.id==='S005_C1');if(d)d.score=54;
+  return students.map(s=>({id:s.id,unsub:s.id==='S002'?2:0,unsubWhat:s.id==='S002'?'実習記録（11月分）・レポート1件':'',feeOverdue:s.id==='S006'}))}
+
+V.record=async()=>{const [cs,att,gr]=await Promise.all([DB.list('courses'),DB.list('attendance',{studentId:me.studentId}),DB.list('grades',{studentId:me.studentId,final:true})]);
+  const rs=cs.map(c=>({c,x:rateOf(att.filter(a=>a.courseId===c.id)),g:gr.find(g=>g.courseId===c.id)}));const ng=rs.filter(r=>absLv(r.x)==='ng');
+  return `${ng.length?`<div class="card flag"><h3>受験資格を失っている科目があります</h3><p>${ng.map(r=>esc(r.c.name)).join('、')}：欠席が3分の1以上です。担任の先生に相談してください。</p></div>`:''}
+  <div class="card"><h3>出欠・成績${me.role==='parent'?`（${esc(me.childName)}さん）`:''}</h3><p class="muted" style="font-size:14px">${RULE25}</p><p class="muted" style="font-size:14px">成績は担当教員が確定した科目だけ表示します。60点以上が合格で、80点以上A・70〜79点B・60〜69点C・60点未満D（不合格）です。遅刻・早退は、合わせて3回で欠課1回と数えます（学生生活の規則）。</p>
+  <table class="stack"><thead><tr><th>科目</th><th>担当</th><th>出席</th><th>欠席</th><th>出席率</th><th>成績</th></tr></thead><tbody>
+  ${rs.map(({c,x,g})=>`<tr><td>${esc(c.name)}</td><td>${esc(c.teacher)}</td><td class="num">${x.p} / ${x.t}回</td><td class="num">${x.t-x.p}回${x.lt?`<div class="muted" style="font-size:13px">遅刻・早退 ${x.lt}回（3回で欠課1回）</div>`:''}${absNote(x)}</td><td>${meter(x.r)}</td><td>${g?gradeTag(g.score):'<span class="muted">未確定</span>'}</td></tr>`).join('')}
+  </tbody></table></div>`};
+
+V.alerts=async()=>{const [ss,cs,att]=await Promise.all([DB.list('students'),DB.list('courses'),DB.list('attendance')]);const rows=[];
+  for(const s of ss.filter(s=>s.status==='在籍'))for(const c of cs){const x=rateOf(att.filter(a=>a.studentId===s.id&&a.courseId===c.id));if(x.t&&absLv(x))rows.push({s,c,x})}
+  rows.sort((a,b)=>absRate(b.x)-absRate(a.x));
+  return `<div class="card"><h3>欠席の警告</h3><p class="muted" style="font-size:14px">${RULE25}</p>
+  ${rows.length?`<table class="stack"><thead><tr><th>氏名</th><th>学年</th><th>科目</th><th>欠席</th><th>出席率</th></tr></thead><tbody>${rows.map(({s,c,x})=>`<tr><td>${esc(s.name)}</td><td>${esc(s.grade)}年</td><td>${esc(c.name)}</td><td class="num">${x.t-x.p} / ${x.t}回${absNote(x)}</td><td>${meter(x.r)}</td></tr>`).join('')}</tbody></table>`:'<p>該当する学生はいません。</p>'}</div>`};
+
+// ===== 受験資格・進級の判定（専任・事務）=====
+V.eligible=async()=>{const [ss,cs,att,gr,el]=await Promise.all([DB.list('students'),DB.list('courses'),DB.list('attendance'),DB.list('grades'),DB.list('eligibility')]);const g=st.elg||'';
+  const ok='<span class="badge ok">○</span>';
+  const rows=ss.filter(s=>s.status==='在籍'&&(!g||String(s.grade)===g)).sort((a,b)=>a.id.localeCompare(b.id)).map(s=>{
+    const ngc=cs.filter(c=>absLv(rateOf(att.filter(a=>a.studentId===s.id&&a.courseId===c.id)))==='ng');
+    const e=el.find(x=>x.id===s.id)||{};const fails=gr.filter(r=>r.studentId===s.id&&r.final&&gradeLetter(r.score)==='D').map(r=>(cs.find(c=>c.id===r.courseId)||{}).name);
+    const elig=!ngc.length&&!e.unsub&&!e.feeOverdue;const prog=elig&&!fails.length;
+    return `<tr><td class="num">${esc(s.id)}</td><td>${esc(s.name)}</td><td class="num">${esc(s.grade)}年</td>
+     <td>${ngc.length?`<span class="badge warn">×</span> <span style="font-size:13px">${ngc.map(c=>esc(c.name)).join('、')}</span>`:ok}</td>
+     <td>${e.unsub?`<span class="badge warn">×</span> <span style="font-size:13px">${esc(e.unsub)}件（${esc(e.unsubWhat)}）</span>`:ok}</td>
+     <td>${e.feeOverdue?'<span class="badge warn">×</span> <span style="font-size:13px">滞納あり</span>':ok}</td>
+     <td>${elig?'<b>あり</b>':'<b class="warn">なし</b>'}</td>
+     <td>${fails.length?`<span class="warn" style="font-size:13px">D：${fails.map(esc).join('、')}</span>`:'<span class="muted">—</span>'}</td>
+     <td>${prog?`<span class="badge ok">${Number(s.grade)===3?'卒業試験へ':'進級の見込み'}</span>`:'<span class="badge warn">要確認</span>'}</td></tr>`}).join('');
+  return `<div class="card note"><h3>受験資格・進級の判定（目安）</h3>
+   <p style="margin:0 0 6px">学則と教務の規定に合わせて、学生ごとに並べています。</p>
+   <ul style="margin:0;padding-left:20px;font-size:15px"><li><b>受験資格</b>（学則 第25条）：欠席が3分の1以上、提出物の未提出、学納金の滞納のどれかがあると、試験を受ける資格を失います。</li>
+   <li><b>合否</b>（教務規定 第12条）：60点以上が合格。60点未満（D）の科目は、学院長が認めた場合に再試験（1科目2,000円）を受けられます。</li>
+   <li><b>進級</b>（教務規定 第15条）：その学年に必要な単位をすべて取ることが条件です。認定は学院長が行います。</li></ul>
+   <p class="muted" style="font-size:14px;margin:8px 0 0">この画面は判定の目安です。提出物と学納金は見本のデータで、本番では提出物の記録と学納金の台帳から自動で入ります。</p></div>
+  <div class="card"><div class="head"><h3>学生ごとの一覧</h3><label class="inline">学年<select data-change="elg"><option value="">全学年</option>${[1,2,3].map(x=>`<option value="${x}" ${String(x)===g?'selected':''}>${x}年生</option>`).join('')}</select></label></div>
+   <div class="scroll"><table class="vac"><thead><tr><th>学籍番号</th><th>氏名</th><th>学年</th><th>出席</th><th>提出物</th><th>学納金</th><th>受験資格</th><th>不合格の科目</th><th>進級・卒業</th></tr></thead><tbody>${rows}</tbody></table></div></div>`};
+
+// ===== 後期（10月〜3月）の予定表：令和8年度 教育計画（後期）をもとにした見本 =====
+const KOKI={
+  10:{y:2026,ev:{10:'指定校推薦入試',12:'スポーツの日'},hol:[12],o:[2,6,9,13,16,20,23,27,30]},
+  11:{y:2026,ev:{3:'文化の日',7:'一般推薦入試',23:'勤労感謝の日'},hol:[3,23],o:[6],ok:[16,17,20,24,27,30],sp:{10:'岡大病院 事前実習',13:'岡大病院 学内実習'}},
+  1:{y:2027,ev:{1:'元日',8:'登校開始',11:'成人の日'},hol:[1,11],rest:[1,7,'冬期休業'],o:[8,12,15,19,22,26,29]},
+  2:{y:2027,ev:{11:'建国記念の日',13:'一般入試B日程',23:'天皇誕生日'},hol:[11,23],o:[2,5,19,22,26],sp:{8:'後期末試験',9:'後期末試験',10:'後期末試験',12:'後期末試験',15:'後期末試験',16:'後期末試験',17:'後期末試験'}},
+  3:{y:2027,ev:{7:'第36回 歯科衛生士国家試験（予定）',13:'第67回 卒業式（予定）',21:'春分の日',22:'振替休日'},hol:[21,22],rest:[15,31,'春期休業'],o:[1,2,5,8,9,12]}};
+function kokiView(g,mo){const K=KOKI[mo];const n=new Date(K.y,mo,0).getDate();let rows='';
+  for(let d=1;d<=n;d++){const wd=new Date(K.y,mo-1,d).getDay();const wc=wd===0?'sun':wd===6?'sat':'';
+    const rest=K.rest&&d>=K.rest[0]&&d<=K.rest[1];const off=wd===0||wd===6||(K.hol||[]).includes(d)||rest;
+    const ev=K.ev[d]||(rest&&d===K.rest[0]?K.rest[2]:'');
+    const two=off?'':(K.sp||{})[d]||((K.ok||[]).includes(d)?'臨床実習（岡大病院）':(K.o||[]).includes(d)?'臨床実習':'学内の授業');
+    const now=NOW.getFullYear()===K.y&&NOW.getMonth()===mo-1&&NOW.getDate()===d;
+    rows+=`<tr class="${off?'we':''} ${now?'now':''}"><td class="num">${d}</td><td class="${wc}">${WD[wd]}</td><td class="ev">${esc(ev)}</td>${g===2?`<td class="${/臨床/.test(two)?'prac':''} ${/試験/.test(two)?'all':''}">${esc(two)}</td>`:''}</tr>`}
+  return `<div class="card"><h3>${esc(TT[g].title)}　${K.y}年${mo}月の予定表</h3>
+   <p class="muted" style="font-size:14px">${g===2?'令和8年度の教育計画（後期）の予定表をもとにしています。予定表の「○」を臨床実習、「○・岡」を岡山大学病院での臨床実習として表示しています。時限ごとの割り振りは、12月だけ入れています。':'学院の行事だけを表示しています（後期の予定表は、いまは2年生の分だけ入れています）。'}灰色は休日・休業日です。</p>
+   <div class="scroll"><table class="tt" style="min-width:${g===2?420:300}px"><thead><tr><th>日</th><th>曜</th><th>学院の行事</th>${g===2?'<th>2年生の予定</th>':''}</tr></thead><tbody>${rows}</tbody></table></div></div>`}
+const _tt12=V.timetable;
+V.timetable=async()=>{const cur=NOW.getMonth()+1;const mo=Number(st.tm)||([10,11,12,1,2,3].includes(cur)?cur:12);const g=Number(st.tg)||myGrade();
+  const bar=`<div class="card" style="padding:12px 16px"><div class="head" style="margin:0"><label class="inline">月<select data-change="tm">${[10,11,12,1,2,3].map(m=>`<option value="${m}" ${m===mo?'selected':''}>${m>=10?2026:2027}年${m}月</option>`).join('')}</select></label>${mo===12?'':`<label class="inline">学年<select data-change="tg">${[1,2,3].map(x=>`<option value="${x}" ${x===g?'selected':''}>${x}年生</option>`).join('')}</select></label>`}</div>
+   <p class="muted" style="font-size:13px;margin:6px 0 0">後期は10月1日〜3月31日。冬期休業 12月25日〜1月7日、春期休業 3月15日〜31日（学則 第6・7条）。</p></div>`;
+  return bar+(mo===12?await _tt12():kokiView(g,mo))};
+
+
+
+Object.assign(ACT,{pmaud(el){st.pmAud=el.dataset.a;render()},async mailoff(){await DB.set('mailSettings',me.uid,{uid:me.uid,email:'',kinds:[]});toast('登録をやめました');render()}});
+document.addEventListener('toggle',e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||!d.matches('details.nitem')||!d.open||!me)return;const nid=d.dataset.nid;
+  DB.set('noticeReads',me.uid+'_'+nid,{uid:me.uid,nid}).catch(()=>{});d.classList.remove('unread');d.querySelector('.dot')?.remove()},true);
+document.addEventListener('click',async e=>{const el=e.target.closest('[data-act]');if(!el)return;try{await ACT[el.dataset.act](el)}catch(err){toast(err.message,true)}});
+document.addEventListener('change',async e=>{const el=e.target.closest('[data-change]');if(!el)return;const k=el.dataset.change;
+  try{if(k==='status'){await DB.update('students',el.dataset.id,{status:el.value});toast('学籍の状態を更新しました')}
+    else if(k==='vac'){const id=el.dataset.s+'_'+el.dataset.k,{id:_a,...cur}=await DB.get('vaccines',id)||{};
+      await DB.set('vaccines',id,{...cur,studentId:el.dataset.s,vkey:el.dataset.k,status:el.value,date:el.value==='未'?'':today});toast(`「${el.value}」にしました。学生の画面にも出ます`);render()}
+    else if(k==='vacnote'){const id=el.dataset.s+'_other',{id:_b,...cur}=await DB.get('vaccines',id)||{status:'未'};
+      await DB.set('vaccines',id,{...cur,studentId:el.dataset.s,vkey:'other',note:el.value});toast('メモを保存しました')}
+    else if(k==='abs'){await absFix(el.dataset.r,Number(el.dataset.i),el.value)}
+    else{st[k]=el.value;render()}}catch(err){toast(err.message,true)}});
+document.addEventListener('submit',async e=>{const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();
+  const d=Object.fromEntries(new FormData(f));const b=f.querySelector('button:not([type=button])');if(b)b.disabled=true;
+  try{const m=await FORM[f.dataset.form](f,d);if(m){toast(m);render()}}catch(err){toast(err.message,true);if(b)b.disabled=false}});
+
+function header(){
+  $('#who').innerHTML=(me?`<span>${esc(me.name)}${MODE==='demo'?`（${RL[me.role]}）`:''}</span><button data-act="logout">ログアウト</button>`:'')+FB_LINK;
+  $('#nav').innerHTML=me?NAV[me.role].map(([v,l])=>`<button data-act="view" data-v="${v}" ${st.view===v||(v==='menu'&&SAMPLES[st.view])?'aria-current="page"':''}>${l}</button>`).join(''):'';
+  $('#modebar').innerHTML=MODE==='demo'
+    ?!me?'':`試作：${esc(me.name)}としてログイン中。データはこのブラウザの中だけに保存されます（サンプルデータ）。別の立場を試すときは、ログアウトして入り直してください。 <button class="ghost" style="min-height:32px;padding:0 10px;font-size:13px" data-act="reset">初期状態に戻す</button>`
+    :'Firebaseに接続中';
+}
+async function render(){header();const m=$('#main');
+  if(!me&&MODE==='demo'){m.innerHTML=`<form class="card login" data-form="demologin" novalidate><h3>ログイン</h3>
+    <p class="muted" style="font-size:14px">これは試作です。IDとパスワードは<b>何を入れても、空のままでも</b>入れます。表示されるのは架空のサンプルデータです。実際の個人情報は入力しないでください。</p>
+    <label>ID（学籍番号・職員番号。保護者の方は、学生の学籍番号）<input name="id" autocomplete="off" placeholder="例 S004"></label>
+    <label>パスワード<input type="password" name="pw" autocomplete="off"></label>
+    <fieldset><legend>立場</legend><div class="rate roles">${[['student','学生','在校生'],['parent','保護者','ご家族'],['teacher','教員','授業の先生'],['admin','専任・事務','担任・事務局']].map(([r,l,c],i)=>`<label><input type="radio" name="role" value="${r}" ${i?'':'checked'}><span><b>${l}</b><small>${c}</small></span></label>`).join('')}</div></fieldset>
+    <p class="muted" style="font-size:14px">保護者の方のIDは、学生の学籍番号です。パスワードは学生とは別のものを、学院からお渡しする想定です（試作では空のままで入れます）。</p>
+    <button style="width:100%">ログイン</button>
+    <p class="muted" style="font-size:14px;margin:16px 0 0">試したあとは、画面右上の「感想を送る」からアンケート（約3分・無記名）にご協力ください。</p></form>`;return}
+  if(!me){m.innerHTML=`<form class="card login" data-form="login"><h3>ログイン</h3><label>メールアドレス<input type="email" name="email" required autocomplete="username"></label><label>パスワード<input type="password" name="pw" required autocomplete="current-password"></label><button>ログイン</button></form>`;return}
+  const free=OPEN.includes(st.view)||SAMPLES[st.view];
+  if(!free&&!NAV[me.role].some(([v])=>v===st.view))st.view=NAV[me.role][0][0];
+  const [hv,hl]=NAV[me.role][0];const bk=st.view!==hv?`<div class="backbar"><button class="ghost" data-act="back">← 戻る</button><button class="ghost" data-act="view" data-v="${hv}">${esc(hl)}へ</button></div>`:'';
+  try{m.innerHTML=bk+(SAMPLES[st.view]?sampleView(st.view):await V[st.view]());if(st.view!==st.last){st.hist=st.hist||[];if(st.last&&!st.backing&&st.hist.at(-1)!==st.last)st.hist.push(st.last);if(st.hist.length>30)st.hist.shift();st.backing=false;st.last=st.view;scrollTo(0,0)}}catch(e){m.innerHTML=`<div class="card"><p class="warn">読み込めませんでした</p><p class="muted">${esc(e.message)}</p></div>`}
+}
+
+async function boot(){
+  if(!FIREBASE_CONFIG){me=null;render();return}
+  MODE='fire';
+  try{DB=await makeFire()}catch(e){$('#main').innerHTML=`<div class="card"><p class="warn">Firebaseを読み込めませんでした</p><p class="muted">${esc(e.message)}</p></div>`;return}
+  DB.A.onAuthStateChanged(DB.auth,async u=>{
+    if(!u){me=null;render();return}
+    const p=await DB.get('users',u.uid).catch(()=>null);
+    if(!p){$('#main').innerHTML=`<div class="card"><p class="warn">利用者情報が登録されていません</p><p class="muted">Firestoreの users/${esc(u.uid)} に role（student / teacher / admin）を登録してください。</p></div>`;return}
+    me={uid:u.uid,...p,teacherId:p.teacherId||u.uid};st.view='home';render();
+  });
+}
+boot();
+}
+</script>
+</body>
+</html>
