@@ -275,7 +275,7 @@ const Demo={
 
 // ===== 共有モード：Supabase（key を入れると、全員が同じデータを見る。空のままだと、このブラウザの中だけ）=====
 // key は公開用の anon（publishable）の鍵だけを入れる。service_role（secret）の鍵は絶対に入れない。
-const SUPA={url:'https://oqpdpmpajlovnanevsvu.supabase.co',key:''};
+const SUPA={url:'https://oqpdpmpajlovnanevsvu.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9xcGRwbXBhamxvdm5hbmV2c3Z1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwODgxNTUsImV4cCI6MjExMjY2NDE1NX0.Tn-r374lZQaj-8mKZ-gpRJOCS75TxSSAwssRAp2tPjA'};
 const SHARED=!!SUPA.key;
 const sbH=x=>({apikey:SUPA.key,Authorization:'Bearer '+SUPA.key,'Content-Type':'application/json',...x});
 const ORD=new Map();let sbLast=0,sbErr=false,sbSig='';
