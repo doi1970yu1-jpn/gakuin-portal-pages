@@ -97,7 +97,7 @@ const blank=uid=>({id:uid,status:'入力中',step:1,ord:Date.now(),f:{kubun:KUBU
 const kubunOf=k=>KUBUN.find(x=>x[0]===k)||KUBUN[0];
 
 const V={
-  top(){return `<div class="card note"><h3>WEB出願のページ（試作）</h3>${note}<p>受験を考えている方が、スマホやパソコンから出願できるページの見本です。在校生・教職員のポータルとは、入口を分けています。</p><p><b>このWEB出願のページは、学院のホームページやSNS上に置いてください。</b>（受験を考えている方が、ホームページやSNSの案内からそのまま出願に進めるようにします）</p></div>
+  top(){return `<div class="card note"><h3>WEB出願のページ（試作）</h3>${note}<p>受験を考えている方が、スマホやパソコンから出願できるページの見本です。在校生・教職員のポータルとは、入口を分けています。</p><p><b>このWEB出願のページは、学院のホームページやSNS上に置いてください。</b>（受験を考えている方が、ホームページやSNSの案内からそのまま出願に進めるようにします）</p><p class="small"><a href="../hp/">学院ホームページの試作</a>から、出願・見学の申し込みに入る流れを試せます。</p></div>
     <div class="card"><h3>令和9年度 入試日程 ${HP}</h3><div class="scroll"><table><thead><tr><th>入試区分</th><th>願書受付（必着）</th><th>試験日</th><th>試験内容</th><th>合格発表</th><th></th></tr></thead><tbody>
       <tr><td>指定校推薦（専願）</td><td class="num">9/14〜10/2</td><td class="num">10/10（土）</td><td>口頭試問・面接</td><td class="num">10/16（金）</td><td><span class="badge">終了</span></td></tr>
       <tr><td>一般推薦（専願）</td><td class="num">10/14〜10/30</td><td class="num">11/7（土）</td><td>小論文・面接</td><td class="num">11/13（金）</td><td><span class="badge">終了</span></td></tr>
