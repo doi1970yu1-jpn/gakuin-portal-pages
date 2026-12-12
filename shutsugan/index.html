@@ -256,7 +256,12 @@ function render(){
   $('#who').innerHTML=(st.in?`<span>${esc(st.uid)}</span><button data-act="logout">ログアウト</button>`:'')+`<a href="${FEEDBACK_URL}" target="_blank" rel="noopener">感想を送る</a>`;
   $('#main').innerHTML=V[st.view]();scrollTo(0,0);
 }
-render();
+// ホームページなどから、画面を指定して開けるようにする（例 shutsugan/#kengaku）
+//   #apply … 出願をはじめる（マイページに入る画面）／ #kengaku … 見学の申し込み／ #kcheck … 申し込みの状況を見る
+const HASH={apply:'login',kengaku:'kengaku',kcheck:'kcheck'};
+function fromHash(){const v=HASH[location.hash.slice(1)];if(v){st.view=st.in&&v==='login'?(st.app.status==='入力中'?'form':'my'):v;render()}}
+addEventListener('hashchange',fromHash);
+render();fromHash();
 </script>
 </body>
 </html>
