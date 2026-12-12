@@ -273,6 +273,41 @@ const Demo={
     await this.set('evalDone',uid+'_'+cid,{uid,courseId:cid});await this.add(`courses/${cid}/evaluations`,{courseId:cid,...data})}
 };
 
+// ===== 共有モード：Supabase（key を入れると、全員が同じデータを見る。空のままだと、このブラウザの中だけ）=====
+// key は公開用の anon（publishable）の鍵だけを入れる。service_role（secret）の鍵は絶対に入れない。
+const SUPA={url:'https://oqpdpmpajlovnanevsvu.supabase.co',key:''};
+const SHARED=!!SUPA.key;
+const sbH=x=>({apikey:SUPA.key,Authorization:'Bearer '+SUPA.key,'Content-Type':'application/json',...x});
+const ORD=new Map();let sbLast=0,sbErr=false,sbSig='';
+function sbRowsOf(col,id){const a=S[col];
+  if(!Array.isArray(a))return [{col:'_obj',id:col,ord:0,data:a??null}];
+  return a.filter(r=>id==null||r.id===id).map(r=>{const k=col+'|'+r.id;if(!ORD.has(k))ORD.set(k,Date.now());return {col,id:String(r.id),ord:ORD.get(k),data:r}})}
+async function sbFetch(path,opt){const r=await fetch(SUPA.url+'/rest/v1/'+path,opt);if(!r.ok)throw new Error(r.status+' '+await r.text());return r}
+async function sbPush(rows){if(!SHARED||!rows.length)return;
+  try{for(let i=0;i<rows.length;i+=200)
+      await sbFetch('docs?on_conflict=col,id',{method:'POST',headers:sbH({Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify(rows.slice(i,i+200).map(x=>({...x,updated_at:new Date().toISOString()})))});
+    sbErr=false}
+  catch(e){console.error(e);if(!sbErr)toast('みんなのデータへの保存に失敗しました。通信を確かめてください');sbErr=true}}
+async function sbPushAll(){ORD.clear();const rows=[];for(const k in S){if(Array.isArray(S[k]))S[k].forEach((r,i)=>{if(r&&r.id==null)r.id='_'+i;ORD.set(k+'|'+r.id,i)});rows.push(...sbRowsOf(k))}await sbPush(rows)}
+// みんなのデータを読み込む。変わっていれば true
+async function sbPull(force){if(!SHARED)return false;if(!force&&Date.now()-sbLast<3000)return false;sbLast=Date.now();
+  try{const out={},rows=[];for(let from=0;;from+=1000){const a=await (await sbFetch('docs?select=col,id,ord,data&order=col.asc,ord.asc,id.asc',{headers:sbH({Range:`${from}-${from+999}`})})).json();rows.push(...a);if(a.length<1000)break}
+    const sig=rows.length+':'+rows.reduce((s,x)=>s+JSON.stringify(x.data).length,0)+':'+JSON.stringify(rows).length;
+    if(!rows.length){S=seed();await sbPushAll();sbSig='';return true}
+    if(sig===sbSig)return false;sbSig=sig;
+    ORD.clear();for(const x of rows){if(x.col==='_obj'){out[x.id]=x.data;continue}(out[x.col]=out[x.col]||[]).push(x.data);ORD.set(x.col+'|'+x.id,x.ord)}
+    const d0=seed();const add=[];for(const k in d0)if(!(k in out)){out[k]=d0[k];S=out;add.push(k)}
+    S=out;if(add.length){const r2=[];add.forEach(k=>{if(Array.isArray(S[k]))S[k].forEach((r,i)=>ORD.set(k+'|'+r.id,i));r2.push(...sbRowsOf(k))});await sbPush(r2)}
+    sbErr=false;return true}
+  catch(e){console.error(e);if(!sbErr)toast('みんなのデータを読み込めませんでした。通信を確かめてください');sbErr=true;return false}}
+if(SHARED){
+  for(const m of ['add','set','update']){const f=Demo[m];Demo[m]=async function(col,...a){const r=await f.call(this,col,...a);const id=m==='add'?r:a[0];await sbPush(sbRowsOf(col,id));return r}}
+  const _render=render;render=async function(...a){await sbPull();return _render.apply(this,a)};
+  // ほかの人の変更を、20秒ごとに取り込む（入力中は待つ）
+  setInterval(async()=>{const el=document.activeElement;if(document.hidden||(el&&/INPUT|TEXTAREA|SELECT/.test(el.tagName)))return;if(await sbPull(true))_render()},20000);
+  document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&await sbPull(true))_render()});
+}
+
 // ===== データ層：Firebase =====
 async function makeFire(){
   const b='https://www.gstatic.com/firebasejs/10.12.2/';
@@ -934,7 +969,7 @@ const ACT={
   async gencode(el){const c=el.dataset.c;await DB.set('attCodes',`${c}_${today}`,{courseId:c,date:today,code:String(1000+Math.floor(Math.random()*9000))});toast('コードを発行しました');render()},
   async finalize(el){await saveGrades(el.closest('form'),true);toast('成績を確定し、学生に公開しました');render()},
   async seed(){const d=seed();delete d.attCodes;const jobs=[];for(const [col,rows] of Object.entries(d))for(const {id,...o} of rows)jobs.push(DB.set(col,id,o));await Promise.all(jobs);toast('サンプルデータを投入しました');render()},
-  reset(){S=seed();save();toast('デモデータを初期状態に戻しました');render()},
+  async reset(){if(SHARED){if(!confirm('みんなで共有しているデータを、すべて初期状態に戻します。ほかの人が入れた内容も消えます。よろしいですか？'))return;try{await sbFetch('docs?col=not.is.null',{method:'DELETE',headers:sbH()})}catch(e){console.error(e);toast('戻せませんでした。通信を確かめてください');return}S=seed();save();await sbPushAll();sbSig='';toast('みんなのデータを初期状態に戻しました');render();return}S=seed();save();toast('デモデータを初期状態に戻しました');render()},
   back(){st.hist=st.hist||[];const v=st.hist.pop();st.view=v||NAV[me.role][0][0];st.backing=true;render()},
   async logout(){st.hist=[];st.last=null;if(MODE==='demo'){me=null;render();return}await DB.A.signOut(DB.auth)}
 };
@@ -1155,7 +1190,7 @@ function header(){
   $('#who').innerHTML=(me?`<span>${esc(me.name)}${MODE==='demo'?`（${RL[me.role]}）`:''}</span><button data-act="logout">ログアウト</button>`:'')+FB_LINK;
   $('#nav').innerHTML=me?NAV[me.role].map(([v,l])=>`<button data-act="view" data-v="${v}" ${st.view===v||(v==='menu'&&SAMPLES[st.view])?'aria-current="page"':''}>${l}</button>`).join(''):'';
   $('#modebar').innerHTML=MODE==='demo'
-    ?!me?'':`試作：${esc(me.name)}としてログイン中。データはこのブラウザの中だけに保存されます（サンプルデータ）。別の立場を試すときは、ログアウトして入り直してください。 <button class="ghost" style="min-height:32px;padding:0 10px;font-size:13px" data-act="reset">初期状態に戻す</button>`
+    ?!me?'':`試作：${esc(me.name)}としてログイン中。${SHARED?'データは<b>みんなで共有</b>されます（ほかの人の変更は20秒ほどで反映）。<b>架空のデータだけ</b>を入れてください。本物の名前や個人情報は入れないでください。':'データはこのブラウザの中だけに保存されます（サンプルデータ）。'}別の立場を試すときは、ログアウトして入り直してください。 <button class="ghost" style="min-height:32px;padding:0 10px;font-size:13px" data-act="reset">${SHARED?'みんなのデータを初期状態に戻す':'初期状態に戻す'}</button>`
     :'Firebaseに接続中';
 }
 async function render(){header();const m=$('#main');
