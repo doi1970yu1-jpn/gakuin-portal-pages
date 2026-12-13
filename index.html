@@ -262,7 +262,7 @@ try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S)S=seed();
 {const d0=seed();for(const k in d0)if(!(k in S))S[k]=d0[k];for(const m of S.pmsgs||[])if(!m.threadId)m.threadId=m.id==='M3'?'M2':m.id;if(Array.isArray(S.pmsgs)&&!S.pmsgs.some(m=>m.id==='M4'))S.pmsgs.push(seed().pmsgs[0])} // 以前の保存データに、後から増えた台帳を足す
 if(Array.isArray(S.posts))seed().posts.filter(p=>['P00','P0'].includes(p.id)&&!S.posts.some(q=>q.id===p.id)).forEach(p=>S.posts.push(p)); // 後から足したお知らせを、以前の保存データにも足す
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{if(SHARED)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}; // 共有モードでは、ブラウザに残さない
 const Demo={
   async list(col,where){let a=S[col]||[];if(where)a=a.filter(r=>Object.entries(where).every(([k,v])=>r[k]===v));return a.map(r=>({...r}))},
   async get(col,id){const r=(S[col]||[]).find(r=>r.id===id);return r?{...r}:null},
@@ -277,12 +277,39 @@ const Demo={
 // key は公開用の anon（publishable）の鍵だけを入れる。service_role（secret）の鍵は絶対に入れない。
 const SUPA={url:'https://oqpdpmpajlovnanevsvu.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9xcGRwbXBhamxvdm5hbmV2c3Z1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwODgxNTUsImV4cCI6MjExMjY2NDE1NX0.Tn-r374lZQaj-8mKZ-gpRJOCS75TxSSAwssRAp2tPjA'};
 const SHARED=!!SUPA.key;
-const sbH=x=>({apikey:SUPA.key,Authorization:'Bearer '+SUPA.key,'Content-Type':'application/json',...x});
 const ORD=new Map();let sbLast=0,sbErr=false,sbSig='';
 function sbRowsOf(col,id){const a=S[col];
   if(!Array.isArray(a))return [{col:'_obj',id:col,ord:0,data:a??null}];
   return a.filter(r=>id==null||r.id===id).map(r=>{const k=col+'|'+r.id;if(!ORD.has(k))ORD.set(k,Date.now());return {col,id:String(r.id),ord:ORD.get(k),data:r}})}
-async function sbFetch(path,opt){const r=await fetch(SUPA.url+'/rest/v1/'+path,opt);if(!r.ok)throw new Error(r.status+' '+await r.text());return r}
+// 見られる範囲は supabase-setup.sql で決めている（ポータルに入れるのは、表 members に立場が書かれた人だけ）
+// ===== ログイン：Supabase Auth（メールアドレスとパスワード）=====
+// ログインの情報は、このタブの中だけに置く（sessionStorage）。タブを閉じると消え、パソコンには残らない
+const AUK='gk-auth-'+location.pathname;
+let AU=null;try{AU=JSON.parse(sessionStorage.getItem(AUK))}catch(e){}
+const sbH=x=>({apikey:SUPA.key,Authorization:'Bearer '+(AU?AU.token:SUPA.key),'Content-Type':'application/json',...x});
+const AUMSG=[[/invalid login credentials|invalid_credentials/i,'メールアドレスかパスワードがちがいます'],[/not confirmed/i,'確認のメールのリンクが、まだ押されていません。届いたメールを確かめてください'],[/already (been )?registered|user_already_exists/i,'このメールアドレスは登録済みです。「入る」から入ってください'],[/password/i,'パスワードは8文字以上で、ほかの人に推測されにくいものにしてください'],[/rate limit|security purposes|too many/i,'続けて送られたため、少し待ってからもう一度お試しください'],[/email/i,'メールアドレスの形がちがいます']];
+function auErr(j){const m=[j.error_code,j.msg,j.message,j.error_description,j.error].filter(Boolean).join(' ');const h=AUMSG.find(([re])=>re.test(m));return new Error(h?h[1]:'うまくいきませんでした。もう一度お試しください')}
+async function auPost(path,body){const r=await fetch(SUPA.url+'/auth/v1/'+path,{method:'POST',headers:sbH(),body:JSON.stringify(body||{})});const j=await r.json().catch(()=>({}));if(!r.ok)throw auErr(j);return j}
+function auKeep(j){const p=(()=>{try{return JSON.parse(decodeURIComponent(escape(atob(j.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){return {}}})();
+  AU={token:j.access_token,refresh:j.refresh_token,exp:Number(j.expires_at)||Number(p.exp)||Math.floor(Date.now()/1000)+(Number(j.expires_in)||3600),uid:(j.user&&j.user.id)||p.sub,email:(j.user&&j.user.email)||p.email||''};
+  sessionStorage.setItem(AUK,JSON.stringify(AU))}
+function auDrop(){AU=null;sessionStorage.removeItem(AUK)}
+async function auFresh(){if(AU&&AU.exp-60<Date.now()/1000){const a=AU;AU=null;try{auKeep(await auPost('token?grant_type=refresh_token',{refresh_token:a.refresh}))}catch(e){auDrop();throw new Error('ログインの期限が切れました。もう一度入ってください')}}}
+const auIn=async(email,password)=>auKeep(await auPost('token?grant_type=password',{email:String(email||'').trim(),password}));
+const BACK=()=>encodeURIComponent(location.origin+location.pathname);
+// 新しく登録する。確認のメールが要るときは false（メールのリンクを押すと、このページに戻って入れる）
+async function auUp(email,password){const j=await auPost('signup?redirect_to='+BACK(),{email:String(email||'').trim(),password});if(j.access_token){auKeep(j);return true}return false}
+async function auOut(){try{if(AU)await fetch(SUPA.url+'/auth/v1/logout',{method:'POST',headers:sbH()})}catch(e){}auDrop()}
+const auRecover=email=>auPost('recover?redirect_to='+BACK(),{email:String(email||'').trim()});
+async function auNewPw(password){await auFresh();const r=await fetch(SUPA.url+'/auth/v1/user',{method:'PUT',headers:sbH(),body:JSON.stringify({password})});const j=await r.json().catch(()=>({}));if(!r.ok)throw auErr(j)}
+// メールのリンク（確認・パスワードの再設定）から戻ったとき（#access_token=…）。'signup'・'recovery'・'error:…' を返す
+const AUBACK=(()=>{const h=new URLSearchParams(location.hash.slice(1));const clean=()=>history.replaceState(null,'',location.pathname+location.search);
+  if(h.get('access_token')){auKeep({access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_at:h.get('expires_at'),expires_in:h.get('expires_in')});clean();return h.get('type')||'signup'}
+  if(h.get('error_description')){clean();return 'error:'+h.get('error_description')}return ''})();
+async function sbFetch(path,opt={}){await auFresh();const r=await fetch(SUPA.url+'/rest/v1/'+path,{...opt,headers:{...sbH(),...opt.headers,Authorization:'Bearer '+(AU?AU.token:SUPA.key)}});if(!r.ok)throw new Error(r.status+' '+await r.text());return r}
+// 受け付け係の関数を呼ぶ（supabase-setup.sql）。関数が出した「〇〇を入れてください」は、そのまま画面に出す
+async function rpc(fn,args){await auFresh();const r=await fetch(SUPA.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:sbH(),body:JSON.stringify(args||{})});const t=await r.text();
+  if(!r.ok){let j={};try{j=JSON.parse(t)}catch(e){}throw new Error(j.code==='P0001'&&j.message?j.message:r.status+' '+t)}return t?JSON.parse(t):null}
 async function sbPush(rows){if(!SHARED||!rows.length)return;
   try{for(let i=0;i<rows.length;i+=200)
       await sbFetch('docs?on_conflict=col,id',{method:'POST',headers:sbH({Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify(rows.slice(i,i+200).map(x=>({...x,updated_at:new Date().toISOString()})))});
@@ -301,11 +328,12 @@ async function sbPull(force){if(!SHARED)return false;if(!force&&Date.now()-sbLas
     sbErr=false;return true}
   catch(e){console.error(e);if(!sbErr)toast('みんなのデータを読み込めませんでした。通信を確かめてください');sbErr=true;return false}}
 if(SHARED){
+  S=seed();try{localStorage.removeItem(KEY)}catch(e){} // 前の試作がブラウザに残したデータを消す（みんなのデータは、ログインしてから読む）
   for(const m of ['add','set','update']){const f=Demo[m];Demo[m]=async function(col,...a){const r=await f.call(this,col,...a);const id=m==='add'?r:a[0];await sbPush(sbRowsOf(col,id));return r}}
-  const _render=render;render=async function(...a){await sbPull();return _render.apply(this,a)};
+  const _render=render;render=async function(...a){if(me)await sbPull();return _render.apply(this,a)};
   // ほかの人の変更を、20秒ごとに取り込む（入力中は待つ）
-  setInterval(async()=>{const el=document.activeElement;if(document.hidden||(el&&/INPUT|TEXTAREA|SELECT/.test(el.tagName)))return;if(await sbPull(true))_render()},20000);
-  document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&await sbPull(true))_render()});
+  setInterval(async()=>{const el=document.activeElement;if(!me||document.hidden||(el&&/INPUT|TEXTAREA|SELECT/.test(el.tagName)))return;if(await sbPull(true))_render()},20000);
+  document.addEventListener('visibilitychange',async()=>{if(me&&!document.hidden&&await sbPull(true))_render()});
 }
 
 // ===== データ層：Firebase =====
@@ -325,6 +353,11 @@ async function makeFire(){
 }
 
 let MODE='demo',DB=Demo,me=null;const st={view:'home'};
+// ログインした人の立場を、表 members から読む（立場は学院の管理者が書く。自分では変えられない）
+async function portalEnter(){const a=await (await sbFetch(`members?select=role,name,info&user_id=eq.${encodeURIComponent(AU.uid)}`)).json();
+  if(!a[0]){await auOut();throw new Error('このアカウントは、まだ学院ポータルに登録されていません。学院の管理者に、立場の登録を頼んでください')}
+  me={uid:AU.uid,name:a[0].name,...(a[0].info||{}),role:a[0].role};if(me.role==='teacher'&&!me.teacherId)me.teacherId=me.uid;
+  st.view=NAV[me.role][0][0];st.course=null;S=seed();sbSig='';await sbPull(true)}
 const DEMO_USERS={student:{uid:'S004',role:'student',name:'井上 結衣',studentId:'S004',grade:2},parent:{uid:'G-S004',role:'parent',name:'井上 結衣さんの保護者',childName:'井上 結衣',studentId:'S004',grade:2},teacher:{uid:'T01',role:'teacher',name:'佐藤 先生',teacherId:'T01'},admin:{uid:'A01',role:'admin',name:'専任教員・事務'}};
 const NAV={parent:[['home','ホーム'],['record','出席率・成績'],['pmsg','学院とのやりとり'],['timetable','時間割・行事'],['syllabus','シラバス'],['guide','学院案内'],['mailset','メール通知']],
   student:[['home','ホーム'],['menu','すべての機能'],['timetable','時間割'],['record','出欠・成績'],['request','届け出'],['vaccine','予防接種'],['syllabus','シラバス'],['jobs','求人検索'],['eval','授業評価'],['voice','意見箱'],['consult','相談窓口'],['smsg','学院とのやりとり'],['todo','やることリスト'],['guide','学院案内'],['mailset','メール通知']],
@@ -965,21 +998,27 @@ const FORM={
   async appcheck(f,d){await DB.update('shutsugan_apps',f.dataset.id,{check:d.check,docs:d.docs,fee:d.fee,result:d.result,msg:d.msg,memo:d.memo,...(d.check==='確認済み'?{changed:false}:{})});return '保存しました。受験生のマイページにも出ます'},
   async cons(f,d){await DB.update('consults',f.dataset.id,{status:d.status,reply:d.reply});return '保存しました'},
   async login(f,d){await DB.A.signInWithEmailAndPassword(DB.auth,d.email,d.pw);return null},
+  // 共有モードのログイン（Supabase Auth。アカウントは学院の管理者が作る）
+  async sblogin(f,d){if(!d.email||!d.pw)throw new Error('メールアドレスとパスワードを入れてください');
+    try{await auIn(d.email,d.pw);await portalEnter()}catch(e){throw e instanceof TypeError||/^\d{3} /.test(e.message)?new Error('台帳につながりませんでした。通信を確かめてください'):e}return `${me.name}として入りました`},
+  async sbforgot(f,d){if(!d.email)throw new Error('メールアドレスを入れてください');await auRecover(d.email);st.lg='sent';st.lgMail=d.email.trim();return ' '},
+  async sbnewpw(f,d){if(String(d.pw||'').length<8)throw new Error('パスワードは8文字以上にしてください');await auNewPw(d.pw);st.lg='';await portalEnter();return 'パスワードを新しくしました'},
   // 試作のログイン：IDとパスワードは照合しない（空でも入れる）。入力値は保存しない
   async demologin(f,d){me={...(DEMO_USERS[d.role]||DEMO_USERS.student)};
     if(me.role==='parent'&&d.id){const s=await DB.get('students',String(d.id).trim().toUpperCase());if(s)Object.assign(me,{uid:'G-'+s.id,studentId:s.id,childName:s.name,name:s.name+'さんの保護者',grade:Number(s.grade)})}st.view=NAV[me.role][0][0];st.course=null;return `${me.name}として入りました`}
 };
 const ACT={
   role(el){me=DEMO_USERS[el.dataset.r];st.view='home';st.course=null;render()},
+  lg(el){st.lg=el.dataset.v;render()},
   view(el){st.view=el.dataset.v;render()},
   async hpNewsHide(el){const n=await DB.get('hp_news',el.dataset.id);if(!n)return;await DB.update('hp_news',n.id,{hidden:!n.hidden});toast(n.hidden?'もう一度載せました':'ホームページから下ろしました');render()},
   async hpNewsSeed(){if((await DB.list('hp_news')).length)return render();const a=await (await fetch('hp/news.json')).json();for(const n of a)await DB.set('hp_news',n.id,n);toast('見本のお知らせを取り込みました');render()},
   async gencode(el){const c=el.dataset.c;await DB.set('attCodes',`${c}_${today}`,{courseId:c,date:today,code:String(1000+Math.floor(Math.random()*9000))});toast('コードを発行しました');render()},
   async finalize(el){await saveGrades(el.closest('form'),true);toast('成績を確定し、学生に公開しました');render()},
   async seed(){const d=seed();delete d.attCodes;const jobs=[];for(const [col,rows] of Object.entries(d))for(const {id,...o} of rows)jobs.push(DB.set(col,id,o));await Promise.all(jobs);toast('サンプルデータを投入しました');render()},
-  async reset(){if(SHARED){if(!confirm('みんなで共有しているデータを、すべて初期状態に戻します。ほかの人が入れた内容も消えます。よろしいですか？'))return;try{await sbFetch('docs?col=not.is.null',{method:'DELETE',headers:sbH()})}catch(e){console.error(e);toast('戻せませんでした。通信を確かめてください');return}S=seed();save();await sbPushAll();sbSig='';toast('みんなのデータを初期状態に戻しました');render();return}S=seed();save();toast('デモデータを初期状態に戻しました');render()},
+  async reset(){if(SHARED){toast('みんなのデータを消すボタンは、なくしました（消すときは Supabase の画面から）');return}S=seed();save();toast('デモデータを初期状態に戻しました');render()},
   back(){st.hist=st.hist||[];const v=st.hist.pop();st.view=v||NAV[me.role][0][0];st.backing=true;render()},
-  async logout(){st.hist=[];st.last=null;if(MODE==='demo'){me=null;render();return}await DB.A.signOut(DB.auth)}
+  async logout(){st.hist=[];st.last=null;if(SHARED){await auOut();me=null;S=seed();sbSig='';ORD.clear();render();return}if(MODE==='demo'){me=null;render();return}await DB.A.signOut(DB.auth)}
 };
 Object.assign(FORM,{
   async request(f,d){await DB.add('requests',{studentId:me.studentId,name:me.name,kind:d.kind,date:d.date,reason:d.reason,status:'申請中',created:today});return '届けを出しました。担任と事務が確認します'}
@@ -1079,7 +1118,7 @@ V.shutsuganAdmin=async()=>{const all=await DB.list('shutsugan_apps');const apps=
     <p class="muted" style="font-size:14px">出願 ${apps.length}件（確認待ち ${wait}件）・入力の途中 ${draft}人。届いたときにメールで知らせてほしい方は、<button class="ghost" style="min-height:30px;padding:0 10px;font-size:13px" data-act="view" data-v="mailset">メール通知の登録</button>で「WEB出願が届いたとき」を選んでください（試作のため、実際のメールは送らず記録だけ残します）。</p></div>`+
   (apps.map(a=>{const f=a.f||{};return `<form class="card" data-form="appcheck" data-id="${esc(a.id)}"><div class="meta">受験番号 <b class="num">${esc(a.no)}</b>・${esc(f.kubun)}・出願日 ${esc(a.date)}${a.updated&&a.updated!==a.date?`・更新 ${esc(a.updated)}`:''} ${a.check==='確認済み'?'<span class="badge ok">確認済み</span>':`<span class="badge warn">${a.changed?'直されました・確認待ち':'確認待ち'}</span>`}</div>
     <h3>${esc(f.name||'（氏名なし）')} <span class="muted" style="font-size:15px;font-weight:400">${esc(f.kana)}</span></h3>
-    <details><summary>出願の内容を見る</summary><div class="scroll"><table><tbody>${row('生年月日',f.birth)}${row('出身校',f.school)}${row('電話番号',f.tel)}${row('住所',f.addr)}${row('メール',a.id)}${row('志望動機',f.motive)}${row('自己PR',f.pr)}${row('オープンキャンパス',f.oc)}${row('検定料の納め方',f.pay)}</tbody></table></div></details>
+    <details><summary>出願の内容を見る</summary><div class="scroll"><table><tbody>${row('生年月日',f.birth)}${row('出身校',f.school)}${row('電話番号',f.tel)}${row('住所',f.addr)}${row('メール',a.mail||a.id)}${row('志望動機',f.motive)}${row('自己PR',f.pr)}${row('オープンキャンパス',f.oc)}${row('検定料の納め方',f.pay)}</tbody></table></div></details>
     <div class="grid2" style="margin-top:10px"><label>学院の確認${sel('check',a.check||'未確認',['未確認','確認済み'])}</label><label>調査書${sel('docs',a.docs||'未着',['未着','受領'])}</label><label>検定料${sel('fee',a.fee||'入金待ち',['入金待ち','入金を確認'])}</label><label>合否${sel('result',a.result||'未発表',['未発表','合格','不合格'])}</label></div>
     <label>学院から（受験生のマイページに出ます）<textarea name="msg" rows="2">${esc(a.msg||'')}</textarea></label>
     <label>職員のメモ（受験生の画面には出ません）<textarea name="memo" rows="2">${esc(a.memo||'')}</textarea></label><button>保存</button></form>`}).join('')||empty('まだWEB出願は届いていません'))};
@@ -1253,11 +1292,24 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('[data-for
 function header(){
   $('#who').innerHTML=(me?`<span>${esc(me.name)}${MODE==='demo'?`（${RL[me.role]}）`:''}</span><button data-act="logout">ログアウト</button>`:'')+FB_LINK;
   $('#nav').innerHTML=me?NAV[me.role].map(([v,l])=>`<button data-act="view" data-v="${v}" ${st.view===v||(v==='menu'&&SAMPLES[st.view])?'aria-current="page"':''}>${l}</button>`).join(''):'';
-  $('#modebar').innerHTML=MODE==='demo'
+  $('#modebar').innerHTML=SHARED
+    ?!me?'':`試作：${esc(me.name)}（${RL[me.role]}）として入っています。データは学院の Supabase に保存され、<b>立場ごとに見られる範囲が決まっています</b>（ほかの人の変更は20秒ほどで反映）。<b>架空のデータだけ</b>を入れてください。本物の名前や個人情報は、まだ入れないでください。`
+    :MODE==='demo'
     ?!me?'':`試作：${esc(me.name)}としてログイン中。${SHARED?'データは<b>みんなで共有</b>されます（ほかの人の変更は20秒ほどで反映）。<b>架空のデータだけ</b>を入れてください。本物の名前や個人情報は入れないでください。':'データはこのブラウザの中だけに保存されます（サンプルデータ）。'}別の立場を試すときは、ログアウトして入り直してください。 <button class="ghost" style="min-height:32px;padding:0 10px;font-size:13px" data-act="reset">${SHARED?'みんなのデータを初期状態に戻す':'初期状態に戻す'}</button>`
     :'Firebaseに接続中';
 }
 async function render(){header();const m=$('#main');
+  if(!me&&SHARED){const sm='style="min-height:36px;padding:0 12px;font-size:14px"';
+    m.innerHTML=st.lg==='newpw'?`<form class="card login" data-form="sbnewpw" novalidate><h3>新しいパスワードを決める</h3><label>新しいパスワード（8文字以上）<input type="password" name="pw" autocomplete="new-password" required></label><button style="width:100%">決める</button></form>`
+    :st.lg==='forgot'?`<form class="card login" data-form="sbforgot" novalidate><h3>パスワードを忘れたとき</h3><p class="muted" style="font-size:14px">登録されているメールアドレスに、パスワードを決め直すためのメールを送ります。</p><label>メールアドレス<input type="email" name="email" required autocomplete="username"></label><button style="width:100%">メールを送る</button><p style="margin:14px 0 0"><button type="button" class="ghost" data-act="lg" data-v="" ${sm}>← 戻る</button></p></form>`
+    :st.lg==='sent'?`<div class="card login"><h3>メールを送りました</h3><p><b>${esc(st.lgMail)}</b> に送りました。メールの中のリンクを押すと、このページに戻ります。</p><p><button type="button" class="ghost" data-act="lg" data-v="" ${sm}>← ログインに戻る</button></p></div>`
+    :`<form class="card login" data-form="sblogin" novalidate><h3>ログイン</h3>
+    <p class="muted" style="font-size:14px">学院から渡されたメールアドレスとパスワードで入ります。アカウントと立場（学生・保護者・教員・専任・事務）は、学院の管理者が登録します。</p>
+    <label>メールアドレス<input type="email" name="email" required autocomplete="username"></label>
+    <label>パスワード<input type="password" name="pw" required autocomplete="current-password"></label>
+    <button style="width:100%">ログイン</button>
+    <p style="margin:14px 0 0"><button type="button" class="ghost" data-act="lg" data-v="forgot" ${sm}>パスワードを忘れたとき</button></p>
+    <p class="muted" style="font-size:14px;margin:16px 0 0">これは試作です。表示されるのは架空のサンプルデータです。試したあとは、画面右上の「感想を送る」からアンケート（約3分・無記名）にご協力ください。</p></form>`;return}
   if(!me&&MODE==='demo'){m.innerHTML=`<form class="card login" data-form="demologin" novalidate><h3>ログイン</h3>
     <p class="muted" style="font-size:14px">これは試作です。IDとパスワードは<b>何を入れても、空のままでも</b>入れます。表示されるのは架空のサンプルデータです。実際の個人情報は入力しないでください。</p>
     <label>ID（学籍番号・職員番号。保護者の方は、学生の学籍番号）<input name="id" autocomplete="off" placeholder="例 S004"></label>
@@ -1274,7 +1326,11 @@ async function render(){header();const m=$('#main');
 }
 
 async function boot(){
-  if(!FIREBASE_CONFIG){me=null;render();return}
+  if(!FIREBASE_CONFIG){me=null;
+    // 同じタブで前に入っていた、またはメールのリンク（パスワードの再設定）から戻った
+    if(SHARED&&AUBACK.startsWith('error:'))toast('メールのリンクが使えませんでした。期限が切れているかもしれません',true);
+    else if(SHARED&&AU){if(AUBACK==='recovery')st.lg='newpw';else try{await portalEnter()}catch(e){console.error(e);toast(e.message,true)}}
+    render();return}
   MODE='fire';
   try{DB=await makeFire()}catch(e){$('#main').innerHTML=`<div class="card"><p class="warn">Firebaseを読み込めませんでした</p><p class="muted">${esc(e.message)}</p></div>`;return}
   DB.A.onAuthStateChanged(DB.auth,async u=>{
