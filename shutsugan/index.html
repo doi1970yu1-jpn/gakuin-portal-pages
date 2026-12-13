@@ -66,27 +66,48 @@ td{border-bottom:1px solid var(--line);padding:10px}
 // 感想アンケート（Googleフォーム）。別のフォームに替えるときは、このURLだけ直す
 const FEEDBACK_URL='https://docs.google.com/forms/d/e/1FAIpQLScHJZfhEK7mlx5OQVBiK0plFbmnWwU-1qwo0-1BLupBRwmNSg/viewform';
 // ===== 共有の台帳：Supabase（学院ポータルと同じ docs の台帳。出願は col='shutsugan_apps' に1人1件）=====
+// 読み書きの範囲は supabase-setup.sql で決めている。出願者は自分の1件だけ。見学の申し込みは「送るだけ」
 // key は公開用の anon（publishable）の鍵だけを入れる。service_role（secret）の鍵は絶対に入れない。
 const SUPA={url:'https://oqpdpmpajlovnanevsvu.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9xcGRwbXBhamxvdm5hbmV2c3Z1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwODgxNTUsImV4cCI6MjExMjY2NDE1NX0.Tn-r374lZQaj-8mKZ-gpRJOCS75TxSSAwssRAp2tPjA'};
 const COL='shutsugan_apps';
-const sbH=x=>({apikey:SUPA.key,Authorization:'Bearer '+SUPA.key,'Content-Type':'application/json',...x});
-async function sbFetch(path,opt){const r=await fetch(SUPA.url+'/rest/v1/'+path,opt);if(!r.ok)throw new Error(r.status+' '+await r.text());return r}
-async function sbGet(id,col=COL){const a=await (await sbFetch(`docs?select=data&col=eq.${col}&id=eq.${encodeURIComponent(id)}`,{headers:sbH()})).json();return a[0]?a[0].data:null}
-async function sbList(col=COL){return (await (await sbFetch(`docs?select=data&col=eq.${col}`,{headers:sbH()})).json()).map(x=>x.data).filter(Boolean)}
-// data の中にも id を入れておく（学院ポータルが台帳を読み直すとき、id で1件を見分けるため）
-async function sbPut(o,col=COL){await sbFetch('docs?on_conflict=col,id',{method:'POST',headers:sbH({Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify([{col,id:o.id,ord:o.ord||Date.now(),data:o,updated_at:new Date().toISOString()}])})}
-// 学院ポータルの「メール通知」で「WEB出願が届いたとき」を選んだ専任・事務に、通知の記録を残す（試作のため、実際のメールは送らない）
-async function notifyStaff(subject,kind='shutsugan'){const ms=await sbList('mailSettings');const when=new Date().toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
-  for(const r of ms)if(r.email&&(r.kinds||[]).includes(kind)){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-    await sbPut({id,to:r.email,who:'専任教員・事務',subject,kind,when,at:new Date().toISOString()},'mailLog')}}
+// ===== ログイン：Supabase Auth（メールアドレスとパスワード）=====
+// ログインの情報は、このタブの中だけに置く（sessionStorage）。タブを閉じると消え、パソコンには残らない
+const AUK='gk-auth-'+location.pathname;
+let AU=null;try{AU=JSON.parse(sessionStorage.getItem(AUK))}catch(e){}
+const sbH=x=>({apikey:SUPA.key,Authorization:'Bearer '+(AU?AU.token:SUPA.key),'Content-Type':'application/json',...x});
+const AUMSG=[[/invalid login credentials|invalid_credentials/i,'メールアドレスかパスワードがちがいます'],[/not confirmed/i,'確認のメールのリンクが、まだ押されていません。届いたメールを確かめてください'],[/already (been )?registered|user_already_exists/i,'このメールアドレスは登録済みです。「入る」から入ってください'],[/password/i,'パスワードは8文字以上で、ほかの人に推測されにくいものにしてください'],[/rate limit|security purposes|too many/i,'続けて送られたため、少し待ってからもう一度お試しください'],[/email/i,'メールアドレスの形がちがいます']];
+function auErr(j){const m=[j.error_code,j.msg,j.message,j.error_description,j.error].filter(Boolean).join(' ');const h=AUMSG.find(([re])=>re.test(m));return new Error(h?h[1]:'うまくいきませんでした。もう一度お試しください')}
+async function auPost(path,body){const r=await fetch(SUPA.url+'/auth/v1/'+path,{method:'POST',headers:sbH(),body:JSON.stringify(body||{})});const j=await r.json().catch(()=>({}));if(!r.ok)throw auErr(j);return j}
+function auKeep(j){const p=(()=>{try{return JSON.parse(decodeURIComponent(escape(atob(j.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){return {}}})();
+  AU={token:j.access_token,refresh:j.refresh_token,exp:Number(j.expires_at)||Number(p.exp)||Math.floor(Date.now()/1000)+(Number(j.expires_in)||3600),uid:(j.user&&j.user.id)||p.sub,email:(j.user&&j.user.email)||p.email||''};
+  sessionStorage.setItem(AUK,JSON.stringify(AU))}
+function auDrop(){AU=null;sessionStorage.removeItem(AUK)}
+async function auFresh(){if(AU&&AU.exp-60<Date.now()/1000){const a=AU;AU=null;try{auKeep(await auPost('token?grant_type=refresh_token',{refresh_token:a.refresh}))}catch(e){auDrop();throw new Error('ログインの期限が切れました。もう一度入ってください')}}}
+const auIn=async(email,password)=>auKeep(await auPost('token?grant_type=password',{email:String(email||'').trim(),password}));
+const BACK=()=>encodeURIComponent(location.origin+location.pathname);
+// 新しく登録する。確認のメールが要るときは false（メールのリンクを押すと、このページに戻って入れる）
+async function auUp(email,password){const j=await auPost('signup?redirect_to='+BACK(),{email:String(email||'').trim(),password});if(j.access_token){auKeep(j);return true}return false}
+async function auOut(){try{if(AU)await fetch(SUPA.url+'/auth/v1/logout',{method:'POST',headers:sbH()})}catch(e){}auDrop()}
+const auRecover=email=>auPost('recover?redirect_to='+BACK(),{email:String(email||'').trim()});
+async function auNewPw(password){await auFresh();const r=await fetch(SUPA.url+'/auth/v1/user',{method:'PUT',headers:sbH(),body:JSON.stringify({password})});const j=await r.json().catch(()=>({}));if(!r.ok)throw auErr(j)}
+// メールのリンク（確認・パスワードの再設定）から戻ったとき（#access_token=…）。'signup'・'recovery'・'error:…' を返す
+const AUBACK=(()=>{const h=new URLSearchParams(location.hash.slice(1));const clean=()=>history.replaceState(null,'',location.pathname+location.search);
+  if(h.get('access_token')){auKeep({access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_at:h.get('expires_at'),expires_in:h.get('expires_in')});clean();return h.get('type')||'signup'}
+  if(h.get('error_description')){clean();return 'error:'+h.get('error_description')}return ''})();
+async function sbFetch(path,opt={}){await auFresh();const r=await fetch(SUPA.url+'/rest/v1/'+path,{...opt,headers:{...sbH(),...opt.headers,Authorization:'Bearer '+(AU?AU.token:SUPA.key)}});if(!r.ok)throw new Error(r.status+' '+await r.text());return r}
+// 受け付け係の関数を呼ぶ（supabase-setup.sql）。関数が出した「〇〇を入れてください」は、そのまま画面に出す
+async function rpc(fn,args){await auFresh();const r=await fetch(SUPA.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:sbH(),body:JSON.stringify(args||{})});const t=await r.text();
+  if(!r.ok){let j={};try{j=JSON.parse(t)}catch(e){}throw new Error(j.code==='P0001'&&j.message?j.message:r.status+' '+t)}return t?JSON.parse(t):null}
+// 自分の出願（1人1件。ほかの人の出願は読めない）
+async function myApp(){const a=await (await sbFetch(`docs?select=data&col=eq.${COL}&id=eq.${encodeURIComponent(AU.uid)}`)).json();return a[0]?a[0].data:null}
 
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const st={view:'top',step:1,in:false,uid:'',app:null};
+const st={view:'top',step:1,in:false,uid:'',app:null,mailSent:''};
 const STEPS=['基本情報','志望動機・自己PR','写真・書類','検定料','確認'];
 // 入試区分・試験日・試験内容
 const KUBUN=[['一般 B日程（2/13）','2月13日（土）','小論文・国語（現代文）・面接'],['指定校推薦（10/10）','10月10日（土）','口頭試問・面接'],['一般推薦（11/7）','11月7日（土）','小論文・面接'],['一般 A日程（12/12）','12月12日（土）','小論文・国語（現代文）・面接']];
-const note='<p class="small"><span class="badge warn">試作</span> 入試日程・検定料・学費は学院ホームページの情報です。入力した内容は<b>試作用の台帳に保存され、試している人みんなが見られます</b>。実際の個人情報は入力せず、架空の内容で試してください。</p>';
+const note='<p class="small"><span class="badge warn">試作</span> 入試日程・検定料・学費は学院ホームページの情報です。入力した内容は試作用の台帳に保存され、<b>学院の専任・事務だけが見られます</b>。実際の個人情報は入力せず、架空の内容で試してください。</p>';
 const HP='<span class="badge ok">ホームページより</span>';
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.className='on';clearTimeout(tt);tt=setTimeout(()=>t.className='',2600)}
 const today=()=>{const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`};
@@ -156,11 +177,20 @@ const V={
     <div class="actions"><button class="ghost" data-act="go" data-v="top">入試日程に戻る</button></div></div>`},
 
   login(){return `<form class="card login" data-form="login" novalidate><h3>マイページに入る</h3>
-    <p class="muted small">これは試作です。メールアドレスとパスワードは<b>何を入れても、空のままでも</b>入れます。同じメールアドレスで入ると、前に入力した続きから進められます（空のままだと、みんなで共有の見本の受験生になります）。実際の個人情報は入力しないでください。</p>
-    <label>メールアドレス<input name="id" autocomplete="off" placeholder="例 sample@example.com"></label>
-    <label>パスワード<input type="password" name="pw" autocomplete="off"></label>
-    <button style="width:100%">入る</button>
-    <p class="small" style="margin:14px 0 0"><button type="button" class="ghost" data-act="go" data-v="top" style="min-height:36px;padding:0 12px;font-size:14px">← 入試日程に戻る</button></p></form>`},
+    <p class="muted small">はじめての方は、メールアドレスとパスワード（8文字以上）を決めて「はじめて登録する」を押してください。確認のメールが届いたら、メールのリンクを押すとマイページに入れます。2回目からは「入る」で、前に入力した続きから進められます。<br><span class="badge warn">試作</span> 実際の個人情報は入力しないでください。</p>
+    <label>メールアドレス<input name="id" type="email" autocomplete="username" required placeholder="例 sample@example.com"></label>
+    <label>パスワード（8文字以上）<input type="password" name="pw" autocomplete="current-password" required></label>
+    <button style="width:100%" value="in">入る</button>
+    <button class="ghost" style="width:100%;margin-top:10px" value="up">はじめて登録する</button>
+    <p class="small" style="margin:14px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="ghost" data-act="go" data-v="top" style="min-height:36px;padding:0 12px;font-size:14px">← 入試日程に戻る</button><button type="button" class="ghost" data-act="go" data-v="forgot" style="min-height:36px;padding:0 12px;font-size:14px">パスワードを忘れたとき</button></p></form>`},
+  forgot(){return `<form class="card login" data-form="forgot" novalidate><h3>パスワードを忘れたとき</h3><p class="muted small">登録したメールアドレスに、パスワードを決め直すためのメールを送ります。</p>
+    <label>メールアドレス<input name="id" type="email" autocomplete="username" required></label><button style="width:100%">メールを送る</button>
+    <p class="small" style="margin:14px 0 0"><button type="button" class="ghost" data-act="go" data-v="login" style="min-height:36px;padding:0 12px;font-size:14px">← 戻る</button></p></form>`},
+  newpw(){return `<form class="card login" data-form="newpw" novalidate><h3>新しいパスワードを決める</h3>
+    <label>新しいパスワード（8文字以上）<input type="password" name="pw" autocomplete="new-password" required></label><button style="width:100%">決める</button></form>`},
+  sent(){return `<div class="card login"><h3>メールを送りました</h3><p><b>${esc(st.mailSent)}</b> に、学院からメールを送りました。メールの中のリンクを押すと、このページに戻ります。</p>
+    <p class="muted small">前に登録したことがあるメールアドレスのときは、確認のメールは届きません。「入る」か「パスワードを忘れたとき」から進んでください。<br>メールが届かないときは、迷惑メールのフォルダも見てください。数分たっても届かないときは、学院（086-223-0202）にお問い合わせください。</p>
+    <div class="actions"><button class="ghost" data-act="go" data-v="login">「入る」の画面に戻る</button></div></div>`},
 
   form(){const s=st.step;
     const body=[
@@ -213,8 +243,8 @@ function ideas(){return `<div class="card note"><h3>こんなことができる�
 // いま開いている手順の入力を、st.app.f に取り込む
 function collect(){const f=$('#appform');if(!f)return;const d=Object.fromEntries(new FormData(f));delete d.agree;Object.assign(F(),d)}
 // 受験生が入れた項目だけを書き込む（学院が付けた「書類・検定料・合否・確認」は消さない）
-const MINE=['id','ord','f','step','status','no','date','updated','check','changed'];
-async function store(){st.app.step=st.step;st.app.updated=today();const cur=(await sbGet(st.app.id))||{};const o={...cur};for(const k of MINE)if(k in st.app)o[k]=st.app[k];st.app=o;await sbPut(o)}
+// 書き込むのは Supabase の関数 shutsugan_save（受験生が入れた項目だけ。受験番号・状態も関数が決め、学院が付けた欄は消さない）
+async function store(submit=false){st.app=await rpc('shutsugan_save',{p:{f:F(),step:st.step},submit})}
 const ACT={
   go(el){st.view=el.dataset.v;if(st.view==='login'&&st.in)st.view=st.app.status==='入力中'?'form':'my';render()},
   step(el){collect();st.step=Math.min(5,Math.max(1,st.step+Number(el.dataset.d)));render()},
@@ -224,33 +254,40 @@ const ACT={
     if(!F().name){toast('氏名が入っていません。「戻る」で基本情報に戻って入れてください');return}
     el.disabled=true;
     try{const first=st.app.status==='入力中';
-      if(first){const all=await sbList();st.app.no=String(1001+all.filter(x=>x&&x.no).length);st.app.date=today()}
-      st.app.status='受付済み';st.app.check='未確認';st.app.changed=!first;await store();
-      try{await notifyStaff(`${first?'WEB出願が届きました':'WEB出願の内容が直されました'}（${kubunOf(F().kubun)[0]}・受験番号 ${st.app.no}・${F().name}）`)}catch(e){console.error(e)}
+      await store(true);
       st.view='my';toast(first?'出願しました。学院の専任・事務に届きました':'出願内容を新しくしました。学院に知らせました');render()}
-    catch(e){console.error(e);el.disabled=false;toast('送れませんでした。通信を確かめてください')}},
+    catch(e){console.error(e);el.disabled=false;toast(/^\d{3} /.test(e.message)||e instanceof TypeError?'送れませんでした。通信を確かめてください':e.message)}},
   edit(){st.view='form';st.step=1;render()},
-  logout(){st.in=false;st.app=null;st.uid='';st.view='top';st.step=1;render()}
+  async logout(){await auOut();st.in=false;st.app=null;st.uid='';st.view='top';st.step=1;render()}
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(el)ACT[el.dataset.act](el)});
-const telKey=t=>String(t||'').replace(/\D/g,'');
 const KFORM={
   async kengaku(d){if(!d.name||!d.tel||!d.d1)throw new Error('お名前・電話番号・第1希望の日を入れてください');
-    const all=await sbList('kengaku_reqs');const id='K'+(Math.max(100,...all.map(x=>+String(x.id).slice(1)||0))+1);
-    st.kr={id,ord:Date.now(),...d,date:today(),status:'受付',check:'未確認'};await sbPut(st.kr,'kengaku_reqs');
-    try{await notifyStaff(`見学の申し込みが届きました（${id}・${d.name}・第1希望 ${d.d1} ${d.t1.replace(/（.*/,'')}）`,'kengaku')}catch(e){console.error(e)}
+    // 受付番号と、専任・事務への知らせは、Supabase の関数 kengaku_submit が決める（ほかの人の申し込みは読めない）
+    const id=await rpc('kengaku_submit',{d});st.kr={id,...d,date:today(),status:'受付'};
     st.view='kdone';return '申し込みました。学院の専任・事務に届きました'},
-  async kcheck(d){const k=await sbGet((d.no||'').trim().toUpperCase(),'kengaku_reqs');
-    if(!k||telKey(k.tel)!==telKey(d.tel))throw new Error('受付番号と電話番号に合う申し込みが見つかりません');st.kr=k;st.view='kdone';return ''}
+  // 受付番号と電話番号が合ったときだけ、関数が状態・日時・学院からのひとことを返す
+  async kcheck(d){const k=await rpc('kengaku_check',{no:d.no||'',tel:d.tel||''});
+    if(!k)throw new Error('受付番号と電話番号に合う申し込みが見つかりません');st.kr=k;st.view='kdone';return ''}
 };
 document.addEventListener('submit',async e=>{const kf=e.target.closest('[data-form]');if(kf&&KFORM[kf.dataset.form]){e.preventDefault();const btn=kf.querySelector('button:not([type=button])');btn.disabled=true;
   try{const m=await KFORM[kf.dataset.form](Object.fromEntries(new FormData(kf)));if(m)toast(m);render()}catch(err){console.error(err);btn.disabled=false;toast(/^\d{3} /.test(err.message)||err instanceof TypeError?'送れませんでした。通信を確かめてください':err.message)}}});
-document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target.closest('[data-form]');if(!f||f.dataset.form!=='login')return;
-  const btn=f.querySelector('button:not([type=button])');btn.disabled=true;
-  const uid=(new FormData(f).get('id')||'').trim().toLowerCase()||'sample@example.com';
-  try{st.app=(await sbGet(uid))||blank(uid)}catch(e){console.error(e);btn.disabled=false;toast('台帳を読み込めませんでした。通信を確かめてください');return}
-  st.uid=uid;st.in=true;st.step=st.app.step||1;st.view=st.app.status==='入力中'?'form':'my';
-  toast(st.app.status==='入力中'&&st.app.updated?'前に保存した続きから進めます':'マイページに入りました');render()});
+// マイページに入る・はじめて登録する・パスワードを忘れたとき
+async function enter(){st.app=(await myApp())||blank(AU.uid);st.uid=AU.email;st.in=true;st.step=st.app.step||1;st.view=st.app.status==='入力中'?'form':'my'}
+const LOGIN={
+  async login(d,how){if(!d.id||!d.pw)throw new Error('メールアドレスとパスワードを入れてください');
+    if(how==='up'){if(String(d.pw).length<8)throw new Error('パスワードは8文字以上にしてください');
+      if(!await auUp(d.id,d.pw)){st.mailSent=String(d.id).trim();st.view='sent';return ''}}
+    else await auIn(d.id,d.pw);
+    await enter();return st.app.status==='入力中'&&st.app.updated?'前に保存した続きから進めます':'マイページに入りました'},
+  async forgot(d){if(!d.id)throw new Error('メールアドレスを入れてください');await auRecover(d.id);st.mailSent=String(d.id).trim();st.view='sent';return ''},
+  async newpw(d){if(String(d.pw||'').length<8)throw new Error('パスワードは8文字以上にしてください');await auNewPw(d.pw);await enter();return 'パスワードを新しくしました'}
+};
+document.addEventListener('submit',e=>e.preventDefault()); // どのフォームも、ページを読み直さない
+document.addEventListener('submit',async e=>{const f=e.target.closest('[data-form]');if(!f||!LOGIN[f.dataset.form])return;e.preventDefault();
+  const btn=e.submitter||f.querySelector('button:not([type=button])');btn.disabled=true;
+  try{const m=await LOGIN[f.dataset.form](Object.fromEntries(new FormData(f)),btn.value);if(m)toast(m);render()}
+  catch(err){console.error(err);btn.disabled=false;toast(/^\d{3} /.test(err.message)||err instanceof TypeError?'台帳につながりませんでした。通信を確かめてください':err.message)}});
 
 function render(){
   $('#who').innerHTML=(st.in?`<span>${esc(st.uid)}</span><button data-act="logout">ログアウト</button>`:'')+`<a href="${FEEDBACK_URL}" target="_blank" rel="noopener">感想を送る</a>`;
@@ -261,7 +298,10 @@ function render(){
 const HASH={apply:'login',kengaku:'kengaku',kcheck:'kcheck'};
 function fromHash(){const v=HASH[location.hash.slice(1)];if(v){st.view=st.in&&v==='login'?(st.app.status==='入力中'?'form':'my'):v;render()}}
 addEventListener('hashchange',fromHash);
-render();fromHash();
+// 開いたとき：同じタブで前に入っていた、またはメールのリンクから戻った
+(async()=>{if(AUBACK.startsWith('error:')){render();toast('メールのリンクが使えませんでした。期限が切れているかもしれません。もう一度お試しください');return}
+  if(AU){try{if(AUBACK==='recovery'){st.view='newpw';render();return}await enter();if(AUBACK)toast('メールを確かめました。マイページに入りました')}catch(e){console.error(e);auDrop();toast(e.message)}}
+  render();fromHash()})();
 </script>
 </body>
 </html>
