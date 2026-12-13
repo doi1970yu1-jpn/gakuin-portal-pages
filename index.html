@@ -394,28 +394,10 @@ const HPEXAM=[['指定校推薦','令和8年9/14〜10/2','10/10（土）','口�
 const HPSUP=[['入学検定料の免除','指定校推薦入試の受験者は全額免除。姉妹が在籍、または姉妹・母親が卒業生の場合は10,000円。'],['入学金の減免','指定校推薦入試の合格者は50,000円を減免。'],['授業料の一部免除','2・3年次の成績優秀者（各上位2名以内）は、授業料の一部50,000円を免除。'],['高等教育の修学支援新制度','学院は対象機関。授業料・入学金の減免と給付奨学金（世帯収入などの要件あり）。'],['日本学生支援機構（JASSO）','第一種（無利息）・第二種（利息付）の貸与奨学金。高校3年生は高校で予約申込ができます。'],['国の教育ローン','日本政策金融公庫の公的な融資制度。350万円まで。']];
 const HPNOTE='<p class="meta"><span class="badge ok">ホームページより</span><span>今の学院ホームページ（odhc.jp）から引用した、実際の情報です。</span></p>';
 
-// ===== シラバス（内容は架空の見本）=====
-const SYL=[
-  [1,'解剖学','小林','2単位・30時間','講義','人体の構造を、器官ごとに説明できる。',['骨格と筋','循環器・呼吸器','消化器','神経と感覚器']],
-  [1,'口腔解剖学','小林','2単位・30時間','講義','歯と口腔周囲の構造を、名称とともに説明できる。',['歯の形態（永久歯）','歯の形態（乳歯）','顎骨と顎関節','口腔の筋と神経']],
-  [1,'微生物学','非常勤 藤井','1単位・15時間','講義','口腔内の微生物と感染の成り立ちを理解する。',['細菌・ウイルスの基礎','口腔常在菌とプラーク','感染と免疫','消毒と滅菌']],
-  [1,'歯科予防処置論','佐藤','2単位・30時間','講義','う蝕と歯周病の予防の考え方を説明できる。',['予防の3段階','歯石と歯面の付着物','フッ化物の応用','リスク評価']],
-  [1,'予防処置（実習）','佐藤・中村','2単位・90時間','実習','マネキンと相互実習で、スケーリングの基本操作ができる。',['器具の把持と固定','手用スケーラーの操作','シャープニング','相互実習']],
-  [1,'歯科保健指導論','佐藤','2単位・30時間','講義','対象者に合わせた保健指導の計画を立てられる。',['行動変容の考え方','ブラッシング指導','ライフステージ別の指導','指導案の作り方']],
-  [2,'歯科保健統計学','非常勤 三宅','1単位・15時間','講義','歯科保健の指標と統計の基本を使える。',['DMF・CPIなどの指標','集計と図表','平均と割合の比較','調査の進め方']],
-  [2,'高齢者歯科学Ⅰ','非常勤 大森','1単位・30時間','講義','高齢者の口腔の特徴と、口腔機能の管理を理解する。',['加齢と口腔','摂食嚥下のしくみ','口腔機能低下への対応','在宅・施設での口腔ケア']],
-  [2,'障害者歯科学','非常勤 石原','1単位・15時間','講義','障害のある人への歯科診療と支援の基本を理解する。',['障害の種類と特徴','行動調整','診療時の安全管理','家族・施設との連携']],
-  [2,'小児歯科学','非常勤 原田','1単位・15時間','講義','小児の発育と、う蝕予防・診療補助の要点を説明できる。',['歯と顎の発育','小児のう蝕','予防填塞とフッ化物','小児への対応']],
-  [2,'歯周病予防処置','佐藤','1単位・30時間','講義','歯周組織の検査結果を読み、処置の計画に生かせる。',['歯周組織検査','SRPの考え方','メインテナンス','症例検討']],
-  [2,'栄養代謝学Ⅱ','非常勤 西川','1単位・30時間','講義','栄養と代謝を、口腔の健康と関連づけて説明できる。',['糖質と脂質の代謝','ビタミン・ミネラル','食生活と歯科疾患','栄養指導の基礎']],
-  [2,'診療補助（実習）','中村','2単位・90時間','実習','診療の流れに合わせた器材の準備と受け渡しができる。',['印象採得の補助','セメントの練和','ラバーダム防湿','感染対策']],
-  [2,'臨床実習Ⅰ','中村 ほか','10単位・450時間','実習','歯科診療所と大学病院で、指導のもと業務を経験する。',['実習前オリエンテーション','診療所実習','大学病院実習','実習報告会']],
-  [3,'臨床実習Ⅱ','中村 ほか','10単位・450時間','実習','対象者に合わせた予防処置・保健指導・診療補助を実施できる。',['診療所実習','病院・施設実習','症例のまとめ','総括評価']],
-  [3,'卒業研究','専任教員','2単位・60時間','演習','テーマを決めて調べ、発表と論文にまとめる。',['テーマ設定','文献・調査','まとめ','発表会']],
-  [3,'国家試験対策（総合演習）','専任教員','2単位・60時間','演習','国家試験の出題範囲を整理し、弱点を補う。',['分野別の復習','過去問題の演習','模擬試験と解説','個別指導']],
-  [3,'歯科衛生士概論Ⅱ','佐藤','1単位・15時間','講義','法令・倫理・医療安全を、実務に結びつけて理解する。',['歯科衛生士法','医療安全','個人情報と守秘','多職種連携']]
-];
-const sylEval=t=>t==='講義'?'筆記試験 80%、小テスト・提出物 20%':t==='実習'?'実技試験 60%、実習記録・レポート 30%、実習への取り組み 10%':'提出物 60%、発表 40%';
+// ===== シラバス（学院の教授細目から書き起こした data/syllabus.json。担当者名は伏せる）=====
+let SYLD=null;
+async function loadSyl(){if(SYLD)return SYLD;const r=await fetch('data/syllabus.json');if(!r.ok)throw new Error('シラバスのデータを読み込めませんでした');SYLD=(await r.json()).subjects;return SYLD}
+const dash=v=>v?esc(v):'<span class="muted">—</span>';
 
 // ===== 求人（すべて架空）=====
 const JOBS=[
@@ -877,14 +859,20 @@ Object.assign(V,{
     <p class="muted" style="font-size:14px;margin-top:12px">12/25（金）〜1/7（木）冬期休業。会館閉館日 12/29（火）〜1/3（日）。次回登校日 1/8（金）臨床実習、次回学院登校日 1/13（水）点呼 8:50。休業中の連絡は平日 9:00〜17:00、学院まで。</p></div>
     ${ideasCard(['休講・教室の変更が、その日のうちに予定表に反映され、通知が届く','自分の学年の「今日の授業」が、ホームに出る','授業をタップすると、シラバス・資料・出欠の記録に進める','実習の日は、実習先と集合時刻が出る','スマホのカレンダーに取り込める','教員は、自分の担当する授業だけを抜き出して見られる'])}`},
 
-  async syllabus(){const g=st.sg===undefined?String(me.role==='student'||me.role==='parent'?myGrade():''):st.sg,q=st.sq||'';
-    const f=SYL.filter(s=>(!g||String(s[0])===g)&&(!q||s[1].includes(q)||s[2].includes(q)));
+  async syllabus(){const all=await loadSyl();const g=st.sg===undefined?String(me.role==='student'||me.role==='parent'?myGrade():''):st.sg,q=st.sq||'',t=st.st||'前期',k=st.sk||'';
+    const f=all.filter(s=>(!g||String(s.grade)===g)&&s.term===t&&(!k||s.form.includes(k))&&(!q||s.name.includes(q)));
+    const none=(g==='3'||t==='後期');
     return `<div class="card"><div class="head"><h3>シラバス</h3><span class="muted num">${f.length}科目</span></div>
-    <p class="muted" style="font-size:14px">科目の内容は、試作用の架空の見本です。</p>
-    <div class="filters"><input type="search" placeholder="科目名・担当で検索（Enter）" value="${esc(q)}" data-change="sq" aria-label="検索"><select data-change="sg" aria-label="学年"><option value="">全学年</option>${[1,2,3].map(n=>`<option value="${n}" ${g==n?'selected':''}>${n}年生</option>`).join('')}</select></div></div>
-    ${f.map(([gr,name,tc,unit,type,goal,plan])=>`<details class="card"><summary>${esc(name)}<span class="badge">${gr}年</span><span class="badge">${esc(type)}</span><span class="muted" style="font-weight:400">${esc(tc)}・${esc(unit)}</span></summary>
-      <p style="margin-top:12px"><b>到達目標</b><br>${esc(goal)}</p><p><b>授業の計画</b></p><ol style="margin:0 0 .8em;padding-left:1.4em">${plan.map(p=>`<li>${esc(p)}</li>`).join('')}</ol>
-      <p><b>成績の評価</b><br>${sylEval(type)}</p><p class="muted" style="font-size:14px">教科書・参考書、各回の日付と資料は、授業フォルダとつながる想定です。</p></details>`).join('')||empty('該当する科目がありません')}
+    <p class="muted" style="font-size:14px">令和8年度 2年前期・令和7年度 1年前期の教授細目より。後期と3年は準備中です。担当者名は伏せています（○○○○）。</p>
+    <div class="filters"><input type="search" placeholder="科目名で検索（Enter）" value="${esc(q)}" data-change="sq" aria-label="科目名で検索">
+     <select data-change="sg" aria-label="学年"><option value="">全学年</option>${[1,2,3].map(n=>`<option value="${n}" ${g==n?'selected':''}>${n}年生</option>`).join('')}</select>
+     <select data-change="st" aria-label="前期・後期">${['前期','後期'].map(x=>`<option ${x===t?'selected':''}>${x}</option>`).join('')}</select>
+     <select data-change="sk" aria-label="講義・実習"><option value="">講義・実習</option>${['講義','実習'].map(x=>`<option value="${x}" ${x===k?'selected':''}>${x}を含む</option>`).join('')}</select></div></div>
+    ${f.map(s=>`<details class="card"><summary>${esc(s.name)}<span class="badge">${s.grade}年${esc(s.term)}</span><span class="badge">${esc(s.form)}</span>${s.req==='選択'?'<span class="badge warn">選択</span>':''}<span class="muted" style="font-weight:400">${esc(s.credits)}・${esc(s.kind)}</span></summary>
+      <p style="margin-top:12px"><b>担当</b>　${esc(s.teacher)}</p>
+      <p><b>到達目標</b><br>${dash(s.goal)}</p>
+      <p><b>授業の計画</b></p><table class="stack"><thead><tr><th>回</th><th>内容</th></tr></thead><tbody>${s.plan.map(([n,x])=>`<tr><td class="num">${esc(n)}</td><td>${esc(x)}</td></tr>`).join('')}</tbody></table>
+      <p style="margin-top:12px"><b>成績評価の方法</b><br>${dash(s.eval)}</p><p><b>テキスト</b><br>${dash(s.text)}</p><p><b>参考書</b><br>${dash(s.ref)}</p></details>`).join('')||(none?empty('このシラバスは準備中です'):empty('該当する科目がありません'))}
     ${ideasCard(['教員が画面上でシラバスを作り、前年度から写して直せる','学生は、次の授業の内容と持ち物を前の日に確認できる','授業の進み具合（予定とのずれ）が分かる','冊子にするためのファイルを、まとめて出力できる'])}`},
 
   async jobs(){const q=st.jq||'',a=st.ja||'',ty=st.jt||'',fo=st.jf==='1';const favs=(await DB.list('favs',{uid:me.uid})).filter(x=>x.on).map(x=>x.jobId);
