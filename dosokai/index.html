@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>同窓生ページ 試作</title>
-<meta name="claude:search" content="専門学校の卒業生（同窓生）向けページの試作。IDとパスワードの入力画面から入り（試作のため何を入れても入れる）、同窓会や学院からのお知らせ、行事の出欠、勤務先や連絡先の変更、証明書の申し込み、求人と復職支援、卒業後の調査、後輩への協力を試せる。白地に深い青緑の帯の落ち着いた画面で、入力した内容は試作用の共有の台帳（Supabase）に保存され、行事の出席人数や調査の回答数はみんなの回答から数える。お知らせや求人は架空の見本。">
+<meta name="claude:search" content="専門学校の卒業生（同窓生）向けページの試作。IDとパスワードの入力画面から入り（試作のため何を入れても入れる）、同窓会や学院からのお知らせ、行事の出欠、勤務先や連絡先の変更、証明書の申し込み、求人と復職支援（復職したいの登録と、本人が同意して選んだ項目だけを歯科医師会の復職支援に渡す見本）、卒業後の調査、後輩への協力を試せる。白地に深い青緑の帯の落ち着いた画面で、入力した内容は試作用の共有の台帳（Supabase）に保存され、行事の出席人数や調査の回答数はみんなの回答から数える。お知らせや求人は架空の見本。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
 <style>
@@ -59,6 +59,9 @@ nav button[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1;fo
 @media(min-width:760px){nav{flex-wrap:wrap}}
 .meta{font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px}
 .sec{margin:24px 0 12px}
+fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:700;font-size:15px;padding:0;margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:0 18px}
+details summary{cursor:pointer;min-height:32px}
 .head{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:6px}.head h3{margin:0}
 </style>
 </head>
@@ -96,7 +99,11 @@ const opt=(o,k,a)=>a.map(x=>`<option ${(o||{})[k]===x?'selected':''}>${esc(x)}</
 const sent=o=>o&&o.date?`<p class="small"><span class="badge ok">${esc(o.date)} に送りました</span> 直して送り直すこともできます。</p>`:'';
 async function store(){st.me.updated=today();await sbPut(st.me)}
 async function refresh(){try{const a=await sbList();st.all=a;const m=a.find(x=>x.id===st.me.id);if(m)st.me=m}catch(e){console.error(e)}}
-const NAV=[['home','お知らせ・行事'],['profile','登録情報'],['cert','証明書'],['jobs','求人・復職支援'],['survey','卒業後の調査'],['support','後輩への協力']];
+// ===== 求人票を同窓生に見せるか（まだ検討中）=====
+// true＝見せる／false＝見せない。試すときは、ページのアドレスの最後に ?kyujin=off（見せない）・?kyujin=on（見せる）を付けても切り替わる。
+const JOBS_SHOW_DEFAULT=true;
+const JOBS_SHOW=(q=>q==='off'?false:q==='on'?true:JOBS_SHOW_DEFAULT)(new URLSearchParams(location.search).get('kyujin'));
+const NAV=[['home','お知らせ・行事'],['profile','登録情報'],['cert','証明書'],['jobs',JOBS_SHOW?'求人・復職支援':'復職支援'],['survey','卒業後の調査'],['support','後輩への協力']];
 const note='<p class="small"><span class="badge warn">試作</span> お知らせ・求人などの名前や内容は架空です。入力した内容は<b>試作用の台帳に保存され、試している人みんなが見られます</b>。実際の個人情報は入力せず、架空の内容で試してください。</p>';
 const place='<p><b>この同窓生のページは、学院のホームページ上に置いてください。</b>（卒業生が、ホームページからそのまま入れるようにします）</p>';
 const ideas=a=>`<div class="card note"><h3>こんなことができると便利</h3><ul class="ideas">${a.map(i=>`<li>${i}</li>`).join('')}</ul><p class="muted small" style="margin:10px 0 0">「これは要る」「これは要らない」を、右上の「感想を送る」からお聞かせください。</p></div>`;
@@ -106,11 +113,48 @@ const EVENTS=[['E1','2027-02-13（土）','同窓会 総会・懇親会','岡山
 const POSTS=[['2026-12-08','同窓会','会報 第42号を掲載しました','今年度の卒業生の進路、恩師からのたより、会員の近況を載せています。'],
   ['2026-12-01','学院','臨床実習の受け入れ先を募集しています','来年度の臨床実習にご協力いただける歯科医院を募集しています。「後輩への協力」からお申し出ください。'],
   ['2026-11-20','学院','卒業後の就業状況の調査にご協力ください','「卒業後の調査」から、3分ほどで回答できます。']];
+// ===== 復職の登録の選択肢 =====
+const FK={
+  when:['すぐにでも働きたい','半年〜1年のうちに','まだ迷っている（情報がほしい）'],
+  blank:['1年未満','1〜3年','3〜5年','5〜10年','10年以上'],
+  styles:['正社員','パート（週3日以上）','パート（週1〜2日）','短い時間（1日4時間まで）','訪問歯科','健診などの単発の仕事'],
+  days:['月','火','水','木','金','土','日'],
+  time:['午前だけ','午後だけ','1日','どれでも'],
+  areas:['岡山市北区','岡山市中区','岡山市東区','岡山市南区','倉敷市','玉野市','総社市','津山市','備前・瀬戸内','県北（真庭・新見など）'],
+  trainings:['器具の扱い・消毒（実習室で）','スケーリングなどの実技','感染対策の今のやり方','歯周病・予防の新しい考え方','高齢者・訪問の口腔ケア','保険のしくみ・記録の書き方','まず歯科医院の見学だけ']
+};
+// ===== 歯科医師会（県歯）の復職支援に渡せる項目。本人が選んだものだけを渡す =====
+// [key, 画面の名前, 中身を作る関数]。ここに無いもの（住所・勤務先・証明書・調査の答えなど）は渡さない。
+const GRAD='65期（2024年3月 卒業）';
+const SHARE=[
+  ['name','氏名',m=>m.profile.name],
+  ['mail','メールアドレス',m=>m.profile.mail],
+  ['tel','電話番号',m=>m.profile.tel],
+  ['grad','卒業した期',()=>GRAD],
+  ['menkyo','歯科衛生士免許の登録',m=>m.profile.menkyo],
+  ['blank','ブランクの年数',m=>m.fukushoku&&m.fukushoku.blank],
+  ['wish','希望の働き方・曜日・時間・地域',m=>{const f=m.fukushoku;return f&&[f.styles.join('、'),f.days.length?f.days.join('・')+'曜':'',f.time,f.areas.join('、')].filter(Boolean).join(' ／ ')}],
+  ['training','受けたい研修',m=>m.fukushoku&&m.fukushoku.trainings.join('、')],
+  ['when','復職したい時期',m=>m.fukushoku&&m.fukushoku.when],
+  ['msg','ひとこと（復職の登録に書いたもの）',m=>m.fukushoku&&m.fukushoku.msg]
+];
+const NEVER=['住所','勤務先・これまでの勤務先','証明書の申し込み','卒業後の調査の答え','行事の出欠','在学中の成績・記録','後輩への協力の申し出'];
+const CONSENT_VER='見本 v0.1';
+const CONSENT_TEXT='岡山県歯科医師会（以下、歯科医師会）の復職支援（歯科医院の紹介・復職の研修の案内）のために、下で選んだ項目を、学院から歯科医師会に渡します。歯科医師会は、この目的のほかには使わず、ほかの人や会社に渡しません。同意は、このページからいつでも取り消せます。取り消すと、学院から歯科医師会にそのことを知らせ、歯科医師会は受け取った情報を消します。学院と歯科医師会は、同じ台帳（データベース）を使いません。';
+const shareOf=m=>m.share||{state:'off',items:[],history:[]};
+const shareVal=(m,k)=>{const r=SHARE.find(x=>x[0]===k);return r?(r[2](m)||''):''};
+// 歯科医師会に渡す形（書き出しのファイル）。決め方は docs/FUKUSHOKU-KENSHI.md
+function sharePacket(m){const s=shareOf(m);
+  if(s.state!=='on')return {format:'okayama-dh-fukushoku/0.1',type:'withdraw',consent_id:s.id||'',withdrawn_at:s.withdrawn||'',from:'岡山高等歯科衛生専門学院（試作）'};
+  const person={};s.items.forEach(k=>{person[k]=shareVal(m,k)});
+  return {format:'okayama-dh-fukushoku/0.1',type:'consent',from:'岡山高等歯科衛生専門学院（試作）',consent_id:s.id,consent_version:s.ver,agreed_at:s.since,purpose:'歯科医師会の復職支援（歯科医院の紹介・研修の案内）',items:s.items,person,note:'試作の見本です。架空の内容で、実際には送っていません。'}}
+function download(name,obj){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const chks=(name,list,sel)=>`<div class="chips">${list.map(x=>`<label class="chk"><input type="checkbox" name="${name}" value="${esc(x)}" ${(sel||[]).includes(x)?'checked':''}> ${esc(x)}</label>`).join('')}</div>`;
 const JOBS=[['J1','あおぞら歯科クリニック','岡山市北区','正社員','月給 23万円〜','ブランクのある方も歓迎・卒業生2名が在籍'],['J4','ひだまり歯科医院','岡山市中区','パート','時給 1,500円〜','午前のみ可・週2日から'],['J7','さくら訪問歯科','岡山市北区','正社員','月給 24万円〜','訪問診療が中心'],['J8','たましま歯科','倉敷市','パート','時給 1,450円〜','扶養内可']];
 
 const V={
   top(){return `<div class="card note"><h3>同窓生のページ（試作）</h3>${note}<p>卒業生のみなさんが、学院や同窓会とつながり続けるためのページの見本です。在校生・教職員のポータルとは、入口を分けています。</p>${place}</div>
-    <div class="card"><h3>このページでできること</h3><ul style="margin:0;padding-left:1.3em"><li>同窓会・学院からのお知らせを読む、行事の出欠を答える</li><li>勤務先や住所が変わったときに届け出る</li><li>卒業証明書・成績証明書を申し込む</li><li>求人をさがす、復職の相談先を知る</li><li>卒業後の調査に答える</li><li>後輩の実習や就職に協力する</li></ul>
+    <div class="card"><h3>このページでできること</h3><ul style="margin:0;padding-left:1.3em"><li>同窓会・学院からのお知らせを読む、行事の出欠を答える</li><li>勤務先や住所が変わったときに届け出る</li><li>卒業証明書・成績証明書を申し込む</li><li>復職したいを登録する（希望すれば、歯科医師会の復職支援につなぐ）${JOBS_SHOW?'、求人をさがす':''}</li><li>卒業後の調査に答える</li><li>後輩の実習や就職に協力する</li></ul>
       <div class="actions"><button data-act="go" data-v="login">同窓生のページに入る</button></div></div>
     ${ideas(['卒業のときに、在校生のIDをそのまま同窓生のIDに引き継ぐ','はじめて入る人は、卒業年と氏名・生年月日で本人確認をする','しばらく入っていない人には、年に1回、近況うかがいを送る'])}`},
 
@@ -146,10 +190,50 @@ const V={
       ${st.me.certs.map(c=>`<tr><td class="num">${esc(c.date)}</td><td>${esc(c.kind)}</td><td class="num">${esc(c.n)}通</td><td>${esc(c.how||'郵送')}</td><td><span class="badge ${c.status.startsWith('発行')?'ok':'warn'}">${esc(c.status)}</span></td></tr>`).join('')}</tbody></table></div></div>
     ${ideas(['申し込みから発行までの状態が分かり、できあがると通知が届く','手数料の支払いもWebでできる','本人確認の書類を、スマホで撮って添えられる','電子の証明書（PDF）で受け取れる'])}`},
 
-  jobs(){return `<div class="card"><h3>求人・復職支援</h3>${note}<p>学院に届いた求人のうち、卒業生も応募できるものです。医院名・条件は架空です。</p></div>
-    ${JOBS.map(([id,n,a,t,p,pt])=>`<article class="card"><div class="meta">${a} <span class="badge">${t}</span></div><div class="head"><h3>${n}</h3><button class="${st.me.fav[id]?'':'ghost'}" style="min-height:36px;padding:0 14px" data-act="fav" data-id="${id}" aria-pressed="${!!st.me.fav[id]}">${st.me.fav[id]?'★ 気になる':'☆ 気になる'}</button></div><p><b>${p}</b>　${pt}</p></article>`).join('')}
-    <div class="card"><h3>しばらく仕事を離れていた方へ</h3><p>復職を考えている方に、次のような支援を案内します（見本）。</p><ul style="margin:0;padding-left:1.3em"><li>復職に向けた実技の研修（学院の実習室で、器具の扱いを確かめる）</li><li>見学だけでも受け入れる歯科医院の紹介</li><li>学院の就職担当への相談（平日 9:00〜17:00）</li><li>歯科医師会などの復職支援の窓口の案内</li></ul></div>
-    ${ideas(['希望の地域・働き方を登録しておくと、合う求人が届いたときに知らせが来る','見学の申し込みを、学院を通して出せる','同じ医院に勤めている卒業生がいるかが分かる','卒業生の勤務先から、学院へ求人を出せる'])}`},
+  jobs(){const f=st.me.fukushoku,sh=shareOf(st.me),on=sh.state==='on';
+    const fav=id=>st.me.fav[id];
+    return `<div class="card"><h3>${JOBS_SHOW?'求人・復職支援':'復職支援'}</h3>${note}<p>しばらく仕事を離れていた方の復職を、学院と<b>岡山県歯科医師会の復職支援</b>（見本）で応援します。まず「復職したい」を登録してください。歯科医師会に情報を渡すのは、<b>あなたが同意して、渡す項目を選んだときだけ</b>です。</p>
+      <ol class="steps"><li class="${f?'done':'on'}">1 復職したいを登録</li><li class="${on?'done':f?'on':''}">2 歯科医師会に渡すか選ぶ（任意）</li><li class="${on?'on':''}">3 歯科医師会から連絡</li></ol></div>
+
+    <form class="card" data-form="fukushoku" novalidate><h3>1　復職したいを登録する</h3>${f?`<p class="small"><span class="badge ok">${esc(f.date)} に登録しました</span> 直して登録し直すこともできます。登録は学院の就職担当だけが見ます（試作では、試している人みんなが見られます）。</p>`:'<p class="muted small">登録した内容は、学院の就職担当が、研修や求人の案内に使います。歯科医師会には、まだ渡りません。</p>'}
+      <div class="grid2"><label>復職したい時期<select name="when">${opt(f,'when',FK.when)}</select></label><label>仕事を離れている年数（ブランク）<select name="blank">${opt(f,'blank',FK.blank)}</select></label></div>
+      <fieldset><legend>希望の働き方（いくつでも）</legend>${chks('styles',FK.styles,f&&f.styles)}</fieldset>
+      <fieldset><legend>働ける曜日</legend>${chks('days',FK.days,f&&f.days)}</fieldset>
+      <label>時間帯<select name="time">${opt(f,'time',FK.time)}</select></label>
+      <fieldset><legend>働きたい地域（いくつでも）</legend>${chks('areas',FK.areas,f&&f.areas)}</fieldset>
+      <fieldset><legend>受けたい研修（いくつでも）</legend>${chks('trainings',FK.trainings,f&&f.trainings)}</fieldset>
+      <label>ひとこと（任意）<textarea name="msg" rows="2" placeholder="例 子どもの送り迎えがあるので、9時〜14時が希望です">${esc((f||{}).msg)}</textarea></label>
+      <div class="actions"><button>${f?'登録し直す':'登録する'}</button>${f?'<button type="button" class="ghost" data-act="fkdel">登録をやめる</button>':''}</div></form>
+
+    ${V.share(f,sh,on)}
+
+    <div class="card"><h3>学院の復職支援（見本）</h3><ul style="margin:0;padding-left:1.3em"><li>復職に向けた実技の研修（学院の実習室で、器具の扱いを確かめる）</li><li>見学だけでも受け入れる歯科医院の紹介</li><li>学院の就職担当への相談（平日 9:00〜17:00）</li></ul></div>
+
+    ${JOBS_SHOW?`<h3 class="sec">学院に届いた求人（卒業生も応募できるもの・架空）</h3>
+    ${JOBS.map(([id,n,a,t,p,pt])=>{const hit=f&&f.areas.includes(a);return `<article class="card"><div class="meta">${a} <span class="badge">${t}</span>${hit?' <span class="badge ok">希望の地域</span>':''}</div><div class="head"><h3>${n}</h3><button class="${fav(id)?'':'ghost'}" style="min-height:36px;padding:0 14px" data-act="fav" data-id="${id}" aria-pressed="${!!fav(id)}">${fav(id)?'★ 気になる':'☆ 気になる'}</button></div><p><b>${p}</b>　${pt}</p></article>`}).join('')}`
+    :`<div class="card"><h3>求人票</h3><p class="muted">いまは、求人票を同窓生のページに出していません。求人の相談は、学院の就職担当か、歯科医師会の復職支援へどうぞ。</p></div>`}
+    <p class="muted small">試作の切り替え：求人票を <a href="?kyujin=on">見せる</a> ／ <a href="?kyujin=off">見せない</a>（いまは「${JOBS_SHOW?'見せる':'見せない'}」）</p>
+    ${ideas(['登録した希望に合う求人が届いたときに、知らせが来る','歯科医師会の復職研修の日程が、このページに出る','歯科医師会でのマッチングの状況（紹介された・見学した）が、本人の同意のうえで学院にも返ってくる','卒業生の勤務先から、学院へ求人を出せる'])}`},
+
+  share(f,sh,on){const m=st.me,hist=(sh.history||[]).slice().reverse();
+    const row=([k,l])=>{const val=shareVal(m,k);return `<label class="chk" style="align-items:flex-start;padding:6px 0"><input type="checkbox" name="items" value="${k}" ${on&&(sh.items||[]).includes(k)?'checked':''} style="margin-top:3px"> <span><b>${l}</b><br><span class="muted small">${val?esc(val):'（まだ入っていません）'}</span></span></label>`};
+    const log=hist.length?`<details style="margin-top:12px"><summary class="small">同意の記録（${hist.length}件）</summary><div class="scroll"><table><thead><tr><th>日</th><th>したこと</th><th>渡す項目</th></tr></thead><tbody>${hist.map(h=>`<tr><td class="num">${esc(h.date)}</td><td>${esc(h.act)}</td><td class="small">${esc((h.items||[]).map(k=>(SHARE.find(x=>x[0]===k)||[,k])[1]).join('、')||'—')}</td></tr>`).join('')}</tbody></table></div></details>`:'';
+    if(!f)return `<div class="card"><h3>2　歯科医師会の復職支援に情報を渡す（任意）</h3><p class="muted">先に「1　復職したいを登録する」をしてください。</p></div>`;
+    if(on&&!st.editShare)return `<div class="card"><h3>2　歯科医師会の復職支援に情報を渡す（任意）</h3>
+      <p><span class="badge ok">${esc(sh.since)} から 同意しています</span></p>
+      <p class="small">歯科医師会に渡る内容は、下のとおりです。<b>試作のため、実際には送っていません。</b></p>
+      <div class="scroll"><table><tbody>${sh.items.map(k=>`<tr><th style="width:40%">${esc(SHARE.find(x=>x[0]===k)[1])}</th><td>${esc(shareVal(m,k))||'<span class="muted">（空）</span>'}</td></tr>`).join('')}</tbody></table></div>
+      <div class="actions"><button type="button" class="ghost" data-act="shedit">渡す項目を変える</button><button type="button" class="ghost" data-act="shfile">渡す内容をファイルで見る</button><button type="button" data-act="shoff" style="background:var(--acc)">同意を取り消す</button></div>
+      <p class="muted small">取り消すと、学院から歯科医師会に「取り消し」を知らせ、歯科医師会は受け取った情報を消します。取り消したあとも、復職の登録（学院の中）は残ります。</p>${log}</div>`;
+    return `<form class="card" data-form="share" novalidate><h3>2　歯科医師会の復職支援に情報を渡す（任意）</h3>
+      ${on?'<p class="small"><span class="badge ok">同意しています</span> 渡す項目を選び直してください。</p>':''}${!on&&sh.withdrawn?`<p><span class="badge warn">${esc(sh.withdrawn)} に同意を取り消しました</span> もう一度同意することもできます。</p>`:''}
+      <p class="small">渡さなくても、学院の復職支援はそのまま受けられます。</p>
+      <div class="card note" style="margin:10px 0"><p class="small" style="margin:0"><b>同意の内容（${CONSENT_VER}・文は見本）</b><br>${CONSENT_TEXT}</p></div>
+      <fieldset><legend>歯科医師会に渡す項目（あなたが選ぶ）</legend>${SHARE.map(row).join('')}</fieldset>
+      <p class="muted small">歯科医師会から連絡を受けるには、氏名と、メールアドレスか電話番号のどちらかが要ります。メールアドレス・電話番号は「登録情報」で入れます。</p>
+      <p class="small"><b>渡さないもの：</b>${NEVER.join('、')}</p>
+      <label class="chk"><input type="checkbox" name="agree" value="1"> 上の同意の内容を読み、選んだ項目を歯科医師会に渡すことに同意します</label>
+      <div class="actions"><button>${on?'この項目で渡す':'同意して渡す'}</button>${on?'<button type="button" class="ghost" data-act="shcancel">やめる</button>':''}${!on&&sh.withdrawn?'<button type="button" class="ghost" data-act="shfile">取り消しの知らせをファイルで見る</button>':''}</div>${log}</form>`},
 
   survey(){const o=st.me.survey,n=st.all.filter(m=>m.survey&&m.survey.date).length;return `<form class="card" data-form="survey" novalidate><h3>卒業後の就業状況の調査</h3>${note}<p class="muted small">学校の評価や、奨学金・修学資金の報告に使います。3分ほどで終わります。いままでに <span class="num">${n}人</span> が答えています。</p>${sent(o)}
     <label>いまの就業の状況<select name="job">${opt(o,'job',['歯科衛生士として勤務している','歯科以外の仕事をしている','仕事をしていない'])}</select></label>
@@ -172,26 +256,45 @@ const V={
 
 const ACT={
   async go(el){st.view=el.dataset.v;if(st.view==='login'&&st.in)st.view='home';render()},
-  async view(el){st.view=el.dataset.v;if(['home','survey'].includes(st.view))await refresh();render()},
+  async view(el){st.view=el.dataset.v;st.editShare=false;if(['home','survey'].includes(st.view))await refresh();render()},
   async att(el){const id=el.dataset.id,a=el.dataset.a,old=st.me.att[id];st.me.att[id]=a;
     try{await store();await refresh();toast(a+'で回答しました')}catch(e){console.error(e);st.me.att[id]=old;toast('送れませんでした。通信を確かめてください')}render(true)},
   async fav(el){const id=el.dataset.id;st.me.fav[id]=!st.me.fav[id];render(true);
     try{await store()}catch(e){console.error(e);st.me.fav[id]=!st.me.fav[id];render(true);toast('保存できませんでした。通信を確かめてください')}},
+  async fkdel(){if(!confirm('復職の登録をやめますか？'+(shareOf(st.me).state==='on'?'（歯科医師会への同意も取り消します）':'')))return;const back=JSON.stringify(st.me);
+    if(shareOf(st.me).state==='on')shareOff();st.me.fukushoku=null;
+    try{await store();toast('復職の登録をやめました')}catch(e){console.error(e);st.me=JSON.parse(back);toast('保存できませんでした。通信を確かめてください')}render(true)},
+  async shoff(){if(!confirm('歯科医師会への同意を取り消しますか？'))return;const back=JSON.stringify(st.me);shareOff();
+    try{await store();toast('同意を取り消しました')}catch(e){console.error(e);st.me=JSON.parse(back);toast('保存できませんでした。通信を確かめてください')}render(true)},
+  shedit(){st.editShare=true;render(true)},
+  shcancel(){st.editShare=false;render(true)},
+  shfile(){const p=sharePacket(st.me);download(`fukushoku-${p.type}-${(p.consent_id||'x')}.json`,p)},
   logout(){st.in=false;st.me=null;st.all=[];st.view='top';render()}
 };
+function shareOff(){st.editShare=false;const s=shareOf(st.me);s.state='off';s.withdrawn=today();s.history=[...(s.history||[]),{date:today(),act:'同意を取り消し',items:[]}];st.me.share=s}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(el)ACT[el.dataset.act](el)});
 const FORM={
   async login(d){const uid=(d.id||'').trim().toLowerCase()||'sample';
     const a=await sbList();st.all=a;st.me=a.find(x=>x.id===uid)||blank(uid);st.in=true;st.view='home';return '同窓生のページに入りました'},
   async profile(d){st.me.profile={...st.me.profile,c_mail:'',c_post:'',c_job:'',c_share:'',...d};st.me.profileDate=today();await store();return '登録情報の変更を届け出ました'},
   async cert(d){st.me.certs.unshift({kind:d.kind,n:d.n,how:d.how,use:d.use||'',date:today(),status:'受付'});await store();return '申し込みました'},
+  async fukushoku(d,fd){const all=k=>fd.getAll(k);
+    st.me.fukushoku={when:d.when,blank:d.blank,styles:all('styles'),days:all('days'),time:d.time,areas:all('areas'),trainings:all('trainings'),msg:d.msg||'',date:today()};
+    await store();return '復職したいを登録しました'},
+  async share(d,fd){const items=SHARE.map(x=>x[0]).filter(k=>fd.getAll('items').includes(k));
+    if(!items.length)throw Object.assign(new Error('no items'),{user:'渡す項目を1つ以上選んでください'});
+    if(!d.agree)throw Object.assign(new Error('no agree'),{user:'同意の内容を読み、「同意します」に印をつけてください'});
+    const s=shareOf(st.me),was=s.state==='on';
+    st.me.share={state:'on',id:was?s.id:'C'+Date.now().toString(36).toUpperCase(),ver:CONSENT_VER,since:was?s.since:today(),items,withdrawn:'',
+      history:[...(s.history||[]),{date:today(),act:was?'渡す項目を変更':'同意',items}]};
+    await store();st.editShare=false;return was?'渡す項目を変えました（試作のため、実際には送っていません）':'同意しました（試作のため、実際には送っていません）'},
   async survey(d){st.me.survey={...d,date:today()};await store();await refresh();return '回答を送りました。ご協力ありがとうございます'},
   async support(d){st.me.support={...d,date:today()};await store();return '学院に伝えました。ありがとうございます'}
 };
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target.closest('[data-form]');if(!f||!FORM[f.dataset.form])return;
   const k=f.dataset.form,btn=f.querySelector('button:not([type=button])'),back=st.me&&JSON.stringify(st.me);if(btn)btn.disabled=true;
-  try{const m=await FORM[k](Object.fromEntries(new FormData(f)));toast(m);render(k!=='login')}
-  catch(err){console.error(err);if(back)st.me=JSON.parse(back);if(btn)btn.disabled=false;toast(k==='login'?'台帳を読み込めませんでした。通信を確かめてください':'送れませんでした。通信を確かめてください')}});
+  try{const fd=new FormData(f),m=await FORM[k](Object.fromEntries(fd),fd);toast(m);render(k!=='login')}
+  catch(err){if(back)st.me=JSON.parse(back);if(btn)btn.disabled=false;if(err.user)return toast(err.user);console.error(err);toast(k==='login'?'台帳を読み込めませんでした。通信を確かめてください':'送れませんでした。通信を確かめてください')}});
 
 function render(keep){
   $('#who').innerHTML=(st.in?`<span>${esc(P().name||st.me.id)}（65期）</span><button data-act="logout">ログアウト</button>`:'')+`<a href="${FEEDBACK_URL}" target="_blank" rel="noopener">感想を送る</a>`;
