@@ -4,6 +4,8 @@
 
 公開先：https://doi1970yu1-jpn.github.io/gakuin-portal-pages/ （GitHub Pages。`main` に上げると数分で反映）
 
+試作から本番までの進め方（試しに使ってもらう → 要る機能だけで作り直す → 安全の確認 → 人数を増やして試す → 学院の会議で決める）は `docs/KEIKAKU.md` にあります。
+
 ## ページ
 
 | ページ | 使う人 | 場所 | データ |
