@@ -15,6 +15,11 @@
 
 ---
 
+## 2026-12-13（実装のOPUS）受け渡し役のOPUS を足し、Jules・Gemini Code Assist の記述を消す
+- したこと：`CLAUDE.md` の役割表に「受け渡し役のOPUS」（土居先生のパソコンの Antigravity で動く、別アカウントの Claude）を足した。雑務のGemini を「Gemini アプリ・API で画像など」に戻した。約束を「受け渡し役のOPUS・雑務のGemini の約束」にまとめた（枝は `antigravity/…`・`gemini/…`、連絡はプルリクエスト）。`AGENTS.md`・`GEMINI.md` もそれに合わせた。
+- 決めたことと理由（訂正）：ひとつ前の記録で勧めた Jules（2026年11月11日から読むだけ、12月31日で終わり）と、個人向けの Gemini Code Assist・Gemini CLI（2026年7月で終わり）は、もう使えない。土居先生の指摘で分かった。代わりに先生が使っている Antigravity の Claude を、上限が厳しいときの実装の代わりにする。別アカウントなので、秘書のDUET・実装のOPUS とは send_message できず、プルリクエストで受け渡す。
+- 確かめていないこと：Antigravity が `AGENTS.md`・`GEMINI.md`・`CLAUDE.md` を自分から読むか。頼むときに「まず CLAUDE.md を読んで」と言ってもらう。
+
 ## 2026-12-13（実装のOPUS）雑務のGemini の仕事を広げ、Gemini 用の案内を置く
 - したこと：`CLAUDE.md` の雑務のGemini を「画像・Claude の上限が厳しいときの実装の代わり・コード確認」に広げ、「雑務のGemini の約束」を足した。Jules などが読む `AGENTS.md`、Gemini CLI が読む `GEMINI.md` を作った（中身は「CLAUDE.md を読んで同じ約束で」）。
 - 決めたことと理由：土居先生が、Claude の上限が厳しいときに契約中の Google AI Pro で作業やコード確認をしたいと言ったため。Gemini の変更はいつもプルリクエスト（枝は `gemini/…`）にして、土居先生が確かめてから入れる。
