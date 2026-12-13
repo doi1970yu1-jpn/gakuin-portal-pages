@@ -28,7 +28,11 @@ nav.g a:hover,nav.g a.on{background:var(--mint2);color:#127c70}
   #mn:checked~nav.g a{padding:12px 8px;border-bottom:1px solid var(--line)}
 }
 .hero{position:relative;overflow:hidden;background:linear-gradient(120deg,#ffe3ea 0%,#fff3f6 45%,#dff6f2 100%)}
-.hero .in{max-width:1180px;margin:0 auto;padding:80px 24px 90px;position:relative;z-index:1}
+.hero .in{max-width:1180px;margin:0 auto;padding:70px 24px 80px;position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:36px}
+.hero-txt{flex:1;min-width:0}
+.hero-img{flex:none;background:#fff;padding:18px;border-radius:28px;box-shadow:0 14px 32px -18px rgba(80,40,60,.4);border:1px solid var(--line)}
+.hero-img img{display:block;width:250px;height:auto}
+@media(max-width:860px){.hero .in{flex-direction:column;padding:50px 20px 60px;gap:28px}.hero-img img{width:200px}}
 .hero .en{font-family:Georgia,serif;font-style:italic;color:var(--mint);font-size:20px;letter-spacing:.08em}
 .hero h1{font-size:clamp(30px,5vw,54px);line-height:1.3;margin:10px 0 18px;letter-spacing:.04em}
 .hero h1 em{font-style:normal;color:var(--pink)}
