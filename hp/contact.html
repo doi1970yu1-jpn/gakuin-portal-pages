@@ -4,7 +4,7 @@
 <title>資料請求・お問い合わせ｜岡山高等歯科衛生専門学院（試作）</title>
 <link rel="stylesheet" href="style.css"></head>
 <body>
-<div class="demo">これは理事会ご説明用の試作です（検索サイトには載りません）。内容は今の学院ホームページから引用しています。<a href="https://kenshi-hikisari.web.app/qa.html">よくあるご質問へ戻る</a></div>
+<div class="demo">これは理事会ご説明用の試作です（検索サイトには載りません）。内容は今の学院ホームページから引用しています。お知らせ・お問い合わせ・出願・見学の申し込みは試作用の台帳につながっています（架空の内容で試してください）。<a href="https://kenshi-hikisari.web.app/qa.html">よくあるご質問へ戻る</a></div>
 <header class="site"><div class="hwrap">
 <a class="logo" href="index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#fff0f4" stroke="#ec6f8f" stroke-width="2"/>
 <path d="M15 15c3-3 6-2 9 0 3-2 6-3 9 0 3 3 2 8 0 12-1 3-1 9-3 10-2 1-3-5-6-5s-4 6-6 5c-2-1-2-7-3-10-2-4-3-9 0-12z" fill="#fff" stroke="#2bb3a3" stroke-width="2.2" stroke-linejoin="round"/>
@@ -17,13 +17,18 @@
 <div class="crumb"><a href="index.html">TOP</a> ＞ 資料請求・お問い合わせ</div>
 <main>
 <section class="sec n">
-<div class="card" style="background:#fff8e6;border-color:#f0d08a"><b>試作のため、このフォームは送信されません。<b>個別見学</b>は <a href="../shutsugan/#kengaku">見学の申し込み</a>、<b>出願</b>は <a href="../shutsugan/#apply">WEB出願</a> からお申し込みいただけます（学院に届きます）。</b>実際のお問い合わせは、お電話（086-223-0202）または今のホームページからお願いします。</div>
-<form class="f" onsubmit="alert('試作のため、送信されません。');return false">
-<label>お問い合わせの種類</label><select><option>資料請求</option><option>体験入学の申込</option><option>個別見学の申込</option><option>その他</option></select>
-<label>お名前</label><input placeholder="例）岡山 花子">
-<label>メールアドレス</label><input type="email" placeholder="例）hanako@example.jp">
-<label>内容</label><textarea rows="5"></textarea>
-<p style="text-align:center;margin-top:20px"><button class="btn" style="border:0;font:inherit;font-weight:700;cursor:pointer">送信する（試作）</button></p></form></section>
+<div class="card" style="background:#fff8e6;border-color:#f0d08a">送っていただいた内容は、学院の担当（専任・事務）に届き、受付番号が出ます。<b>出願</b>は <a href="../shutsugan/#apply">WEB出願</a>、<b>個別見学</b>は <a href="../shutsugan/#kengaku">見学の申し込み</a> からどうぞ。お電話（086-223-0202）でも受け付けています。<br><small>試作のため、本物の個人情報は入れず、架空の内容で試してください。</small></div>
+<form class="f" data-hp="contact" novalidate>
+<label>お問い合わせの種類</label><select name="kind"><option>資料請求</option><option>体験入学（オープンスクール）の申込</option><option>個別見学の申込</option><option>その他</option></select>
+<div class="visit" hidden><div class="card" style="margin-top:14px">個別見学は、希望の日時を選べる <a href="../shutsugan/#kengaku">見学の申し込み</a> からお申し込みください。<p style="text-align:center;margin:14px 0 0"><a class="btn" href="../shutsugan/#kengaku">見学の申し込みへ</a></p></div></div>
+<label>お名前</label><input name="name" placeholder="例）岡山 花子">
+<label>立場</label><select name="who"><option>高校生</option><option>保護者</option><option>既卒・社会人</option><option>高校の先生</option><option>その他</option></select>
+<label>メールアドレス</label><input name="mail" type="email" placeholder="例）hanako@example.jp">
+<label>電話番号</label><input name="tel" inputmode="tel" placeholder="例）090-0000-0000">
+<div class="addr"><label>郵便番号（資料の送り先）</label><input name="zip" inputmode="numeric" placeholder="例）700-0813"><label>住所（資料の送り先）</label><input name="addr" placeholder="例）岡山市北区…"></div>
+<label>内容（体験入学は、参加したい日と人数をお書きください）</label><textarea name="body" rows="5"></textarea>
+<p style="text-align:center;margin-top:20px"><button class="btn" style="border:0;font:inherit;font-weight:700;cursor:pointer">送信する</button></p>
+<div class="out" role="status" aria-live="polite"></div></form></section>
 </main>
 <p class="src">元のページ：<a href="https://odhc.jp/contact/" target="_blank" rel="noopener">https://odhc.jp/contact/</a>（文章は今の学院ホームページから引用しています）</p>
 <footer><div class="in">
@@ -33,4 +38,5 @@
 <a href="career.html">資格・就職</a><a href="admission.html">入試日程</a><a href="requirement.html">募集要項</a><a href="scholarship.html">学生支援・奨学金</a>
 <a href="opencampus.html">体験入学</a><a href="faq.html">よくあるご質問</a><a href="for_dentist.html">求人のお申込み</a><a href="access.html">アクセス</a><a href="contact.html">お問い合わせ</a></div>
 </div><div class="cp">© OKAYAMA DENTAL HYGIENIST COLLEGE（試作）</div></footer>
+<script src="hp.js" defer></script>
 </body></html>

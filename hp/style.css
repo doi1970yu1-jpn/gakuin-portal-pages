@@ -111,3 +111,8 @@ form.f input,form.f select,form.f textarea{width:100%;font:inherit;padding:12px 
 .apply{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:22px}
 .apply .card h3{margin:0 0 6px}.apply .card p{margin:0 0 14px}
 .apply .btn{margin-right:6px}
+
+/* Supabase につないだ部分 */
+[hidden]{display:none!important}
+.news details{flex:1;min-width:220px}.news summary{cursor:pointer;color:var(--ink)}.news details p{margin:8px 0 0;color:var(--sub)}
+form.f button:disabled{opacity:.5}

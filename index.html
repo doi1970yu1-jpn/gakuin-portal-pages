@@ -329,7 +329,7 @@ const DEMO_USERS={student:{uid:'S004',role:'student',name:'井上 結衣',studen
 const NAV={parent:[['home','ホーム'],['record','出席率・成績'],['pmsg','学院とのやりとり'],['timetable','時間割・行事'],['syllabus','シラバス'],['guide','学院案内'],['mailset','メール通知']],
   student:[['home','ホーム'],['menu','すべての機能'],['timetable','時間割'],['record','出欠・成績'],['request','届け出'],['vaccine','予防接種'],['syllabus','シラバス'],['jobs','求人検索'],['eval','授業評価'],['voice','意見箱'],['consult','相談窓口'],['smsg','学院とのやりとり'],['todo','やることリスト'],['guide','学院案内'],['mailset','メール通知']],
   teacher:[['home','掲示板'],['todoAdmin','課題・持ち物'],['menu','すべての機能'],['guide','学院案内'],['timetable','時間割'],['absent','欠席・遅刻の報告'],['roster','出欠一覧'],['grades','成績入力'],['requestAdmin','届け出'],['syllabus','シラバス'],['evalres','授業評価の結果']],
-  admin:[['home','掲示板'],['shutsuganAdmin','WEB出願'],['kengakuAdmin','見学の申込'],['yearend','年度替わり・人事'],['notice','学院からの連絡'],['pmsgAdmin','保護者・学生との連絡'],['todoAdmin','課題・持ち物'],['gradebook','成績一覧'],['sfiles','学生ファイル'],['mailset','メール通知'],['menu','すべての機能'],['guide','学院案内'],['students','学籍管理'],['absentCheck','出欠の確認'],['absent','欠席・遅刻の報告'],['alerts','欠席の警告'],['eligible','受験資格・進級'],['requestAdmin','届け出'],['vaccineAdmin','予防接種'],['voiceAdmin','意見箱の管理'],['consultAdmin','相談の受付'],['timetable','時間割']]};
+  admin:[['home','掲示板'],['shutsuganAdmin','WEB出願'],['kengakuAdmin','見学の申込'],['contactAdmin','資料請求・問い合わせ'],['hpNewsAdmin','HPのお知らせ'],['yearend','年度替わり・人事'],['notice','学院からの連絡'],['pmsgAdmin','保護者・学生との連絡'],['todoAdmin','課題・持ち物'],['gradebook','成績一覧'],['sfiles','学生ファイル'],['mailset','メール通知'],['menu','すべての機能'],['guide','学院案内'],['students','学籍管理'],['absentCheck','出欠の確認'],['absent','欠席・遅刻の報告'],['alerts','欠席の警告'],['eligible','受験資格・進級'],['requestAdmin','届け出'],['vaccineAdmin','予防接種'],['voiceAdmin','意見箱の管理'],['consultAdmin','相談の受付'],['timetable','時間割']]};
 // どの立場でも開ける画面（見本の画面は SAMPLES 側で別に許可）
 const OPEN=['menu','timetable','syllabus','jobs','guide','mailset'];
 
@@ -542,7 +542,7 @@ function sampleView(k){const s=SAMPLES[k];
 
 // 「すべての機能」のメニュー。行き先が文字なら全員共通、{立場:画面} なら立場ごと
 const MENU=[
-  ['入学前から卒業後まで',[['募集管理','recruit'],['入試管理','exam'],['WEB出願の受付',{admin:'shutsuganAdmin'}],['学院見学の申し込み',{admin:'kengakuAdmin'}],['学籍管理',{admin:'students'}],['進級・卒業管理','promote'],['卒業生管理','alumni']]],
+  ['入学前から卒業後まで',[['募集管理','recruit'],['入試管理','exam'],['WEB出願の受付',{admin:'shutsuganAdmin'}],['学院見学の申し込み',{admin:'kengakuAdmin'}],['ホームページの資料請求・問い合わせ',{admin:'contactAdmin'}],['ホームページのお知らせ',{admin:'hpNewsAdmin'}],['学籍管理',{admin:'students'}],['進級・卒業管理','promote'],['卒業生管理','alumni']]],
   ['教務・授業',[['時間割','timetable'],['履修管理','enroll'],['シラバス','syllabus'],['欠席・遅刻・早退の報告と確認',{teacher:'absent',admin:'absentCheck'}],['受験資格・進級の判定',{admin:'eligible'}],['出欠管理',{student:'record',teacher:'roster',admin:'alerts'}],['成績管理',{student:'record',teacher:'grades'}],['授業フォルダ・授業カルテ','folder'],['提出物・レポート','submit'],['ミニテスト','quiz'],['模試管理','mock'],['実習管理','practice'],['資格管理','license'],['授業評価',{student:'eval',teacher:'evalres'}]]],
   ['支援・事務',[['各種届け出',{student:'request',teacher:'requestAdmin',admin:'requestAdmin'}],['求人検索','jobs'],['就職・進学管理','career'],['奨学金管理','scholarship'],['学納金管理','tuition'],['健康診断管理','health'],['予防接種の記録',{student:'vaccine',admin:'vaccineAdmin'}]]],
   ['連絡・相談',[['掲示板','home'],['お知らせの通知','notify'],['アンケート','survey'],['学院からの連絡・安否確認',{admin:'notice',student:'home'}],['意見箱',{student:'voice',admin:'voiceAdmin'}],['相談窓口',{student:'consult',admin:'consultAdmin'}],['保護者向けページ（出席率・成績・学院との連絡）',{parent:'home',admin:'pmsgAdmin'}],['学院とのやりとり（メッセージ）',{student:'smsg',parent:'pmsg',admin:'pmsgAdmin'}]]],
@@ -556,7 +556,7 @@ const RL={student:'学生',parent:'保護者',teacher:'教員',admin:'専任・�
 const V={
   async home(){const ps=(await DB.list('posts')).sort(byDate);const hi=me.role==='student'?`こんにちは、${esc(me.name)}さん`:me.role==='parent'?`こんにちは。${esc(me.childName)}さんの保護者の方`:me.role==='teacher'?`おつかれさまです、${esc(me.name)}`:`おつかれさまです、${esc(me.name)}さん`;
     const sub=me.role==='student'?'今日の授業と、学院からのお知らせをまとめています。':me.role==='parent'?'出席率・成績と、学院からの連絡を確認できます。':'掲示板と、学生・保護者からの連絡をまとめています。';
-    const welcome=`<div class="card welcome"><img src="img/momomaru.png" alt="もも丸"><div><h2>${hi}</h2><p class="muted">${sub}</p></div></div>`;const top=(me.role==='student'||me.role==='parent'?await absBlock(me.studentId):'')+(me.role==='student'?await stuTop():me.role==='parent'?await parentTop():me.role==='admin'?await absWait()+await appWait()+await kenWait()+adminTop():'');
+    const welcome=`<div class="card welcome"><img src="img/momomaru.png" alt="もも丸"><div><h2>${hi}</h2><p class="muted">${sub}</p></div></div>`;const top=(me.role==='student'||me.role==='parent'?await absBlock(me.studentId):'')+(me.role==='student'?await stuTop():me.role==='parent'?await parentTop():me.role==='admin'?await absWait()+await appWait()+await kenWait()+await qWait()+adminTop():'');
     return `${welcome}${top}${me.role==='teacher'||me.role==='admin'?`<details class="card"><summary>お知らせを投稿する</summary><form data-form="post"><label>件名<input name="title" required></label><label>本文<textarea name="body" rows="3" required></textarea></label><button>投稿する</button></form></details>`:''}
     ${ps.map(p=>`<article class="card"><div class="meta">${esc(p.date)}・${esc(p.author)}</div><h3>${esc(p.title)}</h3><p>${esc(p.body)}</p></article>`).join('')||empty('お知らせはありません')}`},
 
@@ -843,7 +843,7 @@ V.sfiles=async()=>{const ss=(await DB.list('students')).filter(s=>s.status==='�
   ${PREV?`<div class="card" id="fprev"><div class="head"><h3>${esc(PREV.name)}</h3><div class="actions" style="margin:0"><button class="ghost" style="min-height:36px;padding:0 12px" data-act="fclose">閉じる</button></div></div><object data="${PREV.url}" type="application/pdf" class="pdfview"><p class="muted">この画面ではPDFを表示できません。本番では、パソコンに保存して開けるようにします。</p></object></div>`:''}`};
 
 // ===== メール通知（登録した人だけに送る。試作では送ったことにして記録だけ残す）=====
-const MAILKINDS={student:[['attend','欠席・遅刻・早退の記録が上がったとき'],['todo','やることリスト（持ち物・提出物・宿題）が届いたとき'],['pmsg','学院からのメッセージ・返信'],['notice','学院からの連絡（お知らせ・休校・安否確認）']],parent:[['attend','欠席・遅刻・早退の記録が上がったとき'],['pmsg','学院からのメッセージ・返信'],['notice','学院からの連絡（全員・学年あて）']],admin:[['pmsg','保護者・学生からのメッセージ・返信'],['shutsugan','WEB出願が届いたとき・直されたとき'],['kengaku','学院見学の申し込みが届いたとき']],teacher:[]};
+const MAILKINDS={student:[['attend','欠席・遅刻・早退の記録が上がったとき'],['todo','やることリスト（持ち物・提出物・宿題）が届いたとき'],['pmsg','学院からのメッセージ・返信'],['notice','学院からの連絡（お知らせ・休校・安否確認）']],parent:[['attend','欠席・遅刻・早退の記録が上がったとき'],['pmsg','学院からのメッセージ・返信'],['notice','学院からの連絡（全員・学年あて）']],admin:[['pmsg','保護者・学生からのメッセージ・返信'],['shutsugan','WEB出願が届いたとき・直されたとき'],['kengaku','学院見学の申し込みが届いたとき'],['contact','ホームページから資料請求・問い合わせが届いたとき']],teacher:[]};
 const mailLogTable=log=>log.length?`<div class="scroll"><table><thead><tr><th>日時</th><th>宛先</th><th>件名</th></tr></thead><tbody>${log.sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,30).map(l=>`<tr><td class="num">${esc(l.when)}</td><td>${esc(l.who)}<div class="muted" style="font-size:13px">${esc(l.to)}</div></td><td>${esc(l.subject)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">まだありません</p>';
 // uid ごとに登録を調べて、登録がある人にだけ通知を残す
 async function notify(uids,kind,who,subject){let n=0;for(const [uid,label] of uids){const r=await DB.get('mailSettings',uid);if(!r||!r.email||!(r.kinds||[]).includes(kind))continue;
@@ -957,6 +957,10 @@ const FORM={
   async consult(f,d){await DB.add('consults',{studentId:me.studentId,name:me.name,to:d.to,body:d.body,status:'受付',reply:'',date:today});return '相談を送りました'},
   async grades(f){await saveGrades(f,false);return '保存しました（まだ学生には非公開です）'},
   async opi(f,d){await DB.update('opinions',f.dataset.id,{status:d.status,reply:d.reply,published:!!d.published});return '保存しました'},
+  async qcheck(f,d){await DB.update('hp_contacts',f.dataset.id,{check:d.check,status:d.status,memo:d.memo});return '保存しました'},
+  async hpnews(f,d){if(!d.title)throw new Error('見出しを入れてください');const o={date:d.date||today,cat:d.cat,title:d.title,body:d.body||'',url:d.url||''};
+    if(f.dataset.id){await DB.update('hp_news',f.dataset.id,o);return 'お知らせを直しました。ホームページにも出ます'}
+    await DB.add('hp_news',{...o,ord:Date.now()});return 'ホームページに載せました'},
   async kencheck(f,d){if(d.status==='日時が決まりました'&&!d.fixed)throw new Error('「見学の日時」を入れてください');await DB.update('kengaku_reqs',f.dataset.id,{check:d.check,status:d.status,fixed:d.fixed,msg:d.msg,memo:d.memo});return '保存しました。申し込んだ方の画面にも出ます'},
   async appcheck(f,d){await DB.update('shutsugan_apps',f.dataset.id,{check:d.check,docs:d.docs,fee:d.fee,result:d.result,msg:d.msg,memo:d.memo,...(d.check==='確認済み'?{changed:false}:{})});return '保存しました。受験生のマイページにも出ます'},
   async cons(f,d){await DB.update('consults',f.dataset.id,{status:d.status,reply:d.reply});return '保存しました'},
@@ -968,6 +972,8 @@ const FORM={
 const ACT={
   role(el){me=DEMO_USERS[el.dataset.r];st.view='home';st.course=null;render()},
   view(el){st.view=el.dataset.v;render()},
+  async hpNewsHide(el){const n=await DB.get('hp_news',el.dataset.id);if(!n)return;await DB.update('hp_news',n.id,{hidden:!n.hidden});toast(n.hidden?'もう一度載せました':'ホームページから下ろしました');render()},
+  async hpNewsSeed(){if((await DB.list('hp_news')).length)return render();const a=await (await fetch('hp/news.json')).json();for(const n of a)await DB.set('hp_news',n.id,n);toast('見本のお知らせを取り込みました');render()},
   async gencode(el){const c=el.dataset.c;await DB.set('attCodes',`${c}_${today}`,{courseId:c,date:today,code:String(1000+Math.floor(Math.random()*9000))});toast('コードを発行しました');render()},
   async finalize(el){await saveGrades(el.closest('form'),true);toast('成績を確定し、学生に公開しました');render()},
   async seed(){const d=seed();delete d.attCodes;const jobs=[];for(const [col,rows] of Object.entries(d))for(const {id,...o} of rows)jobs.push(DB.set(col,id,o));await Promise.all(jobs);toast('サンプルデータを投入しました');render()},
@@ -1078,6 +1084,30 @@ V.shutsuganAdmin=async()=>{const all=await DB.list('shutsugan_apps');const apps=
     <label>学院から（受験生のマイページに出ます）<textarea name="msg" rows="2">${esc(a.msg||'')}</textarea></label>
     <label>職員のメモ（受験生の画面には出ません）<textarea name="memo" rows="2">${esc(a.memo||'')}</textarea></label><button>保存</button></form>`}).join('')||empty('まだWEB出願は届いていません'))};
 // ===== 学院見学の申し込み（/shutsugan/ のページから届く。台帳は kengaku_reqs）=====
+// ===== 学院ホームページ（/hp/）：資料請求・問い合わせ（hp_contacts）とお知らせ（hp_news）=====
+const QSTAT=['受付','対応中','対応済み'];
+async function qWait(){const n=(await DB.list('hp_contacts')).filter(q=>q&&q.check!=='確認済み').length;
+  return n?`<div class="card flag"><h3>✉️ ホームページからの資料請求・問い合わせ ${n}件</h3><p>まだ確認していないものがあります。</p><button data-act="view" data-v="contactAdmin">見る</button></div>`:''}
+V.contactAdmin=async()=>{const qs=(await DB.list('hp_contacts')).filter(Boolean).sort((a,b)=>String(b.id).localeCompare(String(a.id),'ja',{numeric:true}));
+  const wait=qs.filter(q=>q.check!=='確認済み').length;
+  return `<div class="card note"><h3>ホームページからの資料請求・問い合わせ</h3><p><a href="hp/contact.html" target="_blank" rel="noopener">ホームページの「資料請求・お問い合わせ」</a>から届いたものです。</p>
+    <p class="muted" style="font-size:14px">${qs.length}件（確認待ち ${wait}件）。届いたときにメールで知らせてほしい方は、<button class="ghost" style="min-height:30px;padding:0 10px;font-size:13px" data-act="view" data-v="mailset">メール通知の登録</button>で選んでください（試作のため、記録だけ残します）。</p></div>`+
+  (qs.map(q=>`<form class="card" data-form="qcheck" data-id="${esc(q.id)}"><div class="meta">受付番号 <b class="num">${esc(q.id)}</b>・${esc(q.date)}・<b>${esc(q.kind)}</b> ${q.check==='確認済み'?'<span class="badge ok">確認済み</span>':'<span class="badge warn">確認待ち</span>'} ${badge(q.status)}</div>
+    <h3>${esc(q.name)} <span class="muted" style="font-size:15px;font-weight:400">${esc(q.who)}</span></h3>
+    <p class="muted" style="font-size:14px">${[q.mail,q.tel].filter(Boolean).map(esc).join('・')}${q.kind==='資料請求'?`<br>送り先：〒${esc(q.zip)} ${esc(q.addr)}`:''}</p>
+    ${q.body?`<p style="white-space:pre-wrap">${esc(q.body)}</p>`:''}
+    <div class="grid2"><label>学院の確認<select name="check">${['未確認','確認済み'].map(x=>`<option ${x===(q.check||'未確認')?'selected':''}>${x}</option>`).join('')}</select></label><label>状態<select name="status">${QSTAT.map(x=>`<option ${x===q.status?'selected':''}>${x}</option>`).join('')}</select></label></div>
+    <label>職員のメモ・担当<textarea name="memo" rows="2">${esc(q.memo||'')}</textarea></label><button>保存</button></form>`).join('')||empty('まだ届いていません'))};
+const NCAT=['入試情報','お知らせ','行事','その他'];
+V.hpNewsAdmin=async()=>{const ns=(await DB.list('hp_news')).filter(Boolean).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.ord||0)-(a.ord||0));
+  const f=(n={})=>`<div class="grid2"><label>日付<input type="date" name="date" value="${esc(n.date||today)}" required></label><label>種類<select name="cat">${NCAT.map(x=>`<option ${x===n.cat?'selected':''}>${x}</option>`).join('')}</select></label></div>
+    <label>見出し<input name="title" value="${esc(n.title||'')}" required></label><label>本文（任意。書くと、ホームページで開いて読めます）<textarea name="body" rows="3">${esc(n.body||'')}</textarea></label>
+    <label>リンク先（任意。くわしい案内のページ）<input name="url" value="${esc(n.url||'')}" placeholder="https://"></label>`;
+  return `<div class="card note"><h3>ホームページのお知らせ</h3><p>ここで載せたお知らせは、<a href="hp/" target="_blank" rel="noopener">学院ホームページ（試作）</a>のトップ（新しい5件）と「お知らせ」の一覧に、すぐ出ます。</p>
+    ${ns.length?'':`<p>まだ1件もありません（いまのホームページは、学院ホームページから写した見本のお知らせを出しています）。<button class="ghost" data-act="hpNewsSeed">見本のお知らせを取り込んで編集する</button></p>`}</div>
+  <details class="card" ${ns.length?'':'open'}><summary><b>お知らせを載せる</b></summary><form data-form="hpnews">${f()}<button>ホームページに載せる</button></form></details>`+
+  ns.map(n=>`<details class="card"><summary><span class="meta" style="display:inline-flex">${esc(n.date)}・${esc(n.cat)} ${n.hidden?'<span class="badge">非表示</span>':'<span class="badge ok">掲載中</span>'}</span> <b>${esc(n.title)}</b></summary>
+    <form data-form="hpnews" data-id="${esc(n.id)}">${f(n)}<div class="actions"><button>直す</button><button type="button" class="ghost" data-act="hpNewsHide" data-id="${esc(n.id)}">${n.hidden?'もう一度載せる':'ホームページから下ろす'}</button></div></form></details>`).join('')};
 const KSTAT=['受付','日時が決まりました','見学が終わりました','取り消し'];
 async function kenWait(){const n=(await DB.list('kengaku_reqs')).filter(k=>k&&k.check!=='確認済み').length;
   return n?`<div class="card flag"><h3>🏫 新しい見学の申し込み ${n}件</h3><p>学院見学の申し込みが届いています。日時を決めて、申し込んだ方に知らせてください。</p><button data-act="view" data-v="kengakuAdmin">申し込みを見る</button></div>`:''}
