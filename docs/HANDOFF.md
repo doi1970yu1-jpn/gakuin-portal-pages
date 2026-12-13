@@ -15,6 +15,11 @@
 
 ---
 
+## 2026-12-13（実装のOPUS）雑務のGemini の仕事を広げ、Gemini 用の案内を置く
+- したこと：`CLAUDE.md` の雑務のGemini を「画像・Claude の上限が厳しいときの実装の代わり・コード確認」に広げ、「雑務のGemini の約束」を足した。Jules などが読む `AGENTS.md`、Gemini CLI が読む `GEMINI.md` を作った（中身は「CLAUDE.md を読んで同じ約束で」）。
+- 決めたことと理由：土居先生が、Claude の上限が厳しいときに契約中の Google AI Pro で作業やコード確認をしたいと言ったため。Gemini の変更はいつもプルリクエスト（枝は `gemini/…`）にして、土居先生が確かめてから入れる。
+- 残っていること：土居先生が Jules（jules.google）に GitHub の gakuin-portal-pages をつなぐ。Gemini Code Assist を GitHub に入れるかは先生が決める。画像用の API キーは未登録（作業環境「学院の試作」の Network secrets に入れる）。
+
 ## 2026-12-13（実装のOPUS）雑務のGemini を役割に足す
 - したこと：`CLAUDE.md` の役割表に「雑務のGemini」（画像を作る・直すなど）を足し、本物の写真を外の AI に送らない約束を足した。
 - 決めたことと理由：土居先生が画像編集などの作業に Gemini を使いたいと言い、名前を「雑務のGemini」と決めた。実装のOPUS が Gemini の API を呼び、できた画像を組み込む形にする（先生の手間を増やさないため）。
