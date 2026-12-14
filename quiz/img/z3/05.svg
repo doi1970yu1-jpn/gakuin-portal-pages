@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" font-family='"Yu Gothic","Hiragino Sans",sans-serif'>
+<rect width="600" height="400" fill="#ffffff"/>
+<line x1="80" y1="320" x2="560" y2="320" stroke="#3a3f55" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="80" y1="320" x2="80" y2="60" stroke="#3a3f55" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M552,315 L560,320 L552,325" fill="none" stroke="#3a3f55" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M75,68 L80,60 L85,68" fill="none" stroke="#3a3f55" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="550" y="350" font-size="15" fill="#3a3f55" text-anchor="end" font-weight="normal">時間</text>
+<text x="50" y="195.0" font-size="15" fill="#3a3f55" text-anchor="middle" transform="rotate(-90 50 195.0)">血中抗体価</text>
+<path d="M100,364 L100,330 M94,338 L100,330 L106,338" fill="none" stroke="#3a3f55" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="110" y="382" font-size="13" fill="#3a3f55" text-anchor="start" font-weight="normal">1回目の抗原投与</text>
+<path d="M330,364 L330,330 M324,338 L330,330 L336,338" fill="none" stroke="#3a3f55" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="340" y="382" font-size="13" fill="#3a3f55" text-anchor="start" font-weight="normal">2回目の抗原投与</text>
+<path d="M100,320 C125.0,320 130.0,250 150,250 C194.0,250 216.0,317 260,318 L330,318 C347.5,320 351.0,240 365,240 C409.0,240 431.0,317 475,318" fill="none" stroke="#7d86a8" stroke-width="2.5" stroke-dasharray="7 6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M100,320 L125,320 C160,320 175,275 200,275 C240,275 270,298 330,300 C350,300 360,105 400,105 C460,105 500,170 545,195" fill="none" stroke="#e0443a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="435" y="98" font-size="17" fill="#e0443a" text-anchor="start" font-weight="bold">ア</text>
+<text x="400" y="232" font-size="17" fill="#5b6385" text-anchor="start" font-weight="bold">イ</text>
+</svg>

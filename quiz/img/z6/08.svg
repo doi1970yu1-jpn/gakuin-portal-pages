@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 410" width="600" height="410" font-family='"Yu Gothic","Hiragino Sans",sans-serif'>
+<rect width="600" height="410" fill="#ffffff"/>
+<g stroke-linejoin="round" stroke-linecap="round">
+<line x1="40" y1="200" x2="560" y2="200" stroke="#b8bdcc" stroke-width="1.5" stroke-dasharray="6 6"/>
+<path d="M140,298 L150,372 Q162,384 176,372 L186,298 Z M294,298 L304,372 Q316,384 330,372 L340,298 Z" fill="#fbfaf5" stroke="#3a3f55" stroke-width="2"/>
+<path d="M120,214 L160,204 L200,216 L240,204 L280,216 L320,204 L360,214 Q370,250 356,290 L340,300 L130,300 L124,290 Q110,250 120,214 Z" fill="#ffffff" stroke="#3a3f55" stroke-width="2"/>
+<path d="M200,216 L200,262 M280,216 L282,250" stroke="#3a3f55" stroke-width="1.6" opacity=".6"/>
+<text x="240" y="335" font-size="14" fill="#3a3f55" text-anchor="middle" font-weight="normal" stroke="none">下顎第一大臼歯</text>
+<path d="M232,102 L240,30 Q252,18 266,30 L274,102 Z M370,102 L380,30 Q392,18 406,30 L414,102 Z M300,102 L312,40 Q322,32 332,40 L342,102 Z" fill="#fbfaf5" stroke="#3a3f55" stroke-width="2"/>
+<path d="M210,186 L265,198 L320,184 L375,198 L430,186 Q440,150 426,110 L410,100 L224,100 L214,110 Q200,150 210,186 Z" fill="#e8eefc" stroke="#3a3f55" stroke-width="2"/>
+<path d="M320,184 L320,140" stroke="#3a3f55" stroke-width="1.6" opacity=".6"/>
+<text x="470" y="70" font-size="14" fill="#3a3f55" text-anchor="start" font-weight="normal" stroke="none">上顎第一大臼歯</text>
+<line x1="468" y1="76" x2="430" y2="110" stroke="#3a3f55" stroke-width="1.2"/>
+<path d="M265,198 L265,232" stroke="#e0443a" stroke-width="2" stroke-dasharray="4 4"/>
+<circle cx="265" cy="198" r="5" fill="#e0443a"/>
+<line x1="265" y1="232" x2="392" y2="244" stroke="#e0443a" stroke-width="1.2"/>
+<text x="396" y="249" font-size="12" fill="#e0443a" text-anchor="start" font-weight="normal" stroke="none">上顎第一大臼歯の近心頰側咬頭頂</text>
+<path d="M200,176 L200,216" stroke="#3366cc" stroke-width="2" stroke-dasharray="4 4"/>
+<circle cx="200" cy="216" r="5" fill="#3366cc"/>
+<text x="196" y="168" font-size="12" fill="#3366cc" text-anchor="middle" font-weight="normal" stroke="none">下顎第一大臼歯の頰側面溝</text>
+<line x1="160" y1="60" x2="60" y2="60" stroke="#3a3f55" stroke-width="2"/>
+<path d="M70,53 L58,60 L70,67" fill="none" stroke="#3a3f55" stroke-width="2"/>
+<text x="110" y="50" font-size="15" fill="#3a3f55" text-anchor="middle" font-weight="normal" stroke="none">近心</text>
+<text x="300" y="396" font-size="13" fill="#6b7086" text-anchor="middle" font-weight="normal" stroke="none">（左側頰側面観）</text>
+</g>
+</svg>

@@ -102,7 +102,10 @@ const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){re
 const store=h=>{try{localStorage.setItem(KEY,JSON.stringify(h.slice(-300)))}catch(e){}};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 // 選択肢もランダムに並べ替える（数値が並ぶ選択肢は順番のまま）
-function mix(q){if(q.c.every(c=>/\d/.test(c)))return q;const idx=shuffle([0,1,2,3]);return {...q,c:idx.map(i=>q.c[i]),a:q.a.map(x=>idx.indexOf(x)).sort()}}
+// 図の番号（①〜④）で答える問題（fix）は、並べ替えない
+function mix(q){if(q.fix||q.c.every(c=>/\d/.test(c)))return q;const idx=shuffle([0,1,2,3]);return {...q,c:idx.map(i=>q.c[i]),a:q.a.map(x=>idx.indexOf(x)).sort()}}
+// 図：img（図のファイル）、mk（図の上に置く番号 [左%, 上%, "①"]）、cr（出典）、crl（出典のページ）
+const fig=q=>q.img?`<figure class="fig"><div class="fw"><div class="fi"><img src="${esc(q.img)}" alt="${esc(q.alt||'問題の図')}" loading="lazy">${(q.mk||[]).map(([x,y,t])=>`<span class="mk" style="left:${+x}%;top:${+y}%">${esc(t)}</span>`).join('')}</div></div>${q.cr?`<figcaption>図：${q.crl?`<a href="${esc(q.crl)}" target="_blank" rel="noopener">${esc(q.cr)}</a>`:esc(q.cr)}</figcaption>`:''}</figure>`:'';
 function wrongIds(){const last={};for(const h of load())for(const r of h.answers||[])last[r.id]=r.ok;return Object.keys(last).filter(k=>!last[k])}
 function start(pool,n,label){z={key:Date.now().toString(36)+Math.random().toString(36).slice(2,6),list:shuffle([...pool]).slice(0,n).map(mix),i:0,sel:[],ans:false,res:[],label,pool,n};draw();scrollTo(0,0)}
 
@@ -110,7 +113,7 @@ function setup(){
   const recs=load(),wrong=wrongIds();
   const best=f=>{const r=recs.filter(x=>x.label===f);return r.length?Math.max(...r.map(x=>x.p)):null};
   return `<form class="card" id="setup"><h2 style="font-size:20px">科目を選んでスタート</h2>
-  <p class="muted">本番と同じ4択形式で、問題も選択肢の順番もランダムに出ます。「2つ選べ」の問題もあります。<b>8割以上で合格</b>です。</p>
+  <p class="muted">本番と同じ4択形式で、問題も選択肢の順番もランダムに出ます。「2つ選べ」の問題や、図を見て答える問題もあります。<b>8割以上で合格</b>です。</p>
   <label>科目<select name="f"><option value="">全科目からランダム（${QS.length}問）</option>${SUBJ.map(f=>`<option value="${esc(f)}" ${pick.f===f?'selected':''}>${esc(f)}（${QS.filter(q=>q.f===f).length}問）${best(f)>=PASS?'　〇':''}</option>`).join('')}</select></label>
   <fieldset><legend>問題数</legend><div class="seg">${[['10','10問'],['20','20問'],['50','50問'],['9999','すべて']].map(([n,l])=>`<label><input type="radio" name="n" value="${n}" ${pick.n===n?'checked':''}><span>${l}</span></label>`).join('')}</div></fieldset>
   <div class="actions"><button>スタート</button>${wrong.length?`<button type="button" class="ghost" data-a="wrong">前に間違えた問題（${wrong.length}問）</button>`:''}</div></form>
@@ -119,7 +122,7 @@ function setup(){
 
 function question(){const q=z.list[z.i];
   return `<div class="card"><div class="qtop">${sb(q.f)}<span class="muted num">${z.i+1} / ${z.list.length}問</span><button class="stop" data-a="pause" aria-label="中断"><span aria-hidden="true">中</span><span aria-hidden="true">断</span></button></div><div class="prog"><i style="width:${pct(z.i,z.list.length)}%"></i></div>
-  <p class="qtext">${esc(q.q)}</p><div class="choices">${q.c.map((c,k)=>{let cl='';if(z.ans){if(q.a.includes(k))cl='right';else if(z.sel.includes(k))cl='wrong'}else if(z.sel.includes(k))cl='sel';
+  <p class="qtext">${esc(q.q)}</p>${fig(q)}<div class="choices">${q.c.map((c,k)=>{let cl='';if(z.ans){if(q.a.includes(k))cl='right';else if(z.sel.includes(k))cl='wrong'}else if(z.sel.includes(k))cl='sel';
     return `<button class="choice ${cl}" data-a="pick" data-k="${k}" ${z.ans?'disabled':''}><span class="ab">${AB[k]}</span><span>${esc(c)}</span></button>`}).join('')}</div>
   ${z.ans?`<div class="fb ${z.ok?'ok':'ng'}"><b>${z.ok?'正解！':'不正解'}</b>　正答：${q.a.map(k=>AB[k]).join('、')}<p>${esc(q.e)}</p></div><div class="actions"><button data-a="next">${z.i+1<z.list.length?'次の問題へ':'結果を見る'}</button></div>`
   :`<div class="answer1"><button data-a="answer" ${z.sel.length!==q.a.length?'disabled':''}>回答する</button></div>`}</div>`}
@@ -147,7 +150,7 @@ function result(){const t=z.res.length,c=z.res.filter(r=>r.ok).length,p=pct(c,t)
   <span class="muted">${ok?'8割を超えました。この調子で続けましょう':`合格（8割）まであと${need}問`}</span></div>
   ${Object.keys(by).length>1?`<div class="bars">${Object.entries(by).map(([f,v])=>{const r=pct(v.c,v.n);return `<div><span>${esc(f)}</span><b class="num">${v.c} / ${v.n}</b><div class="meter"><i class="${r<PASS?'low':''}" style="width:${r}%"></i></div></div>`}).join('')}</div>`:''}
   <div class="actions">${z.partial&&z.i<z.list.length?`<button data-a="resume">続きから解く（${z.i+1}問目から）</button>`:''}<button ${z.partial?'class="ghost"':''} data-a="retry">同じ条件でもう一度</button>${wq.length?'<button class="ghost" data-a="redo">間違えた問題を解き直す</button>':''}<button class="ghost" data-a="quit">最初の画面へ</button></div></div>
-  ${wq.length?`<h3 class="sec">間違えた問題の解説</h3>${wq.map(q=>`<article class="card">${sb(q.f)}<p><b>${esc(q.q)}</b></p><p>正答：${q.a.map(k=>`${AB[k]}. ${esc(q.c[k])}`).join('／')}</p><p class="muted">${esc(q.e)}</p></article>`).join('')}`:''}`}
+  ${wq.length?`<h3 class="sec">間違えた問題の解説</h3>${wq.map(q=>`<article class="card">${sb(q.f)}<p><b>${esc(q.q)}</b></p>${fig(q)}<p>正答：${q.a.map(k=>`${AB[k]}. ${esc(q.c[k])}`).join('／')}</p><p class="muted">${esc(q.e)}</p></article>`).join('')}`:''}`}
 
 const row=h=>`<div class="log"><span class="o ${h.p>=PASS?'y':'n'}">${h.p>=PASS?'〇':'−'}</span><span class="t">${esc(h.label)}</span><span class="d num">${esc(h.when)}</span><span class="s num">${h.c} / ${h.t}問<br><span class="${h.p>=PASS?'':'muted'}">${h.p}%</span></span></div>`;
 
@@ -198,6 +201,13 @@ fetch('quiz.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{QS=d;SUB
 .pause .stack{display:flex;flex-direction:column;gap:12px;margin-top:20px}.pause .stack button{width:100%;min-height:54px}
 .pause .away{margin-top:34px;padding-top:18px;border-top:1px dashed var(--line)}
 .pause .away button{min-height:44px;font-size:15px;font-weight:400;background:transparent;color:var(--mut);border:0;text-decoration:underline}
+.fig{margin:12px 0 4px}
+.fig .fw{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;overflow:hidden}
+.fig .fi{position:relative;display:inline-block;max-width:100%;vertical-align:top}
+.fig img{display:block;max-width:100%;max-height:360px;width:auto;height:auto}
+.fig img[src$=".svg"]{width:600px}
+.fig .mk{position:absolute;transform:translate(-50%,-50%);min-width:26px;height:26px;padding:0 4px;border-radius:99px;display:grid;place-items:center;background:#1d1f2e;color:#fff;font-weight:700;font-size:15px;line-height:1;box-shadow:0 0 0 2px #fff}
+.fig figcaption{font-size:12px;color:var(--mut);margin-top:4px;line-height:1.4}.fig figcaption a{color:inherit}
 .partial{display:block;margin:6px 0 0;padding:8px 12px;border-radius:10px;background:var(--pri2);font-size:15px}
 </style>
 </body>

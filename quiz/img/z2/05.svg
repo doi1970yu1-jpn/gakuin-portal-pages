@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" font-family="'Yu Gothic','Hiragino Sans',sans-serif">
+  <rect width="600" height="400" fill="#ffffff"/>
+  <line x1="90" y1="330.0" x2="560" y2="330.0" stroke="#3a3f55" stroke-width="2"/>
+  <text x="80" y="335.0" font-size="13" text-anchor="end" fill="#5a5f75">0</text>
+  <line x1="90" y1="265.0" x2="560" y2="265.0" stroke="#e3e6ee" stroke-width="1"/>
+  <text x="80" y="270.0" font-size="13" text-anchor="end" fill="#5a5f75">20</text>
+  <line x1="90" y1="200.0" x2="560" y2="200.0" stroke="#e3e6ee" stroke-width="1"/>
+  <text x="80" y="205.0" font-size="13" text-anchor="end" fill="#5a5f75">40</text>
+  <line x1="90" y1="135.0" x2="560" y2="135.0" stroke="#e3e6ee" stroke-width="1"/>
+  <text x="80" y="140.0" font-size="13" text-anchor="end" fill="#5a5f75">60</text>
+  <line x1="90" y1="70.0" x2="560" y2="70.0" stroke="#e3e6ee" stroke-width="1"/>
+  <text x="80" y="75.0" font-size="13" text-anchor="end" fill="#5a5f75">80</text>
+  <text x="80" y="52.0" font-size="13" text-anchor="end" fill="#5a5f75">(%)</text>
+  <rect x="115.5" y="118.75" width="34" height="211.25" rx="4" fill="#9fb4e8" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="155.5" y="200.0" width="34" height="130.0" rx="4" fill="#f2a07a" stroke="#3a3f55" stroke-width="2"/>
+  <g><circle cx="152" cy="358" r="15" fill="#3a3f55"/><circle cx="152" cy="358" r="11.5" fill="none" stroke="#ffffff" stroke-width="1.3"/><text x="152" y="363" font-size="14" font-weight="bold" text-anchor="middle" fill="#ffffff">1</text></g>
+  <rect x="232.5" y="248.75" width="34" height="81.25" rx="4" fill="#9fb4e8" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="272.5" y="167.5" width="34" height="162.5" rx="4" fill="#f2a07a" stroke="#3a3f55" stroke-width="2"/>
+  <g><circle cx="270" cy="358" r="15" fill="#3a3f55"/><circle cx="270" cy="358" r="11.5" fill="none" stroke="#ffffff" stroke-width="1.3"/><text x="270" y="363" font-size="14" font-weight="bold" text-anchor="middle" fill="#ffffff">2</text></g>
+  <rect x="349.5" y="317.0" width="34" height="13.0" rx="4" fill="#9fb4e8" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="389.5" y="320.25" width="34" height="9.75" rx="4" fill="#f2a07a" stroke="#3a3f55" stroke-width="2"/>
+  <g><circle cx="386" cy="358" r="15" fill="#3a3f55"/><circle cx="386" cy="358" r="11.5" fill="none" stroke="#ffffff" stroke-width="1.3"/><text x="386" y="363" font-size="14" font-weight="bold" text-anchor="middle" fill="#ffffff">3</text></g>
+  <rect x="466.5" y="310.5" width="34" height="19.5" rx="4" fill="#9fb4e8" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="506.5" y="307.25" width="34" height="22.75" rx="4" fill="#f2a07a" stroke="#3a3f55" stroke-width="2"/>
+  <g><circle cx="504" cy="358" r="15" fill="#3a3f55"/><circle cx="504" cy="358" r="11.5" fill="none" stroke="#ffffff" stroke-width="1.3"/><text x="504" y="363" font-size="14" font-weight="bold" text-anchor="middle" fill="#ffffff">4</text></g>
+  <line x1="90" y1="330" x2="560" y2="330" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="380" y="34" width="18" height="14" rx="3" fill="#9fb4e8" stroke="#3a3f55" stroke-width="1.5"/>
+  <text x="404" y="46" font-size="14" fill="#3a3f55">安静時</text>
+  <rect x="470" y="34" width="18" height="14" rx="3" fill="#f2a07a" stroke="#3a3f55" stroke-width="1.5"/>
+  <text x="494" y="46" font-size="14" fill="#3a3f55">刺激時</text>
+  <text x="90" y="30" font-size="14" fill="#3a3f55">全唾液に占める割合</text>
+</svg>

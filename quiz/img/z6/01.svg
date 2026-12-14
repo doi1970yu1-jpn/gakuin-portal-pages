@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" font-family='"Yu Gothic","Hiragino Sans",sans-serif'>
+<rect width="600" height="400" fill="#ffffff"/>
+<g stroke-linejoin="round" stroke-linecap="round">
+<path d="M139.0,135.0 C145,127.0 185,127.0 191.0,135.0 Q225.0,135.0 225.0,169.0 C231.0,180 231.0,220 225.0,231.0 Q225.0,265.0 191.0,265.0 C185,273.0 145,273.0 139.0,265.0 Q105.0,265.0 105.0,231.0 C99.0,220 99.0,180 105.0,169.0 Q105.0,135.0 139.0,135.0 Z" fill="#fbfaf5" stroke="#3a3f55" stroke-width="2"/>
+<path d="M140,200 Q165,188 190,200" fill="none" stroke="#3a3f55" stroke-width="1.6" opacity=".55"/>
+<path d="M269.0,120.0 C320,112.0 360,112.0 411.0,120.0 Q445.0,120.0 445.0,154.0 C451.0,180 451.0,220 445.0,246.0 Q445.0,280.0 411.0,280.0 C360,288.0 320,288.0 269.0,280.0 Q235.0,280.0 235.0,246.0 C229.0,220 229.0,180 235.0,154.0 Q235.0,120.0 269.0,120.0 Z" fill="#fbfaf5" stroke="#3a3f55" stroke-width="2"/>
+<path d="M270,200 Q300,192 330,200 Q360,208 410,198 M330,200 L322,160 M330,200 L338,242 M372,204 L380,166" fill="none" stroke="#3a3f55" stroke-width="1.6" opacity=".55"/>
+<path d="M509.0,125.0 C515,117.0 555,117.0 561.0,125.0 Q595.0,125.0 595.0,159.0 C601.0,180 601.0,220 595.0,241.0 Q595.0,275.0 561.0,275.0 C555,283.0 515,283.0 509.0,275.0 Q475.0,275.0 475.0,241.0 C469.0,220 469.0,180 475.0,159.0 Q475.0,125.0 509.0,125.0 Z" fill="#fbfaf5" stroke="#3a3f55" stroke-width="2"/>
+<path d="M236,178 Q252,172 262,182 L300,184 Q318,186 322,200 Q318,214 300,216 L262,218 Q252,228 236,222 Z" fill="#e0443a" fill-opacity=".85" stroke="#b5302a" stroke-width="2"/>
+<line x1="250" y1="330" x2="130" y2="330" stroke="#3a3f55" stroke-width="2"/>
+<path d="M140,323 L128,330 L140,337" fill="none" stroke="#3a3f55" stroke-width="2"/>
+<text x="190" y="320" font-size="15" fill="#3a3f55" text-anchor="middle" font-weight="normal" stroke="none">近心</text>
+<line x1="430" y1="330" x2="550" y2="330" stroke="#3a3f55" stroke-width="2"/>
+<path d="M540,323 L552,330 L540,337" fill="none" stroke="#3a3f55" stroke-width="2"/>
+<text x="490" y="320" font-size="15" fill="#3a3f55" text-anchor="middle" font-weight="normal" stroke="none">遠心</text>
+<text x="165" y="80" font-size="14" fill="#3a3f55" text-anchor="middle" font-weight="normal" stroke="none">第二小臼歯</text>
+<text x="340" y="80" font-size="14" fill="#3a3f55" text-anchor="middle" font-weight="normal" stroke="none">第一大臼歯</text>
+<text x="535" y="80" font-size="14" fill="#3a3f55" text-anchor="middle" font-weight="normal" stroke="none">第二大臼歯</text>
+<text x="300" y="375" font-size="13" fill="#6b7086" text-anchor="middle" font-weight="normal" stroke="none">（咬合面観・赤色部が窩洞）</text>
+</g>
+</svg>

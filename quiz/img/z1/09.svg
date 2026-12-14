@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" font-family="'Yu Gothic','Hiragino Sans',sans-serif">
+<rect width="600" height="400" fill="#ffffff"/>
+<defs><clipPath id="tb"><path d="M262,60 L262,320 C262,345 280,358 300,358 C320,358 338,345 338,320 L338,60 Z"/></clipPath></defs>
+<g clip-path="url(#tb)"><rect x="250" y="80" width="100" height="116" fill="#fbe7a1"/><rect x="250" y="196" width="100" height="10" fill="#f7f7f2"/><rect x="250" y="206" width="100" height="200" fill="#c9504a"/><rect x="250" y="60" width="100" height="20" fill="#ffffff"/><rect x="270" y="90" width="9" height="240" rx="4.5" fill="#ffffff" opacity="0.35"/></g>
+<line x1="262" y1="196" x2="338" y2="196" stroke="#d9cfa8" stroke-width="1"/>
+<line x1="262" y1="206" x2="338" y2="206" stroke="#b9443f" stroke-width="1"/>
+<path d="M262,52 L262,320 C262,345 280,358 300,358 C320,358 338,345 338,320 L338,52" fill="none" stroke="#3a3f55" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M252,52 L348,52" stroke="#3a3f55" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M450,201.0 L352,201.0" stroke="#e0443a" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M364,192.0 L350,201.0 L364,210.0" fill="none" stroke="#e0443a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

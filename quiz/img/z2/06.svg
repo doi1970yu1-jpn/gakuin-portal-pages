@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" font-family="'Yu Gothic','Hiragino Sans',sans-serif">
+  <rect width="600" height="400" fill="#ffffff"/>
+  <rect x="-15.1" y="-13.7" width="30.1" height="27.3" rx="12.4" transform="translate(283.5,27.7) rotate(168.2)" fill="#e8eefc" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="-11.2" y="-12.7" width="22.3" height="25.3" rx="10.2" transform="translate(256.4,38.4) rotate(149.5)" fill="#e8eefc" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="-13.1" y="-15.6" width="26.2" height="31.2" rx="11.9" transform="translate(234.9,55.1) rotate(135.5)" fill="#e8eefc" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="-12.2" y="-17.6" width="24.3" height="35.1" rx="11.0" transform="translate(216.9,76.8) rotate(124.2)" fill="#ffffff" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="-11.2" y="-17.6" width="22.3" height="35.1" rx="10.2" transform="translate(203.8,99.6) rotate(115.6)" fill="#ffffff" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="-19.0" y="-21.4" width="37.9" height="42.9" rx="17.2" transform="translate(192.0,130.6) rotate(106.5)" fill="#ffffff" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="-17.0" y="-20.5" width="34.0" height="40.9" rx="15.5" transform="translate(184.0,168.7) rotate(97.2)" fill="#ffffff" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="-15.1" y="-13.7" width="30.1" height="27.3" rx="12.4" transform="translate(316.5,27.7) rotate(11.8)" fill="#e8eefc" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="-11.2" y="-12.7" width="22.3" height="25.3" rx="10.2" transform="translate(343.6,38.4) rotate(30.5)" fill="#e8eefc" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="-13.1" y="-15.6" width="26.2" height="31.2" rx="11.9" transform="translate(365.1,55.1) rotate(44.5)" fill="#e8eefc" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="-12.2" y="-17.6" width="24.3" height="35.1" rx="11.0" transform="translate(383.1,76.8) rotate(55.8)" fill="#ffffff" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="-11.2" y="-17.6" width="22.3" height="35.1" rx="10.2" transform="translate(396.2,99.6) rotate(64.4)" fill="#ffffff" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="-19.0" y="-21.4" width="37.9" height="42.9" rx="17.2" transform="translate(408.0,130.6) rotate(73.5)" fill="#ffffff" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="-17.0" y="-20.5" width="34.0" height="40.9" rx="15.5" transform="translate(416.0,168.7) rotate(82.8)" fill="#ffffff" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="-15.1" y="-13.7" width="30.1" height="27.3" rx="12.4" transform="translate(283.5,372.3) rotate(191.8)" fill="#e8eefc" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="-11.2" y="-12.7" width="22.3" height="25.3" rx="10.2" transform="translate(256.4,361.6) rotate(210.5)" fill="#e8eefc" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="-13.1" y="-15.6" width="26.2" height="31.2" rx="11.9" transform="translate(234.9,344.9) rotate(224.5)" fill="#e8eefc" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="-12.2" y="-17.6" width="24.3" height="35.1" rx="11.0" transform="translate(216.9,323.2) rotate(235.8)" fill="#ffffff" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="-11.2" y="-17.6" width="22.3" height="35.1" rx="10.2" transform="translate(203.8,300.4) rotate(244.4)" fill="#ffffff" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="-19.0" y="-21.4" width="37.9" height="42.9" rx="17.2" transform="translate(192.0,269.4) rotate(253.5)" fill="#ffffff" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="-17.0" y="-20.5" width="34.0" height="40.9" rx="15.5" transform="translate(184.0,231.3) rotate(262.8)" fill="#ffffff" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="-15.1" y="-13.7" width="30.1" height="27.3" rx="12.4" transform="translate(316.5,372.3) rotate(-11.8)" fill="#e8eefc" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="-11.2" y="-12.7" width="22.3" height="25.3" rx="10.2" transform="translate(343.6,361.6) rotate(-30.5)" fill="#e8eefc" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="-13.1" y="-15.6" width="26.2" height="31.2" rx="11.9" transform="translate(365.1,344.9) rotate(-44.5)" fill="#e8eefc" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="-12.2" y="-17.6" width="24.3" height="35.1" rx="11.0" transform="translate(383.1,323.2) rotate(-55.8)" fill="#ffffff" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="-11.2" y="-17.6" width="22.3" height="35.1" rx="10.2" transform="translate(396.2,300.4) rotate(-64.4)" fill="#ffffff" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="-19.0" y="-21.4" width="37.9" height="42.9" rx="17.2" transform="translate(408.0,269.4) rotate(-73.5)" fill="#e0443a" stroke="#3a3f55" stroke-width="2"/>
+  <rect x="-17.0" y="-20.5" width="34.0" height="40.9" rx="15.5" transform="translate(416.0,231.3) rotate(-82.8)" fill="#ffffff" stroke="#3a3f55" stroke-width="2"/>
+  <line x1="300" y1="22" x2="300" y2="378" stroke="#b8bdd0" stroke-width="1.5" stroke-dasharray="5 5"/>
+  <line x1="120" y1="200" x2="480" y2="200" stroke="#b8bdd0" stroke-width="1.5" stroke-dasharray="5 5"/>
+  <rect x="276" y="102" width="48" height="26" fill="#ffffff"/><rect x="276" y="274" width="48" height="26" fill="#ffffff"/>
+  <text x="300" y="120" font-size="16" text-anchor="middle" fill="#3a3f55">上顎</text>
+  <text x="300" y="292" font-size="16" text-anchor="middle" fill="#3a3f55">下顎</text>
+  <text x="60" y="206" font-size="16" text-anchor="middle" fill="#3a3f55">右</text>
+  <text x="540" y="206" font-size="16" text-anchor="middle" fill="#3a3f55">左</text>
+  <text x="60" y="226" font-size="11" text-anchor="middle" fill="#7a7f95">（患者の）</text>
+  <text x="540" y="226" font-size="11" text-anchor="middle" fill="#7a7f95">（患者の）</text>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" font-family="'Yu Gothic','Hiragino Sans',sans-serif">
+<rect width="600" height="400" fill="#ffffff"/>
+<path d="M50,40 L50,360 L560,360" fill="none" stroke="#3a3f55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M44,50 L50,38 L56,50" fill="none" stroke="#3a3f55" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M548,354 L560,360 L548,366" fill="none" stroke="#3a3f55" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58" y="34" font-size="15" fill="#3a3f55">肺気量</text>
+<text x="560" y="385" font-size="15" fill="#3a3f55" text-anchor="end">時間</text>
+<line x1="60" y1="80" x2="560" y2="80" stroke="#b9bfd3" stroke-width="1.2" stroke-dasharray="5 5"/>
+<line x1="60" y1="195" x2="560" y2="195" stroke="#b9bfd3" stroke-width="1.2" stroke-dasharray="5 5"/>
+<line x1="60" y1="245" x2="560" y2="245" stroke="#b9bfd3" stroke-width="1.2" stroke-dasharray="5 5"/>
+<line x1="60" y1="330" x2="560" y2="330" stroke="#b9bfd3" stroke-width="1.2" stroke-dasharray="5 5"/>
+<path d="M60,245 C72.5,245 72.5,195 85,195 C97.5,195 97.5,245 110,245 C122.5,245 122.5,195 135,195 C147.5,195 147.5,245 160,245 C172.5,245 172.5,195 185,195 C197.5,195 197.5,245 210,245 C234.0,245 234.0,80 258,80 C288.0,80 288.0,330 318,330 C335.0,330 335.0,245 352,245 C364.5,245 364.5,195 377,195 C389.5,195 389.5,245 402,245" fill="none" stroke="#3a6fd8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M443,195 L450,195 L450,245 L443,245" fill="none" stroke="#3a3f55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><g><circle cx="474" cy="220.0" r="14" fill="#3a3f55" stroke="#ffffff" stroke-width="2.5"/><text x="474" y="226.3" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">①</text></g>
+<path d="M443,80 L450,80 L450,195 L443,195" fill="none" stroke="#3a3f55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><g><circle cx="474" cy="137.5" r="14" fill="#3a3f55" stroke="#ffffff" stroke-width="2.5"/><text x="474" y="143.8" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">②</text></g>
+<path d="M443,245 L450,245 L450,330 L443,330" fill="none" stroke="#3a3f55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><g><circle cx="474" cy="287.5" r="14" fill="#3a3f55" stroke="#ffffff" stroke-width="2.5"/><text x="474" y="293.8" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">③</text></g>
+<path d="M508,80 L515,80 L515,330 L508,330" fill="none" stroke="#3a3f55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><g><circle cx="539" cy="205.0" r="14" fill="#3a3f55" stroke="#ffffff" stroke-width="2.5"/><text x="539" y="211.3" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">④</text></g>
+</svg>
