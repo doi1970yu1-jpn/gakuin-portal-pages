@@ -329,7 +329,7 @@ const DEMO_USERS={student:{uid:'S004',role:'student',name:'井上 結衣',studen
 const NAV={parent:[['home','ホーム'],['record','出席率・成績'],['pmsg','学院とのやりとり'],['timetable','時間割・行事'],['syllabus','シラバス'],['guide','学院案内'],['mailset','メール通知']],
   student:[['home','ホーム'],['menu','すべての機能'],['timetable','時間割'],['record','出欠・成績'],['request','届け出'],['vaccine','予防接種'],['syllabus','シラバス'],['jobs','求人検索'],['eval','授業評価'],['voice','意見箱'],['consult','相談窓口'],['smsg','学院とのやりとり'],['todo','やることリスト'],['guide','学院案内'],['mailset','メール通知']],
   teacher:[['home','掲示板'],['todoAdmin','課題・持ち物'],['menu','すべての機能'],['guide','学院案内'],['timetable','時間割'],['absent','欠席・遅刻の報告'],['roster','出欠一覧'],['grades','成績入力'],['requestAdmin','届け出'],['syllabus','シラバス'],['evalres','授業評価の結果']],
-  admin:[['home','掲示板'],['shutsuganAdmin','WEB出願'],['kengakuAdmin','見学の申込'],['contactAdmin','資料請求・問い合わせ'],['hpNewsAdmin','HPのお知らせ'],['yearend','年度替わり・人事'],['notice','学院からの連絡'],['pmsgAdmin','保護者・学生との連絡'],['todoAdmin','課題・持ち物'],['gradebook','成績一覧'],['sfiles','学生ファイル'],['mailset','メール通知'],['menu','すべての機能'],['guide','学院案内'],['students','学籍管理'],['absentCheck','出欠の確認'],['absent','欠席・遅刻の報告'],['alerts','欠席の警告'],['eligible','受験資格・進級'],['requestAdmin','届け出'],['vaccineAdmin','予防接種'],['voiceAdmin','意見箱の管理'],['consultAdmin','相談の受付'],['timetable','時間割']]};
+  admin:[['home','掲示板'],['shutsuganAdmin','WEB出願'],['kengakuAdmin','見学の申込'],['contactAdmin','資料請求・問い合わせ'],['hpNewsAdmin','HPのお知らせ'],['yearend','年度替わり・人事'],['notice','学院からの連絡'],['pmsgAdmin','保護者・学生との連絡'],['todoAdmin','課題・持ち物'],['gradebook','成績一覧'],['sfiles','学生の記録・保管庫'],['mailset','メール通知'],['menu','すべての機能'],['guide','学院案内'],['students','学籍管理'],['absentCheck','出欠の確認'],['absent','欠席・遅刻の報告'],['alerts','欠席の警告'],['eligible','受験資格・進級'],['requestAdmin','届け出'],['vaccineAdmin','予防接種'],['voiceAdmin','意見箱の管理'],['consultAdmin','相談の受付'],['timetable','時間割']]};
 // どの立場でも開ける画面（見本の画面は SAMPLES 側で別に許可）
 const OPEN=['menu','timetable','syllabus','jobs','guide','mailset'];
 
@@ -528,7 +528,7 @@ const MENU=[
   ['教務・授業',[['時間割','timetable'],['履修管理','enroll'],['シラバス','syllabus'],['欠席・遅刻・早退の報告と確認',{teacher:'absent',admin:'absentCheck'}],['受験資格・進級の判定',{admin:'eligible'}],['出欠管理',{student:'record',teacher:'roster',admin:'alerts'}],['成績管理',{student:'record',teacher:'grades'}],['授業フォルダ・授業カルテ','folder'],['提出物・レポート','submit'],['ミニテスト','quiz'],['模試管理','mock'],['実習管理','practice'],['資格管理','license'],['授業評価',{student:'eval',teacher:'evalres'}]]],
   ['支援・事務',[['各種届け出',{student:'request',teacher:'requestAdmin',admin:'requestAdmin'}],['求人検索','jobs'],['就職・進学管理','career'],['奨学金管理','scholarship'],['学納金管理','tuition'],['健康診断管理','health'],['予防接種の記録',{student:'vaccine',admin:'vaccineAdmin'}]]],
   ['連絡・相談',[['掲示板','home'],['お知らせの通知','notify'],['アンケート','survey'],['学院からの連絡・安否確認',{admin:'notice',student:'home'}],['意見箱',{student:'voice',admin:'voiceAdmin'}],['相談窓口',{student:'consult',admin:'consultAdmin'}],['保護者向けページ（出席率・成績・学院との連絡）',{parent:'home',admin:'pmsgAdmin'}],['学院とのやりとり（メッセージ）',{student:'smsg',parent:'pmsg',admin:'pmsgAdmin'}]]],
-  ['課題・成績・書類',[['やることリスト（実習の持ち物・提出物・宿題）',{student:'todo',teacher:'todoAdmin',admin:'todoAdmin'}],['成績一覧',{admin:'gradebook'}],['学生ファイル（成績表・推薦文・個人表のPDF）',{admin:'sfiles'}]]],
+  ['課題・成績・書類',[['やることリスト（実習の持ち物・提出物・宿題）',{student:'todo',teacher:'todoAdmin',admin:'todoAdmin'}],['成績一覧',{admin:'gradebook'}],['学生の記録・保管庫（入試の記録・調査書・推薦書・成績・臨床実習・出欠・賞罰）',{admin:'sfiles'}]]],
   ['運用・管理',[['年度替わり・人事（入学・進級・卒業・退学・先生の交代）',{admin:'yearend'}],['職員管理','staff'],['帳票・ファイル出力','report'],['ファイルボックス','files']]],
   ['学院の情報（ホームページより）',[['学院案内（行事・学納金・支援制度）','guide']]]
 ];
@@ -606,12 +606,12 @@ const V={
       ${com.length?`<h3 class="sec" style="font-size:16px">自由記述</h3>${com.map(t=>`<div class="reply" style="border-color:var(--line)"><p>${esc(t)}</p></div>`).join('')}`:''}</div>`;
     }return out},
 
-  async students(){const ss=await DB.list('students');const q=st.q||'',g=st.g||'';
-    const f=ss.filter(s=>(!q||s.name.includes(q)||s.id.includes(q))&&(!g||String(s.grade)===g)).sort((a,b)=>a.id.localeCompare(b.id));
+  async students(){const ss=await DB.list('students');const q=st.q||'',g=st.g||'',ty=st.nyf||'';
+    const f=ss.filter(s=>(!q||s.name.includes(q)||s.id.includes(q))&&(!g||String(s.grade)===g)&&(!ty||nyOf(s).type===ty)).sort((a,b)=>a.id.localeCompare(b.id));
     return `<div class="card"><div class="head"><h3>学籍管理</h3><span class="muted num">${f.length}名</span></div>
-    <div class="filters"><input type="search" placeholder="氏名・学籍番号で検索（Enter）" value="${esc(q)}" data-change="q" aria-label="検索"><select data-change="g" aria-label="学年"><option value="">全学年</option>${[1,2,3].map(n=>`<option value="${n}" ${g==n?'selected':''}>${n}年</option>`).join('')}</select></div>
-    <table class="stack"><thead><tr><th>学籍番号</th><th>氏名</th><th>学年</th><th>入学年度</th><th>学籍の状態</th></tr></thead><tbody>
-    ${f.map(s=>`<tr><td class="num">${esc(s.id)}</td><td>${esc(s.name)}</td><td>${esc(s.grade)}年</td><td class="num">${esc(s.admit)}年度</td><td><select data-change="status" data-id="${esc(s.id)}" aria-label="${esc(s.name)}の学籍">${['在籍','休学','退学','卒業'].map(x=>`<option ${x===s.status?'selected':''}>${x}</option>`).join('')}</select></td></tr>`).join('')||'<tr><td colspan="5" class="muted">該当なし</td></tr>'}
+    <div class="filters"><input type="search" placeholder="氏名・学籍番号で検索（Enter）" value="${esc(q)}" data-change="q" aria-label="検索"><select data-change="g" aria-label="学年"><option value="">全学年</option>${[1,2,3].map(n=>`<option value="${n}" ${g==n?'selected':''}>${n}年</option>`).join('')}</select><select data-change="nyf" aria-label="入試区分"><option value="">すべての入試区分</option>${NYTYPES.map(x=>`<option ${x===ty?'selected':''}>${x}</option>`).join('')}</select></div>
+    <table class="stack"><thead><tr><th>学籍番号</th><th>氏名</th><th>学年</th><th>入学年度</th><th>入試区分</th><th>学籍の状態</th><th></th></tr></thead><tbody>
+    ${f.map(s=>`<tr><td class="num">${esc(s.id)}</td><td>${esc(s.name)}</td><td>${esc(s.grade)}年</td><td class="num">${esc(s.admit)}年度</td><td>${esc(nyOf(s).type||'—')}</td><td><select data-change="status" data-id="${esc(s.id)}" aria-label="${esc(s.name)}の学籍">${['在籍','休学','退学','卒業'].map(x=>`<option ${x===s.status?'selected':''}>${x}</option>`).join('')}</select></td><td><button class="ghost" style="min-height:34px;padding:0 10px;font-size:13px" data-act="tofiles" data-s="${esc(s.id)}">記録・保管庫</button></td></tr>`).join('')||'<tr><td colspan="7" class="muted">該当なし</td></tr>'}
     </tbody></table>${MODE==='fire'?'<div class="actions"><button class="ghost" data-act="seed">サンプルデータを投入</button></div>':''}</div>`},
 
   async alerts(){const [ss,cs,att]=await Promise.all([DB.list('students'),DB.list('courses'),DB.list('attendance')]);const rows=[];
@@ -802,27 +802,93 @@ V.gradebook=async()=>{const [ss,cs,gr,att]=await Promise.all([DB.list('students'
   const rows=ss.filter(s=>s.status==='在籍'&&(!g||String(s.grade)===g)).sort((a,b)=>a.id.localeCompare(b.id)).map(s=>{
     const sc=cs.map(c=>{const x=gr.find(r=>r.studentId===s.id&&r.courseId===c.id&&r.final);return x?Number(x.score):null});const got=sc.filter(v=>v!==null);
     const ar=rateOf(att.filter(a=>a.studentId===s.id)).r;
-    return `<tr><td class="num">${esc(s.id)}</td><td>${esc(s.name)}</td><td class="num">${esc(s.grade)}年</td>${sc.map(v=>`<td class="num ${v!==null&&v<60?'warn':''}">${v===null?'<span class="muted">—</span>':v+' '+gradeLetter(v)}</td>`).join('')}<td class="num"><b>${got.length?Math.round(got.reduce((a,b)=>a+b,0)/got.length):'—'}</b></td><td class="num ${ar<=75?'warn':''}">${ar}%</td><td><button class="ghost" style="min-height:34px;padding:0 10px;font-size:13px" data-act="tofiles" data-s="${esc(s.id)}">ファイル</button></td></tr>`}).join('');
+    return `<tr><td class="num">${esc(s.id)}</td><td>${esc(s.name)}</td><td class="num">${esc(s.grade)}年</td>${sc.map(v=>`<td class="num ${v!==null&&v<60?'warn':''}">${v===null?'<span class="muted">—</span>':v+' '+gradeLetter(v)}</td>`).join('')}<td class="num"><b>${got.length?Math.round(got.reduce((a,b)=>a+b,0)/got.length):'—'}</b></td><td class="num ${ar<=75?'warn':''}">${ar}%</td><td><button class="ghost" style="min-height:34px;padding:0 10px;font-size:13px" data-act="tofiles" data-s="${esc(s.id)}">記録</button></td></tr>`}).join('');
   return `<div class="card"><div class="head"><h3>成績一覧</h3><label class="inline">学年<select data-change="gbg"><option value="">全学年</option>${[1,2,3].map(x=>`<option value="${x}" ${String(x)===g?'selected':''}>${x}年生</option>`).join('')}</select></label></div>
    <p class="muted" style="font-size:14px">担当教員が確定した成績だけを表示します（—は未確定）。60点未満（D・不合格）と、出席率75%以下（欠席4分の1以上）は朱色です。A〜Dは教務規定 第12条のとおりです。点数と出席は試作用の架空のデータです。</p>
    <div class="scroll"><table><thead><tr><th>学籍番号</th><th>氏名</th><th>学年</th>${cs.map(c=>`<th>${esc(c.name)}</th>`).join('')}<th>平均</th><th>出席率</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`};
 
-// ===== 学生ファイル（PDFをこのブラウザの IndexedDB に保存。本番はサーバーの非公開の保管場所）=====
-const FCATS=['成績表','受験の成績','推薦文','家庭調査票','健康診断表','履歴書','その他'];
+// ===== 学生の記録・保管庫（事務・専任だけ）=====
+// 入試の記録・書類のPDF・在学中の成績・臨床実習・出欠・賞罰を、学生ごとに1つの画面で見る。開くときに理由を選び、開いた記録を残す。10分で鍵がかかる。
+// PDF はこのブラウザの IndexedDB にだけ保存（本番はサーバーの非公開の保管場所）。入試の記録・賞罰・開いた記録は、students の1件の中（nyushi・shobatsu・vaultLog）に入る。
+const NYTYPES=['指定校推薦','一般推薦','一般入試','社会人入試','その他'];
+const FCATS=['調査書','推薦書','高校の成績','履歴書','入試の成績','面接の記録','学院の成績表','健康診断表','家庭調査票','その他'];
+const FALIAS={'推薦文':'推薦書','成績表':'学院の成績表','受験の成績':'入試の成績'}; // 前の種類の名前で保存したファイル
+const fcat=f=>FALIAS[f.cat]||f.cat;
+const NEED={'指定校推薦':['調査書','推薦書','履歴書','面接の記録'],'一般推薦':['調査書','推薦書','履歴書','面接の記録'],'一般入試':['調査書','履歴書','入試の成績','面接の記録'],'社会人入試':['履歴書','面接の記録'],'その他':['履歴書']};
+const VWHY=['面談の準備','成績・進級の確認','臨床実習の準備','書類の整理','その他'];
+// 見本（すべて架空）。台帳にまだ入試の記録・賞罰がない学生は、これを出す
+const NY0={S001:{type:'指定校推薦',school:'岡山みどり高等学校（架空）',hyotei:'4.2',date:'2025-11-08',interview:'18',comment:'受け答えがはっきりしている。歯科衛生士を目指したきっかけを具体的に話せた。',memo:'高校から推薦書・調査書が届いた（2025-11-01）'},
+  S002:{type:'一般入試',school:'倉敷ひかり高等学校（架空）',hyotei:'3.8',date:'2026-02-07',written:'142',interview:'15',comment:'落ち着いている。実習への意欲が高い。'},
+  S003:{type:'一般推薦',school:'津山さくら高等学校（架空）',hyotei:'4.0',date:'2025-11-08',interview:'16',comment:'通学時間が長いが、対策を自分で考えていた。'},
+  S004:{type:'指定校推薦',school:'岡山あおば高等学校（架空）',hyotei:'4.5',date:'2024-11-09',interview:'19',comment:'明るく、人の話をよく聞く。',memo:'高校から推薦書・調査書が届いた（2024-11-01）'},
+  S005:{type:'一般入試',school:'玉野うみかぜ高等学校（架空）',hyotei:'3.4',date:'2025-02-08',written:'128',interview:'14',comment:'緊張していたが、志望の理由は明確。'},
+  S006:{type:'社会人入試',school:'（社会人。前職：医療事務・架空）',hyotei:'',date:'2025-02-08',interview:'17',comment:'前職の経験を生かしたいと話した。'},
+  S007:{type:'一般推薦',school:'総社ひまわり高等学校（架空）',hyotei:'4.1',date:'2023-11-11',interview:'17',comment:'部活動で部長。協調性がある。'},
+  S008:{type:'一般入試',school:'岡山ほしぞら高等学校（架空）',hyotei:'3.9',date:'2024-02-10',written:'151',interview:'16',comment:'質問に丁寧に答えた。'}};
+const SB0={S004:[{kind:'表彰',date:'2026-03-15',body:'学内の口腔衛生ポスター展で優秀賞（架空）'}],S007:[{kind:'表彰',date:'2025-03-14',body:'皆勤賞（1年次・架空）'}]};
+const nyOf=s=>s.nyushi||NY0[s.id]||{};
+const sbOf=s=>s.shobatsu||SB0[s.id]||[];
+// 前の学年の成績・出欠・臨床実習（架空の見本。本番は年度ごとに確定した記録を残す）
+const HCOURSES={1:['口腔解剖学','歯科衛生士概論','栄養と代謝','微生物学','歯科材料学'],2:['歯科予防処置論Ⅰ','歯科保健指導論Ⅰ','歯科診療補助論','臨床実習Ⅰ（学内）','高齢者歯科学']};
+function histOf(s){let x=[...s.id].reduce((a,c)=>a*31+c.charCodeAt(0),7)%2147483647||1;const rnd=()=>((x=(x*16807)%2147483647)/2147483647);const out=[];
+  for(let y=1;y<Number(s.grade);y++)out.push({year:y,fy:Number(s.admit)+y-1,scores:HCOURSES[y].map(c=>[c,62+Math.floor(rnd()*36)]),att:Math.round(92+rnd()*7),
+    clinic:y===2?{where:'学内の相互実習・附属の診療室（架空）',term:`${Number(s.admit)+1}年10月〜${Number(s.admit)+2}年2月`,eval:['A','A','B'][Math.floor(rnd()*3)],note:'器具の準備と片づけが丁寧。患者役への声かけを増やすとよい。'}:null});
+  return out}
+const vaultOpen=sid=>st.vault&&st.vault.sid===sid&&Date.now()<st.vault.until;
+const fsize=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 const FDB=(()=>{let p;const open=()=>p||(p=new Promise((ok,ng)=>{const r=indexedDB.open('gakuin-files',1);r.onupgradeneeded=()=>r.result.createObjectStore('files',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ng(r.error)}));
   const tx=async(mode,fn)=>{const db=await open();return new Promise((ok,ng)=>{const t=db.transaction('files',mode);const st=t.objectStore('files');const r=fn(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ng(t.error)})};
   return {all:()=>tx('readonly',s=>s.getAll()),put:o=>tx('readwrite',s=>s.put(o)),del:id=>tx('readwrite',s=>s.delete(id)),get:id=>tx('readonly',s=>s.get(id))}})();
 let PREV=null;
-V.sfiles=async()=>{const ss=(await DB.list('students')).filter(s=>s.status==='在籍').sort((a,b)=>a.id.localeCompare(b.id));const s=ss.find(x=>x.id===(st.fs||'S004'))||ss[0];
-  let fs=[];try{fs=(await FDB.all()).filter(f=>f.studentId===s.id)}catch(e){}
+V.sfiles=async()=>{const ss=(await DB.list('students')).sort((a,b)=>a.id.localeCompare(b.id));const s=ss.find(x=>x.id===(st.fs||'S004'))||ss[0];if(!s)return empty('学生がいません');
   if(PREV&&PREV.sid!==s.id){URL.revokeObjectURL(PREV.url);PREV=null}
-  const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
-  return `<div class="card note"><h3>学生ファイル</h3><p>学生ごとに、成績表・受験の成績・推薦文・家庭調査票・健康診断表・履歴書などのPDFを保管します。事務だけが開けます。</p><p class="muted" style="font-size:14px">試作のため、ファイルはこのパソコンのブラウザの中にだけ保存され、ほかの人には見えません。<b>本物の書類は入れず、架空のPDFで試してください。</b>本番では、県歯名義の非公開の保管場所に置き、だれがいつ開いたかの記録を残します。</p></div>
-  <div class="card"><label>学生を選ぶ<select data-change="fs">${ss.map(x=>`<option value="${esc(x.id)}" ${x.id===s.id?'selected':''}>${esc(x.grade)}年 ${esc(x.name)}（${esc(x.id)}）</option>`).join('')}</select></label>
-   <form data-form="fileup" data-s="${esc(s.id)}"><div class="grid2"><label>書類の種類<select name="cat">${FCATS.map(x=>`<option>${x}</option>`).join('')}</select></label><label>PDFファイル<input type="file" name="file" accept="application/pdf,.pdf" required></label></div>
-   <label>メモ（任意）<input name="memo" placeholder="例：令和8年度 後期"></label><button>保存する</button></form></div>
-  ${FCATS.map(c=>{const x=fs.filter(f=>f.cat===c).sort((a,b)=>String(b.date).localeCompare(String(a.date)));return `<div class="card"><div class="head"><h3>${c}</h3><span class="badge">${x.length}件</span></div>${x.length?x.map(f=>`<div class="frow"><div><b>${esc(f.name)}</b><div class="muted" style="font-size:13px">${esc(f.date)}・${kb(f.size)}${f.memo?'・'+esc(f.memo):''}</div></div><div class="actions" style="margin:0"><button class="ghost" style="min-height:36px;padding:0 12px" data-act="fopen" data-id="${esc(f.id)}">開く</button><button class="ghost" style="min-height:36px;padding:0 12px" data-act="fdel" data-id="${esc(f.id)}">削除</button></div></div>`).join(''):'<p class="muted" style="margin:0">まだありません</p>'}</div>`}).join('')}
-  ${PREV?`<div class="card" id="fprev"><div class="head"><h3>${esc(PREV.name)}</h3><div class="actions" style="margin:0"><button class="ghost" style="min-height:36px;padding:0 12px" data-act="fclose">閉じる</button></div></div><object data="${PREV.url}" type="application/pdf" class="pdfview"><p class="muted">この画面ではPDFを表示できません。本番では、パソコンに保存して開けるようにします。</p></object></div>`:''}`};
+  const pickS=`<label>学生を選ぶ<select data-change="fs">${ss.map(x=>`<option value="${esc(x.id)}" ${x.id===s.id?'selected':''}>${esc(x.grade)}年 ${esc(x.name)}（${esc(x.id)}）${x.status==='在籍'?'':'・'+esc(x.status)}</option>`).join('')}</select></label>`;
+  const head=`<div class="card note"><h3>学生の記録・保管庫</h3><p>学生ごとに、入試の記録（指定校推薦・一般推薦・一般入試など）と、高校からの調査書・推薦書・成績、履歴書、入試の成績、面接の記録などのPDFを保管します。在学中の成績・臨床実習・出欠・賞罰も、1つの画面で確かめられます。<b>専任・事務だけ</b>が開けます。</p>
+    <p class="muted" style="font-size:14px">試作のため、PDFはこのパソコンのブラウザの中にだけ保存され、ほかの人には見えません。入試の記録・賞罰は試作用の台帳に入り、試している人みんなが見られます。<b>本物の書類・成績は入れず、架空の内容で試してください。</b>本番では、県歯名義の非公開の保管場所に置き、見られる人をしぼります。</p></div>`;
+  if(!vaultOpen(s.id)){const log=(s.vaultLog||[]).slice(-3).reverse();
+    return `${head}<form class="card" data-form="vaultopen" data-s="${esc(s.id)}">${pickS}<div class="head"><h3>🔒 ${esc(s.name)}さんの保管庫は、鍵がかかっています</h3></div>
+    <p class="muted" style="font-size:14px">開くときは、理由を選んでください。だれが・いつ・何のために開いたかが記録に残ります。開いてから10分たつか、ほかの画面に移ると、また鍵がかかります。</p>
+    <label>開く理由<select name="why">${VWHY.map(x=>`<option>${x}</option>`).join('')}</select></label><button>保管庫を開く</button>
+    ${log.length?`<p class="muted" style="font-size:13px;margin:12px 0 0">最近開いた記録：${log.map(l=>`${esc(l.when)} ${esc(l.who)}（${esc(l.why)}）`).join('／')}</p>`:''}</form>`}
+  const ny=nyOf(s),sb=sbOf(s),hist=histOf(s);
+  const [cs,gr,att]=await Promise.all([DB.list('courses'),DB.list('grades',{studentId:s.id}),DB.list('attendance',{studentId:s.id})]);
+  let fs=[];try{fs=(await FDB.all()).filter(f=>f.studentId===s.id)}catch(e){}
+  const has=c=>fs.some(f=>fcat(f)===c);const need=NEED[ny.type]||[];
+  const left=Math.max(0,Math.ceil((st.vault.until-Date.now())/60000));
+  const tab=st.vt||'nyushi';
+  const seg=[['nyushi','入試の記録'],['files','書類（PDF）'],['seiseki','成績・出欠'],['clinic','臨床実習'],['shobatsu','賞罰'],['log','開いた記録']].map(([k,l])=>`<button class="${tab===k?'':'ghost'}" data-act="vtab" data-t="${k}">${l}</button>`).join('');
+  const top=`<div class="card"><div class="head"><h3>🔓 ${esc(s.name)}（${esc(s.id)}・${esc(s.grade)}年・${esc(s.admit)}年度入学）</h3><button class="ghost" data-act="vclose">鍵をかける</button></div>
+    <p class="muted" style="font-size:14px">あと約${left}分で鍵がかかります。入試区分：<b>${esc(ny.type||'未記入')}</b>${need.length?`　必要な書類：${need.map(c=>`<span class="badge ${has(c)?'ok':'warn'}">${c}${has(c)?' あり':' なし'}</span>`).join(' ')}`:''}</p>
+    ${pickS}<div class="actions">${seg}</div></div>`;
+  let body='';
+  if(tab==='nyushi'){const ip=(k,l,ph,t)=>`<label>${l}<input name="${k}" ${t?`type="${t}"`:''} value="${esc(ny[k]||'')}" ${ph?`placeholder="${esc(ph)}"`:''}></label>`;
+    body=`<form class="card" data-form="nyushi" data-s="${esc(s.id)}"><h3>入試の記録</h3>
+    <p class="muted" style="font-size:14px">指定校推薦・一般推薦は、高校の推薦書・調査書・成績が高校を通じて届きます。届いたPDFは「書類（PDF）」に保管してください（WEB出願で受けるかどうかは、学院で協議中）。</p>
+    <div class="grid2"><label>入試区分<select name="type">${NYTYPES.map(x=>`<option ${x===ny.type?'selected':''}>${x}</option>`).join('')}</select></label>${ip('date','入試の日','','date')}</div>
+    <div class="grid2">${ip('school','出身高校（社会人は前職など）','例 岡山〇〇高等学校')}${ip('hyotei','高校の評定平均','例 4.2')}</div>
+    <div class="grid2">${ip('written','筆記試験の点数（一般入試のとき・200点満点）','例 142')}${ip('interview','面接の点数（20点満点）','例 16')}</div>
+    <label>面接の総評<textarea name="comment" rows="3">${esc(ny.comment||'')}</textarea></label>
+    <label>メモ（推薦書の要点・書類が届いた日など）<textarea name="memo" rows="2">${esc(ny.memo||'')}</textarea></label>
+    <button>入試の記録を保存する</button></form>`}
+  else if(tab==='files'){
+    body=`<div class="card"><h3>書類（PDF）</h3><form data-form="fileup" data-s="${esc(s.id)}"><div class="grid2"><label>書類の種類<select name="cat">${FCATS.map(x=>`<option>${x}</option>`).join('')}</select></label><label>PDFファイル<input type="file" name="file" accept="application/pdf,.pdf" required></label></div>
+     <label>メモ（任意）<input name="memo" placeholder="例：高校から届いた原本をスキャン"></label><button>保存する</button></form></div>
+    ${FCATS.map(c=>{const x=fs.filter(f=>fcat(f)===c).sort((a,b)=>String(b.date).localeCompare(String(a.date)));if(!x.length&&!need.includes(c))return '';return `<div class="card"><div class="head"><h3>${c}</h3><span class="badge ${x.length?'':need.includes(c)?'warn':''}">${x.length}件${!x.length&&need.includes(c)?'・必要':''}</span></div>${x.length?x.map(f=>`<div class="frow"><div><b>${esc(f.name)}</b><div class="muted" style="font-size:13px">${esc(f.date)}・${fsize(f.size)}${f.memo?'・'+esc(f.memo):''}</div></div><div class="actions" style="margin:0"><button class="ghost" style="min-height:36px;padding:0 12px" data-act="fopen" data-id="${esc(f.id)}">開く</button><button class="ghost" style="min-height:36px;padding:0 12px" data-act="fdel" data-id="${esc(f.id)}">削除</button></div></div>`).join(''):'<p class="muted" style="margin:0">まだありません</p>'}</div>`}).join('')}
+    ${PREV?`<div class="card" id="fprev"><div class="head"><h3>${esc(PREV.name)}</h3><div class="actions" style="margin:0"><button class="ghost" style="min-height:36px;padding:0 12px" data-act="fclose">閉じる</button></div></div><object data="${PREV.url}" type="application/pdf" class="pdfview"><p class="muted">この画面ではPDFを表示できません。本番では、パソコンに保存して開けるようにします。</p></object></div>`:''}`}
+  else if(tab==='seiseki'){
+    const cur=cs.map(c=>{const g=gr.find(x=>x.courseId===c.id);const a=att.filter(x=>x.courseId===c.id);const r=a.length?Math.round(a.filter(x=>x.status==='出席').length/a.length*100):null;return [c.name,g&&g.final?g.score:null,r]});
+    const allA=att.length?Math.round(att.filter(x=>x.status==='出席').length/att.length*100):null;
+    const yr=(t,rows,a)=>`<div class="card"><div class="head"><h3>${t}</h3>${a!=null?`<span class="badge ${a<=75?'warn':'ok'}">出席率 ${a}%</span>`:''}</div><div class="scroll"><table><thead><tr><th>科目</th><th>点数</th><th>評価</th>${rows.some(r=>r.length>2)?'<th>出席率</th>':''}</tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="num ${r[1]!=null&&r[1]<60?'warn':''}">${r[1]==null?'<span class="muted">未確定</span>':r[1]}</td><td>${r[1]==null?'—':gradeLetter(r[1])}</td>${r.length>2?`<td class="num ${r[2]!=null&&r[2]<=75?'warn':''}">${r[2]==null?'—':r[2]+'%'}</td>`:''}</tr>`).join('')}</tbody></table></div></div>`;
+    body=hist.map(h=>yr(`${h.year}年次（${h.fy}年度）`,h.scores,h.att)).join('')+yr(`${s.grade}年次（今年度）`,cur,allA)+`<p class="muted" style="font-size:13px">前の学年の成績・出欠は試作用の架空の見本です。60点未満と出席率75%以下は朱色です。</p>`}
+  else if(tab==='clinic'){const cl=hist.filter(h=>h.clinic);
+    body=`<div class="card"><h3>臨床実習の成績</h3>${cl.length?`<div class="scroll"><table class="stack"><thead><tr><th>学年</th><th>実習先</th><th>期間</th><th>評価</th><th>指導者のコメント</th></tr></thead><tbody>${cl.map(h=>`<tr><td>${h.year}年次</td><td>${esc(h.clinic.where)}</td><td>${esc(h.clinic.term)}</td><td><b>${esc(h.clinic.eval)}</b></td><td>${esc(h.clinic.note)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">まだ臨床実習の記録はありません（1年次は臨床実習がありません）。</p>'}
+     <p class="muted" style="font-size:13px">今年度の「臨床実習Ⅰ」は、担当教員が成績を確定すると「成績・出欠」に出ます。記録は架空の見本です。</p></div>`}
+  else if(tab==='shobatsu'){
+    body=`<div class="card"><h3>賞罰</h3>${sb.length?`<div class="scroll"><table class="stack"><thead><tr><th>日付</th><th>種類</th><th>内容</th><th></th></tr></thead><tbody>${sb.map((x,i)=>`<tr><td class="num">${esc(x.date)}</td><td><span class="badge ${x.kind==='表彰'?'ok':'warn'}">${esc(x.kind)}</span></td><td>${esc(x.body)}</td><td><button class="ghost" style="min-height:34px;padding:0 10px;font-size:13px" data-act="sbdel" data-s="${esc(s.id)}" data-i="${i}">削除</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">記録はありません</p>'}
+    <form data-form="shobatsu" data-s="${esc(s.id)}" style="margin-top:12px"><div class="grid2"><label>種類<select name="kind"><option>表彰</option><option>懲戒</option><option>その他</option></select></label><label>日付<input type="date" name="date" value="${today}" required></label></div><label>内容<input name="body" required placeholder="例：皆勤賞"></label><button>賞罰を記録する</button></form></div>`}
+  else{const log=(s.vaultLog||[]).slice().reverse();
+    body=`<div class="card"><h3>開いた記録</h3><p class="muted" style="font-size:14px">この学生の保管庫を、だれが・いつ・何のために開いたかの記録です（新しい順・50件まで）。</p>${log.length?`<div class="scroll"><table><thead><tr><th>日時</th><th>開いた人</th><th>理由</th></tr></thead><tbody>${log.map(l=>`<tr><td class="num">${esc(l.when)}</td><td>${esc(l.who)}</td><td>${esc(l.why)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">まだありません</p>'}</div>`}
+  return head+top+body};
 
 // ===== メール通知（登録した人だけに送る。試作では送ったことにして記録だけ残す）=====
 const MAILKINDS={student:[['attend','欠席・遅刻・早退の記録が上がったとき'],['todo','やることリスト（持ち物・提出物・宿題）が届いたとき'],['pmsg','学院からのメッセージ・返信'],['notice','学院からの連絡（お知らせ・休校・安否確認）']],parent:[['attend','欠席・遅刻・早退の記録が上がったとき'],['pmsg','学院からのメッセージ・返信'],['notice','学院からの連絡（全員・学年あて）']],admin:[['pmsg','保護者・学生からのメッセージ・返信'],['shutsugan','WEB出願が届いたとき・直されたとき'],['kengaku','学院見学の申し込みが届いたとき'],['contact','ホームページから資料請求・問い合わせが届いたとき']],teacher:[]};
@@ -1017,12 +1083,20 @@ Object.assign(FORM,{
     const o={scope:d.scope,cat:d.cat,title:d.title,due:d.due,items,memo:d.memo||'',from:me.name,date:today,at:new Date().toISOString()};if(d.scope==='grade')o.grade=Number(d.grade);if(d.scope==='person')o.studentId=d.studentId;
     await DB.add('todos',o);const ss=(await DB.list('students')).filter(s=>s.status==='在籍'&&forStu(o,{id:s.id,grade:s.grade}));
     const n=await notify(ss.map(s=>[s.id,s.name]),'todo','',`【学院ポータル】やることリストが届きました（${o.cat}）`);return `${ss.length}名に送りました`+mailNote(n)},
+  async vaultopen(f,d){const s=await DB.get('students',f.dataset.s);if(!s)throw new Error('学生が見つかりません');
+    const l={at:new Date().toISOString(),when:new Date().toLocaleString('ja-JP',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}),who:me.name,why:d.why};
+    await DB.update('students',s.id,{vaultLog:[...(s.vaultLog||[]),l].slice(-50)});st.vault={sid:s.id,until:Date.now()+10*60000};st.vt='nyushi';return '保管庫を開きました（記録に残りました）'},
+  async nyushi(f,d){await DB.update('students',f.dataset.s,{nyushi:{type:d.type,date:d.date,school:d.school,hyotei:d.hyotei,written:d.written,interview:d.interview,comment:d.comment,memo:d.memo}});return '入試の記録を保存しました'},
+  async shobatsu(f,d){if(!d.body)throw new Error('内容を入れてください');const s=await DB.get('students',f.dataset.s);await DB.update('students',s.id,{shobatsu:[...sbOf(s),{kind:d.kind,date:d.date,body:d.body}].sort((a,b)=>String(a.date).localeCompare(String(b.date)))});return '賞罰を記録しました'},
   async fileup(f,d){const file=d.file;if(!file||!file.size)throw new Error('PDFファイルを選んでください');if(!/pdf$/i.test(file.type)&&!/\.pdf$/i.test(file.name))throw new Error('PDFファイルだけ保存できます');if(file.size>20*1048576)throw new Error('20MBまでのファイルにしてください');
     await FDB.put({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),studentId:f.dataset.s,cat:d.cat,memo:d.memo||'',name:file.name,size:file.size,date:today,blob:file});return '保存しました'}
 });
 Object.assign(ACT,{
   async todochk(el){const id=`${me.uid}_${el.dataset.t}_${el.dataset.i}`;await DB.set('todoChecks',id,{uid:me.uid,tid:el.dataset.t,i:Number(el.dataset.i),on:el.checked});render()},
   tofiles(el){st.fs=el.dataset.s;st.view='sfiles';render()},
+  vtab(el){st.vt=el.dataset.t;render()},
+  vclose(){st.vault=null;if(PREV){URL.revokeObjectURL(PREV.url);PREV=null}toast('鍵をかけました');render()},
+  async sbdel(el){if(!confirm('この賞罰の記録を削除します。よろしいですか？'))return;const s=await DB.get('students',el.dataset.s);const a=sbOf(s).slice();a.splice(Number(el.dataset.i),1);await DB.update('students',s.id,{shobatsu:a});toast('削除しました');render()},
   async fopen(el){const f=await FDB.get(el.dataset.id);if(!f)return;if(PREV)URL.revokeObjectURL(PREV.url);PREV={sid:f.studentId,name:f.name,url:URL.createObjectURL(f.blob)};await render();document.getElementById('fprev')?.scrollIntoView({behavior:'smooth'})},
   fclose(){if(PREV)URL.revokeObjectURL(PREV.url);PREV=null;render()},
   async fdel(el){if(!confirm('このファイルを削除します。元に戻せません。よろしいですか？'))return;await FDB.del(el.dataset.id);toast('削除しました');render()}
@@ -1245,7 +1319,7 @@ function header(){
     ?!me?'':`試作：${esc(me.name)}としてログイン中。${SHARED?'データは<b>みんなで共有</b>されます（ほかの人の変更は20秒ほどで反映）。<b>架空のデータだけ</b>を入れてください。本物の名前や個人情報は入れないでください。':'データはこのブラウザの中だけに保存されます（サンプルデータ）。'}別の立場を試すときは、ログアウトして入り直してください。 <button class="ghost" style="min-height:32px;padding:0 10px;font-size:13px" data-act="reset">${SHARED?'みんなのデータを初期状態に戻す':'初期状態に戻す'}</button>`
     :'Firebaseに接続中';
 }
-async function render(){header();const m=$('#main');
+async function render(){if(st.vault&&(st.view!=='sfiles'||st.vault.sid!==(st.fs||'S004'))){st.vault=null;if(PREV){URL.revokeObjectURL(PREV.url);PREV=null}}header();const m=$('#main');
   if(!me&&MODE==='demo'){m.innerHTML=`<form class="card login" data-form="demologin" novalidate><h3>ログイン</h3>
     <p class="muted" style="font-size:14px">これは試作です。IDとパスワードは<b>何を入れても、空のままでも</b>入れます。表示されるのは架空のサンプルデータです。実際の個人情報は入力しないでください。</p>
     <label>ID（学籍番号・職員番号。保護者の方は、学生の学籍番号）<input name="id" autocomplete="off" placeholder="例 S004"></label>
