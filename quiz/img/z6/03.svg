@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" font-family='"Yu Gothic","Hiragino Sans",sans-serif'>
+<rect width="600" height="400" fill="#ffffff"/>
+<g stroke-linejoin="round" stroke-linecap="round">
+<path d="M40,370 L40,212 Q120,206 207,214 L210,370 Z" fill="#fbe7a1" stroke="#3a3f55" stroke-width="2"/>
+<path d="M560,370 L560,214 Q470,206 392,214 Q356,236 334,300 L313,312 L311,370 Z" fill="#fbe7a1" stroke="#3a3f55" stroke-width="2"/>
+<path d="M206,150 L210,300 Q218,372 260,378 Q302,372 310,300 L322,150 Z" fill="#fbfaf5" stroke="#3a3f55" stroke-width="2"/>
+<path d="M206,150 Q188,112 196,78 Q210,42 264,40 Q318,42 332,78 Q340,112 322,150 Q264,158 206,150 Z" fill="#ffffff" stroke="#3a3f55" stroke-width="2"/>
+<path d="M244,110 Q262,98 280,110 L276,300 Q262,340 248,300 Z" fill="#f3d9d0" stroke="#3a3f55" stroke-width="1.5" opacity=".9"/>
+<path d="M40,262 L40,150 Q120,148 186,140 Q200,136 205,142 L206,170 Q206,200 207,262 Q120,256 40,262 Z" fill="#f3d9d0" stroke="#3a3f55" stroke-width="2"/>
+<path d="M560,214 L560,150 Q440,142 350,134 Q332,130 328,136 Q326,200 314,300 L334,300 Q356,236 392,214 Q470,206 560,214 Z" fill="#f3d9d0" stroke="#3a3f55" stroke-width="2"/>
+<path d="M322,150 L328,136 Q326,200 314,300 L312,300 Z" fill="#ffffff" stroke="none"/>
+<line x1="330" y1="212" x2="590" y2="212" stroke="#e0443a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="585" y="202" font-size="12" fill="#e0443a" text-anchor="end" font-weight="normal" stroke="none">歯槽骨頂の高さ</text>
+<line x1="314" y1="300" x2="420" y2="330" stroke="#3a3f55" stroke-width="1.5"/><circle cx="314" cy="300" r="3.5" fill="#3a3f55"/>
+<text x="428" y="335" font-size="14" fill="#3a3f55" text-anchor="start" font-weight="normal" stroke="none">ポケット底</text>
+<text x="110" y="180" font-size="14" fill="#3a3f55" text-anchor="middle" font-weight="normal" stroke="none">歯肉</text>
+<text x="110" y="300" font-size="14" fill="#3a3f55" text-anchor="middle" font-weight="normal" stroke="none">歯槽骨</text>
+<text x="480" y="270" font-size="14" fill="#3a3f55" text-anchor="middle" font-weight="normal" stroke="none">歯槽骨</text>
+<text x="470" y="180" font-size="14" fill="#3a3f55" text-anchor="middle" font-weight="normal" stroke="none">歯肉</text>
+</g>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" font-family="'Yu Gothic','Hiragino Sans',sans-serif" stroke-linejoin="round" stroke-linecap="round">
+<rect width="600" height="400" rx="16" fill="#fbfcff"/>
+<path d="M180 205 L380 205 L361.9 272.6 C331.9 320.6 228.1 320.6 198.1 272.6 Z" fill="#e8eefc" stroke="#3a3f55" stroke-width="2.5"/>
+<line x1="180" y1="205" x2="380" y2="205" stroke="#3a3f55" stroke-width="3.5"/>
+<polygon points="355.4,296.8 422.7,45.6 469.1,58.0 401.8,309.2" fill="#c9ccd6" stroke="#3a3f55" stroke-width="2" opacity="0.95"/>
+<circle cx="371.7" cy="282.3" r="1.6" fill="#9ea3b5"/>
+<circle cx="392.5" cy="270.4" r="1.6" fill="#9ea3b5"/>
+<circle cx="388.2" cy="251.7" r="1.6" fill="#9ea3b5"/>
+<circle cx="409.0" cy="239.8" r="1.6" fill="#9ea3b5"/>
+<circle cx="404.7" cy="221.1" r="1.6" fill="#9ea3b5"/>
+<circle cx="400.3" cy="202.5" r="1.6" fill="#9ea3b5"/>
+<circle cx="421.1" cy="190.6" r="1.6" fill="#9ea3b5"/>
+<circle cx="416.8" cy="171.9" r="1.6" fill="#9ea3b5"/>
+<circle cx="412.5" cy="153.2" r="1.6" fill="#9ea3b5"/>
+<circle cx="433.3" cy="141.3" r="1.6" fill="#9ea3b5"/>
+<circle cx="429.0" cy="122.7" r="1.6" fill="#9ea3b5"/>
+<circle cx="424.7" cy="104.0" r="1.6" fill="#9ea3b5"/>
+<circle cx="445.5" cy="92.1" r="1.6" fill="#9ea3b5"/>
+<circle cx="441.1" cy="73.4" r="1.6" fill="#9ea3b5"/>
+<text x="470.0" y="72.0" text-anchor="start" font-size="15" fill="#3a3f55" font-weight="normal">砥石</text>
+<path d="M330 205 A50 50 0 0 1 392.9 156.7" fill="none" stroke="#e0443a" stroke-width="2.5"/>
+<text x="336.2" y="154.9" text-anchor="middle" font-size="22" fill="#e0443a" font-weight="normal">θ</text>
+<line x1="200" y1="171" x2="240" y2="201" stroke="#9aa0b5" stroke-width="1.5"/>
+<text x="198.0" y="163.0" text-anchor="end" font-size="14" fill="#3a3f55" font-weight="normal">刃部内面</text>
+<text x="280.0" y="372.0" text-anchor="middle" font-size="14" fill="#6b7088" font-weight="normal">（刃部の断面）</text>
+</svg>

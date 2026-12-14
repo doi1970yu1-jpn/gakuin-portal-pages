@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 410" width="600" height="410" font-family='"Yu Gothic","Hiragino Sans",sans-serif'>
+<rect width="600" height="410" fill="#ffffff"/>
+<g stroke-linejoin="round" stroke-linecap="round">
+<path d="M300,40 Q330,40 336,74 Q338,96 330,108 L350,118 Q430,126 470,150 Q500,170 504,220 L510,380 L90,380 L96,220 Q100,170 130,150 Q170,126 250,118 L270,108 Q262,96 264,74 Q270,40 300,40 Z" fill="#f3d9d0" stroke="#3a3f55" stroke-width="2"/>
+<path d="M190,150 Q240,140 290,160 M410,150 Q360,140 310,160" fill="none" stroke="#3a3f55" stroke-width="1.6" opacity=".55"/>
+<path d="M300,165 L300,270" stroke="#3a3f55" stroke-width="1.6" opacity=".45"/>
+<circle cx="225" cy="250" r="4" fill="#e9b9ab"/><circle cx="375" cy="250" r="4" fill="#e9b9ab"/>
+<rect x="166" y="170" width="68" height="44" rx="10" fill="#ffffff" fill-opacity=".75" stroke="#3a3f55" stroke-width="2" stroke-dasharray="6 4"/>
+<circle cx="200" cy="192" r="14" fill="#3a3f55"/><text x="200" y="198" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">①</text>
+<rect x="366" y="170" width="68" height="44" rx="10" fill="#ffffff" fill-opacity=".75" stroke="#3a3f55" stroke-width="2" stroke-dasharray="6 4"/>
+<circle cx="400" cy="192" r="14" fill="#3a3f55"/><text x="400" y="198" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">②</text>
+<rect x="266" y="218" width="68" height="44" rx="10" fill="#ffffff" fill-opacity=".75" stroke="#3a3f55" stroke-width="2" stroke-dasharray="6 4"/>
+<circle cx="300" cy="240" r="14" fill="#3a3f55"/><text x="300" y="246" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">③</text>
+<rect x="428" y="268" width="68" height="44" rx="10" fill="#ffffff" fill-opacity=".75" stroke="#3a3f55" stroke-width="2" stroke-dasharray="6 4"/>
+<circle cx="462" cy="290" r="14" fill="#3a3f55"/><text x="462" y="296" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">④</text>
+<text x="60" y="200" font-size="18" fill="#3a3f55" text-anchor="middle" font-weight="bold" stroke="none">右</text>
+<text x="540" y="200" font-size="18" fill="#3a3f55" text-anchor="middle" font-weight="bold" stroke="none">左</text>
+<text x="300" y="396" font-size="13" fill="#6b7086" text-anchor="middle" font-weight="normal" stroke="none">（傷病者の正面。左右は傷病者からみた向き）</text>
+</g>
+</svg>

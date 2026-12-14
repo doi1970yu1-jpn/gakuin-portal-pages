@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" font-family="'Yu Gothic','Hiragino Sans',sans-serif">
+  <rect width="600" height="400" fill="#ffffff"/>
+  <defs>
+    <radialGradient id="c" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="0.7" stop-color="#eef2fc"/><stop offset="1" stop-color="#d8e1f6"/>
+    </radialGradient>
+    <clipPath id="k"><path d="M185,82 C250,70 350,76 398,90 C430,100 445,150 448,200 C452,260 448,305 410,322 C360,340 270,338 228,322 C190,306 168,260 160,200 C154,150 150,96 185,82 Z"/></clipPath>
+  </defs>
+  <path d="M185,82 C250,70 350,76 398,90 C430,100 445,150 448,200 C452,260 448,305 410,322 C360,340 270,338 228,322 C190,306 168,260 160,200 C154,150 150,96 185,82 Z" fill="#d8e1f6"/>
+  <g clip-path="url(#k)">
+    <ellipse cx="236" cy="134" rx="70" ry="58" fill="url(#c)"/>
+    <ellipse cx="374" cy="138" rx="62" ry="54" fill="url(#c)"/>
+    <ellipse cx="258" cy="266" rx="88" ry="64" fill="url(#c)"/>
+    <ellipse cx="404" cy="274" rx="46" ry="48" fill="url(#c)"/>
+    <path d="M296,236 C318,212 340,188 364,168" fill="none" stroke="#eef2fc" stroke-width="16" stroke-linecap="round"/>
+  </g>
+  <path d="M185,82 C250,70 350,76 398,90 C430,100 445,150 448,200 C452,260 448,305 410,322 C360,340 270,338 228,322 C190,306 168,260 160,200 C154,150 150,96 185,82 Z" fill="none" stroke="#3a3f55" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <!-- Carabelli tubercle -->
+  <path d="M178,268 C150,280 148,324 182,332 C204,338 224,330 232,321 C206,314 188,296 178,268 Z" fill="url(#c)" stroke="#3a3f55" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <!-- grooves -->
+  <g fill="none" stroke="#3a3f55" stroke-width="2" stroke-linecap="round">
+    <path d="M298,200 C302,160 306,122 312,86"/>
+    <path d="M298,200 C266,192 226,184 192,176"/>
+    <path d="M356,222 C380,216 404,212 430,212"/>
+    <path d="M356,222 C350,262 352,296 360,330"/>
+  </g>
+  <g font-size="14" fill="#7a7f95" text-anchor="middle">
+    <text x="300" y="40">頬側</text><text x="300" y="384">舌側</text>
+    <text x="70" y="205">近心</text><text x="530" y="205">遠心</text>
+  </g>
+  <line x1="110" y1="90" x2="232" y2="132" stroke="#3a3f55" stroke-width="1.5"/><circle cx="232" cy="132" r="3" fill="#3a3f55"/>
+  <g><circle cx="110" cy="90" r="15" fill="#3a3f55"/><circle cx="110" cy="90" r="11.5" fill="none" stroke="#ffffff" stroke-width="1.3"/><text x="110" y="95" font-size="14" font-weight="bold" text-anchor="middle" fill="#ffffff">1</text></g>
+  <line x1="490" y1="90" x2="378" y2="134" stroke="#3a3f55" stroke-width="1.5"/><circle cx="378" cy="134" r="3" fill="#3a3f55"/>
+  <g><circle cx="490" cy="90" r="15" fill="#3a3f55"/><circle cx="490" cy="90" r="11.5" fill="none" stroke="#ffffff" stroke-width="1.3"/><text x="490" y="95" font-size="14" font-weight="bold" text-anchor="middle" fill="#ffffff">2</text></g>
+  <line x1="100" y1="356" x2="180" y2="314" stroke="#3a3f55" stroke-width="1.5"/><circle cx="180" cy="314" r="3" fill="#3a3f55"/>
+  <g><circle cx="100" cy="356" r="15" fill="#3a3f55"/><circle cx="100" cy="356" r="11.5" fill="none" stroke="#ffffff" stroke-width="1.3"/><text x="100" y="361" font-size="14" font-weight="bold" text-anchor="middle" fill="#ffffff">3</text></g>
+  <line x1="490" y1="330" x2="402" y2="276" stroke="#3a3f55" stroke-width="1.5"/><circle cx="402" cy="276" r="3" fill="#3a3f55"/>
+  <g><circle cx="490" cy="330" r="15" fill="#3a3f55"/><circle cx="490" cy="330" r="11.5" fill="none" stroke="#ffffff" stroke-width="1.3"/><text x="490" y="335" font-size="14" font-weight="bold" text-anchor="middle" fill="#ffffff">4</text></g>
+</svg>

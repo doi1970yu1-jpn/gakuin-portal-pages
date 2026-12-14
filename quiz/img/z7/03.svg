@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" font-family="'Yu Gothic','Hiragino Sans',sans-serif" stroke-linejoin="round" stroke-linecap="round">
+<rect width="600" height="400" rx="16" fill="#fbfcff"/>
+<rect x="40" y="108" width="270" height="28" rx="14" fill="#e8eefc" stroke="#3a3f55" stroke-width="2"/>
+<line x1="90" y1="113" x2="82" y2="131" stroke="#aab3cf" stroke-width="2"/>
+<line x1="112" y1="113" x2="104" y2="131" stroke="#aab3cf" stroke-width="2"/>
+<line x1="134" y1="113" x2="126" y2="131" stroke="#aab3cf" stroke-width="2"/>
+<line x1="156" y1="113" x2="148" y2="131" stroke="#aab3cf" stroke-width="2"/>
+<line x1="178" y1="113" x2="170" y2="131" stroke="#aab3cf" stroke-width="2"/>
+<line x1="200" y1="113" x2="192" y2="131" stroke="#aab3cf" stroke-width="2"/>
+<line x1="222" y1="113" x2="214" y2="131" stroke="#aab3cf" stroke-width="2"/>
+<line x1="244" y1="113" x2="236" y2="131" stroke="#aab3cf" stroke-width="2"/>
+<line x1="266" y1="113" x2="258" y2="131" stroke="#aab3cf" stroke-width="2"/>
+<path d="M310 122 L405 122 Q438 122 446 152 L456 196" fill="none" stroke="#8d93a8" stroke-width="6"/>
+<line x1="456" y1="196" x2="464" y2="356" stroke="#b7bccb" stroke-width="8"/>
+<line x1="456" y1="196" x2="464" y2="356" stroke="#3a3f55" stroke-width="1" opacity="0"/>
+<line x1="457.3" y1="341.3" x2="469.2" y2="340.7" stroke="#3a3f55" stroke-width="2.5"/>
+<line x1="456.5" y1="326.3" x2="468.5" y2="325.7" stroke="#3a3f55" stroke-width="2.5"/>
+<line x1="455.8" y1="311.4" x2="467.7" y2="310.8" stroke="#3a3f55" stroke-width="2.5"/>
+<line x1="454.3" y1="281.4" x2="466.2" y2="280.8" stroke="#3a3f55" stroke-width="2.5"/>
+<line x1="452.8" y1="251.4" x2="464.7" y2="250.8" stroke="#3a3f55" stroke-width="2.5"/>
+<line x1="452.0" y1="236.4" x2="464.0" y2="235.9" stroke="#3a3f55" stroke-width="2.5"/>
+<line x1="451.3" y1="221.5" x2="463.3" y2="220.9" stroke="#3a3f55" stroke-width="2.5"/>
+<line x1="450.5" y1="206.5" x2="462.5" y2="205.9" stroke="#3a3f55" stroke-width="2.5"/>
+<path d="M500 210 L540 210 M500 356 L540 356" stroke="#9aa0b5" stroke-width="1.5" stroke-dasharray="4 4"/>
+<line x1="530" y1="214" x2="530" y2="352" stroke="#9aa0b5" stroke-width="1.5"/>
+<text x="548.0" y="288.0" text-anchor="start" font-size="13" fill="#6b7088" font-weight="normal">10mm</text>
+</svg>

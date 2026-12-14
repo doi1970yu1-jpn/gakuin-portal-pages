@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" font-family="'Yu Gothic','Hiragino Sans',sans-serif" stroke-linejoin="round" stroke-linecap="round">
+<rect width="600" height="400" rx="16" fill="#fbfcff"/>
+<path d="M130 270 L300 270 L300 296 L470 296 L470 392 L130 392 Z" fill="#efe3cc" stroke="#3a3f55" stroke-width="2"/>
+<path d="M242 170 L358 170 C358 280 322 352 304 382 Q300 386 296 382 C278 352 242 280 242 170 Z" fill="#fbe7a1" stroke="#3a3f55" stroke-width="2"/>
+<path d="M242 170 C220 130 226 66 240 44 Q270 30 300 44 Q330 30 360 44 C374 66 380 130 358 170 Z" fill="#ffffff" stroke="#3a3f55" stroke-width="2"/>
+<path d="M340.7 296 L349.1 262 L350.6 262.0 L352.7 256.8 L354.8 251.6 L356.7 246.4 L358.6 241.2 L360.4 236.0 L362.3 230.8 L364.0 225.6 L365.7 220.4 L367.3 215.2 L368.9 210.0 L370.4 204.8 L371.8 199.6 L373.2 194.4 L374.5 189.2 L375.8 184.0 L377.0 178.8 L378.2 173.6 L379.5 168.4 L381.2 163.2 L382.9 158.0 Q422.9 162 470 218 L470 296 Z" fill="#f3d9d0" stroke="#3a3f55" stroke-width="2"/>
+<path d="M252.6 270 L242.1 178 L240.0 160 Q208 164 130 210 L130 270 Z" fill="#f3d9d0" stroke="#3a3f55" stroke-width="2"/>
+<path d="M356.7 204 Q370.2 206 368.0 224 Q364.2 242 352.3 244 Z" fill="#4e3b2c" stroke="#3a3f55" stroke-width="1.5"/>
+<path d="M361 126 Q376 132 375 146 Q374 156 364 158 L359 158 Z" fill="#f2e3b3" stroke="#3a3f55" stroke-width="1.5"/>
+<path d="M239 128 Q225 134 226 148 Q227 158 237 160 L241 160 Z" fill="#f2e3b3" stroke="#3a3f55" stroke-width="1.5"/>
+<line x1="520.0" y1="110.0" x2="370.0" y2="140.0" stroke="#3a3f55" stroke-width="1.5"/><circle cx="370.0" cy="140.0" r="2.5" fill="#3a3f55"/>
+<circle cx="520.0" cy="110.0" r="14" fill="#3a3f55"/><text x="520.0" y="116.5" text-anchor="middle" font-size="19" fill="#fff">①</text>
+<line x1="530.0" y1="205.0" x2="359.0" y2="224.0" stroke="#3a3f55" stroke-width="1.5"/><circle cx="359.0" cy="224.0" r="2.5" fill="#3a3f55"/>
+<circle cx="530.0" cy="205.0" r="14" fill="#3a3f55"/><text x="530.0" y="211.5" text-anchor="middle" font-size="19" fill="#fff">②</text>
+<line x1="530.0" y1="300.0" x2="420.0" y2="250.0" stroke="#3a3f55" stroke-width="1.5"/><circle cx="420.0" cy="250.0" r="2.5" fill="#3a3f55"/>
+<circle cx="530.0" cy="300.0" r="14" fill="#3a3f55"/><text x="530.0" y="306.5" text-anchor="middle" font-size="19" fill="#fff">③</text>
+<line x1="80.0" y1="120.0" x2="231.0" y2="144.0" stroke="#3a3f55" stroke-width="1.5"/><circle cx="231.0" cy="144.0" r="2.5" fill="#3a3f55"/>
+<circle cx="80.0" cy="120.0" r="14" fill="#3a3f55"/><text x="80.0" y="126.5" text-anchor="middle" font-size="19" fill="#fff">④</text>
+</svg>

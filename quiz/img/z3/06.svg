@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 290" width="600" height="290" font-family='"Yu Gothic","Hiragino Sans",sans-serif'>
+<rect width="600" height="290" fill="#ffffff"/>
+<circle cx="80" cy="50" r="14" fill="#3a3f55"/><text x="80" y="56.5" font-size="18" fill="#fff" text-anchor="middle">①</text>
+<circle cx="225" cy="50" r="14" fill="#3a3f55"/><text x="225" y="56.5" font-size="18" fill="#fff" text-anchor="middle">②</text>
+<circle cx="375" cy="50" r="14" fill="#3a3f55"/><text x="375" y="56.5" font-size="18" fill="#fff" text-anchor="middle">③</text>
+<circle cx="520" cy="50" r="14" fill="#3a3f55"/><text x="520" y="56.5" font-size="18" fill="#fff" text-anchor="middle">④</text>
+<circle cx="80" cy="150" r="52" fill="#f8e4e8" stroke="#3a3f55" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="104.8" cy="177.9" r="1.3" fill="#d9a7b4"/>
+<circle cx="80.9" cy="138.8" r="1.3" fill="#d9a7b4"/>
+<circle cx="60.2" cy="150.6" r="1.3" fill="#d9a7b4"/>
+<circle cx="59.8" cy="121.8" r="1.3" fill="#d9a7b4"/>
+<circle cx="81.0" cy="150.7" r="1.3" fill="#d9a7b4"/>
+<circle cx="89.7" cy="133.6" r="1.3" fill="#d9a7b4"/>
+<circle cx="80.0" cy="149.9" r="1.3" fill="#d9a7b4"/>
+<circle cx="50.1" cy="160.7" r="1.3" fill="#d9a7b4"/>
+<circle cx="85.6" cy="191.2" r="1.3" fill="#d9a7b4"/>
+<circle cx="81.1" cy="149.2" r="1.3" fill="#d9a7b4"/>
+<circle cx="103.5" cy="153.8" r="1.3" fill="#d9a7b4"/>
+<circle cx="95.5" cy="143.7" r="1.3" fill="#d9a7b4"/>
+<circle cx="83.9" cy="168.2" r="1.3" fill="#d9a7b4"/>
+<circle cx="89.6" cy="151.8" r="1.3" fill="#d9a7b4"/>
+<circle cx="59.8" cy="158.3" r="1.3" fill="#d9a7b4"/>
+<circle cx="81.1" cy="160.1" r="1.3" fill="#d9a7b4"/>
+<circle cx="84.0" cy="169.8" r="1.3" fill="#d9a7b4"/>
+<circle cx="79.8" cy="150.9" r="1.3" fill="#d9a7b4"/>
+<circle cx="92.7" cy="129.1" r="1.3" fill="#d9a7b4"/>
+<circle cx="74.9" cy="143.6" r="1.3" fill="#d9a7b4"/>
+<circle cx="117.8" cy="148.1" r="1.3" fill="#d9a7b4"/>
+<circle cx="90.6" cy="160.1" r="1.3" fill="#d9a7b4"/>
+<circle cx="74.4" cy="119.2" r="1.3" fill="#d9a7b4"/>
+<circle cx="97.1" cy="142.7" r="1.3" fill="#d9a7b4"/>
+<circle cx="94.1" cy="124.1" r="1.3" fill="#d9a7b4"/>
+<circle cx="71.5" cy="174.4" r="1.3" fill="#d9a7b4"/>
+<circle cx="107.5" cy="124.9" r="1.3" fill="#d9a7b4"/>
+<circle cx="54.1" cy="149.2" r="1.3" fill="#d9a7b4"/>
+<circle cx="90.4" cy="152.3" r="1.3" fill="#d9a7b4"/>
+<circle cx="85.3" cy="132.6" r="1.3" fill="#d9a7b4"/>
+<circle cx="91.2" cy="171.4" r="1.3" fill="#d9a7b4"/>
+<circle cx="71.3" cy="121.6" r="1.3" fill="#d9a7b4"/>
+<circle cx="66.4" cy="163.7" r="1.3" fill="#d9a7b4"/>
+<circle cx="45.8" cy="148.2" r="1.3" fill="#d9a7b4"/>
+<circle cx="62.8" cy="147.8" r="1.3" fill="#d9a7b4"/>
+<circle cx="78.7" cy="150.1" r="1.3" fill="#d9a7b4"/>
+<circle cx="109.8" cy="158.3" r="1.3" fill="#d9a7b4"/>
+<circle cx="105.9" cy="147.2" r="1.3" fill="#d9a7b4"/>
+<circle cx="74.1" cy="154.7" r="1.3" fill="#d9a7b4"/>
+<circle cx="36.8" cy="149.5" r="1.3" fill="#d9a7b4"/>
+<line x1="56" y1="138" x2="74" y2="162" stroke="#5e4f9a" stroke-width="4" stroke-linecap="round"/>
+<line x1="74" y1="162" x2="94" y2="140" stroke="#5e4f9a" stroke-width="4" stroke-linecap="round"/>
+<line x1="94" y1="140" x2="108" y2="162" stroke="#5e4f9a" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="56" cy="138" rx="12" ry="10" fill="#8a7bc0" stroke="#5e4f9a" stroke-width="2"/>
+<ellipse cx="74" cy="162" rx="12" ry="10" fill="#8a7bc0" stroke="#5e4f9a" stroke-width="2"/>
+<ellipse cx="94" cy="140" rx="12" ry="10" fill="#8a7bc0" stroke="#5e4f9a" stroke-width="2"/>
+<ellipse cx="108" cy="162" rx="12" ry="10" fill="#8a7bc0" stroke="#5e4f9a" stroke-width="2"/>
+<circle cx="225" cy="150" r="38" fill="#cfdcf6" stroke="#3a3f55" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="223" cy="151" r="31" fill="#8a7bc0" stroke="#5e4f9a" stroke-width="2"/>
+<circle cx="215" cy="142" r="4" fill="#5e4f9a" opacity="0.6"/>
+<circle cx="233" cy="138" r="4" fill="#5e4f9a" opacity="0.6"/>
+<circle cx="230" cy="158" r="4" fill="#5e4f9a" opacity="0.6"/>
+<circle cx="213" cy="160" r="4" fill="#5e4f9a" opacity="0.6"/>
+<circle cx="239" cy="154" r="4" fill="#5e4f9a" opacity="0.6"/>
+<ellipse cx="375" cy="150" rx="58" ry="42" fill="#b9cbef" stroke="#3a3f55" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="379" cy="150" rx="22" ry="18" fill="#eef3ff"/>
+<circle cx="347" cy="152" r="22" fill="#c9bfe6" stroke="#5e4f9a" stroke-width="2"/>
+<circle cx="361.0" cy="152.0" r="4.2" fill="#5e4f9a"/>
+<circle cx="356.9" cy="161.9" r="4.2" fill="#5e4f9a"/>
+<circle cx="347.0" cy="166.0" r="4.2" fill="#5e4f9a"/>
+<circle cx="337.1" cy="161.9" r="4.2" fill="#5e4f9a"/>
+<circle cx="333.0" cy="152.0" r="4.2" fill="#5e4f9a"/>
+<circle cx="337.1" cy="142.1" r="4.2" fill="#5e4f9a"/>
+<circle cx="347.0" cy="138.0" r="4.2" fill="#5e4f9a"/>
+<circle cx="356.9" cy="142.1" r="4.2" fill="#5e4f9a"/>
+<circle cx="347" cy="152" r="4" fill="#5e4f9a"/>
+<path d="M462,140 C460,100 510,88 545,95 C582,102 584,145 576,172 C568,205 525,212 495,205 C465,196 464,170 462,140 Z" fill="#e3e8f4" stroke="#3a3f55" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M490,128 C510,112 542,120 546,142 C550,162 534,180 514,176 C516,162 514,152 504,148 C494,146 484,142 490,128 Z" fill="#8a7bc0" stroke="#5e4f9a" stroke-width="2"/>
+<circle cx="488" cy="172" r="7" fill="#ffffff" stroke="#b3bad0" stroke-width="1.5"/>
+<circle cx="550" cy="180" r="6" fill="#ffffff" stroke="#b3bad0" stroke-width="1.5"/>
+<circle cx="560" cy="128" r="5" fill="#ffffff" stroke="#b3bad0" stroke-width="1.5"/>
+<circle cx="480" cy="122" r="5" fill="#ffffff" stroke="#b3bad0" stroke-width="1.5"/>
+<circle cx="506" cy="190" r="5" fill="#ffffff" stroke="#b3bad0" stroke-width="1.5"/>
+<text x="300" y="260" font-size="14" fill="#6b7088" text-anchor="middle" font-weight="normal">細胞の模式図（縮尺は同じではない）</text>
+</svg>

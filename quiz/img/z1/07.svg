@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" font-family="'Yu Gothic','Hiragino Sans',sans-serif">
+<rect width="600" height="400" fill="#ffffff"/>
+<path d="M80,30 L80,370 L560,370" fill="none" stroke="#3a3f55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="74" y1="50.0" x2="80" y2="50.0" stroke="#3a3f55" stroke-width="2"/>
+<text x="68" y="55.0" font-size="13" fill="#3a3f55" text-anchor="end">+40</text>
+<line x1="74" y1="134.0" x2="80" y2="134.0" stroke="#3a3f55" stroke-width="2"/>
+<text x="68" y="139.0" font-size="13" fill="#3a3f55" text-anchor="end">0</text>
+<line x1="74" y1="218.0" x2="80" y2="218.0" stroke="#3a3f55" stroke-width="2"/>
+<text x="68" y="223.0" font-size="13" fill="#3a3f55" text-anchor="end">−40</text>
+<line x1="74" y1="302.0" x2="80" y2="302.0" stroke="#3a3f55" stroke-width="2"/>
+<text x="68" y="307.0" font-size="13" fill="#3a3f55" text-anchor="end">−80</text>
+<line x1="80" y1="134.0" x2="560" y2="134.0" stroke="#b9bfd3" stroke-width="1.2" stroke-dasharray="5 5"/>
+<text transform="translate(28,195) rotate(-90)" font-size="15" fill="#3a3f55" text-anchor="middle">膜電位（mV）</text>
+<text x="560" y="394" font-size="15" fill="#3a3f55" text-anchor="end">時間</text>
+<path d="M90,281.0 L186,281.0 C200,281.0 207,249.5 213,207.5 C219,113.0 223,60.5 234,60.5 C246,60.5 262,281.0 282,306.2 C296,312.2 322,308.2 345,285.0 C365,281.0 380,281.0 400,281.0 L550,281.0" fill="none" stroke="#3a6fd8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<g><circle cx="140" cy="255.0" r="14" fill="#3a3f55" stroke="#ffffff" stroke-width="2.5"/><text x="140" y="261.3" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">①</text></g>
+<g><circle cx="196" cy="144.5" r="14" fill="#3a3f55" stroke="#ffffff" stroke-width="2.5"/><text x="196" y="150.8" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">②</text></g>
+<g><circle cx="282" cy="144.5" r="14" fill="#3a3f55" stroke="#ffffff" stroke-width="2.5"/><text x="282" y="150.8" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">③</text></g>
+<g><circle cx="305" cy="334.2" r="14" fill="#3a3f55" stroke="#ffffff" stroke-width="2.5"/><text x="305" y="340.5" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">④</text></g>
+</svg>

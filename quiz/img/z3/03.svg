@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" font-family='"Yu Gothic","Hiragino Sans",sans-serif'>
+<rect width="600" height="400" fill="#ffffff"/>
+<line x1="80" y1="330" x2="550" y2="330" stroke="#3a3f55" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="80" y1="330" x2="80" y2="70" stroke="#3a3f55" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M542,325 L550,330 L542,335" fill="none" stroke="#3a3f55" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M75,78 L80,70 L85,78" fill="none" stroke="#3a3f55" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="315.0" y="362" font-size="15" fill="#3a3f55" text-anchor="middle" font-weight="normal">培養時間</text>
+<text x="50" y="205.0" font-size="15" fill="#3a3f55" text-anchor="middle" transform="rotate(-90 50 205.0)">生菌数（対数）</text>
+<path d="M82,290 L150,290 C175,290 175,282 188,270 L282,142 C294,128 308,120 330,120 L405,120 C430,120 435,124 450,134 L540,215" fill="none" stroke="#e0443a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="170" y1="329" x2="170" y2="85" stroke="#9aa0b5" stroke-width="1.5" stroke-dasharray="5 5"/>
+<line x1="300" y1="329" x2="300" y2="85" stroke="#9aa0b5" stroke-width="1.5" stroke-dasharray="5 5"/>
+<line x1="430" y1="329" x2="430" y2="85" stroke="#9aa0b5" stroke-width="1.5" stroke-dasharray="5 5"/>
+<circle cx="125.0" cy="92" r="14" fill="#3a3f55"/><text x="125.0" y="98.5" font-size="18" fill="#fff" text-anchor="middle">①</text>
+<circle cx="235.0" cy="92" r="14" fill="#3a3f55"/><text x="235.0" y="98.5" font-size="18" fill="#fff" text-anchor="middle">②</text>
+<circle cx="365.0" cy="92" r="14" fill="#3a3f55"/><text x="365.0" y="98.5" font-size="18" fill="#fff" text-anchor="middle">③</text>
+<circle cx="485.0" cy="92" r="14" fill="#3a3f55"/><text x="485.0" y="98.5" font-size="18" fill="#fff" text-anchor="middle">④</text>
+</svg>

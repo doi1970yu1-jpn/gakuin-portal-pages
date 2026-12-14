@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" font-family="'Yu Gothic','Hiragino Sans',sans-serif">
+<rect width="600" height="400" fill="#ffffff"/>
+<defs><clipPath id="cb"><path d="M118,235 C100,160 165,78 275,68 C390,58 488,105 508,185 C522,240 500,282 458,290 C425,296 400,298 380,302 C330,330 245,332 205,312 C175,298 160,280 172,262 C150,262 128,255 118,235 Z"/></clipPath></defs>
+<path d="M318,296 C320,330 328,360 330,388 L362,388 C360,360 364,330 374,296 Z" fill="#efe7df" stroke="#3a3f55" stroke-width="2" stroke-linejoin="round"/>
+<path d="M362,296 C385,282 470,278 500,298 C522,318 504,354 462,360 C420,366 374,352 358,330 Z" fill="#ebe5f3" stroke="#3a3f55" stroke-width="2" stroke-linejoin="round"/>
+<path d="M378,318 C420,306 470,304 500,318" fill="none" stroke="#b9b0cb" stroke-width="1.4" stroke-linecap="round"/>
+<path d="M382,330 C420,319 470,316 494,328" fill="none" stroke="#b9b0cb" stroke-width="1.4" stroke-linecap="round"/>
+<path d="M386,342 C420,332 470,328 488,338" fill="none" stroke="#b9b0cb" stroke-width="1.4" stroke-linecap="round"/>
+<g clip-path="url(#cb)"><rect x="0" y="0" width="600" height="400" fill="#d9f0e3"/><path d="M290,0 L458,0 L455,95 C440,170 445,230 440,292 L250,292 Z" fill="#e8eefc"/><path d="M0,0 L302,0 L300,64 C292,110 290,150 262,238 L262,290 L0,290 Z" fill="#f3d9d0"/><path d="M0,262 L172,262 C220,245 300,228 372,205 L446,214 L440,292 L440,400 L0,400 Z" fill="#fbe7a1"/></g>
+<path d="M451,110 C441,170 445,230 440,292" fill="none" stroke="#3a3f55" stroke-width="1.6" stroke-dasharray="6 5" stroke-linecap="round"/>
+<path d="M372,205 L446,214" fill="none" stroke="#3a3f55" stroke-width="1.6" stroke-dasharray="6 5" stroke-linecap="round"/>
+<path d="M172,262 C220,245 300,228 372,205" fill="none" stroke="#3a3f55" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M300,64 C292,110 290,150 262,238" fill="none" stroke="#3a3f55" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M118,235 C100,160 165,78 275,68 C390,58 488,105 508,185 C522,240 500,282 458,290 C425,296 400,298 380,302 C330,330 245,332 205,312 C175,298 160,280 172,262 C150,262 128,255 118,235 Z" fill="none" stroke="#3a3f55" stroke-width="2.5" stroke-linejoin="round"/>
+<g><circle cx="200" cy="160" r="14" fill="#3a3f55" stroke="#ffffff" stroke-width="2.5"/><text x="200" y="166.3" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">①</text></g><g><circle cx="372" cy="135" r="14" fill="#3a3f55" stroke="#ffffff" stroke-width="2.5"/><text x="372" y="141.3" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">②</text></g><g><circle cx="482" cy="215" r="14" fill="#3a3f55" stroke="#ffffff" stroke-width="2.5"/><text x="482" y="221.3" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">③</text></g><g><circle cx="290" cy="282" r="14" fill="#3a3f55" stroke="#ffffff" stroke-width="2.5"/><text x="290" y="288.3" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">④</text></g>
+<text x="70" y="380" font-size="14" fill="#7a8099">← 前</text>
+<text x="560" y="380" font-size="14" fill="#7a8099" text-anchor="end">後 →</text>
+</svg>
