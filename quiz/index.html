@@ -122,7 +122,7 @@ const rvDue=()=>{const o=rvLoad(),t=ymd(new Date());return Object.keys(o).filter
 const trap=(q,sel)=>{if(!q.w)return '';const ws=sel.filter(k=>!q.a.includes(k)&&q.w[k]);return ws.length?`<div class="trap"><b>ひっかけ注意</b>${ws.map(k=>`<p><span class="ab">${AB[k]}</span>${esc(q.w[k])}</p>`).join('')}</div>`:''};
 function topicCard(id,open){const t=TOP[id];if(!t)return '';
   return `<details class="topic" ${open?'open':''}><summary><span class="pt">ポイント！</span><b>${esc(t.title)}</b><span class="muted">${esc(t.sub)}</span></summary>
-  <p class="lead">${esc(t.lead)}</p><div class="tscroll"><table class="cmp"><thead><tr>${t.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map((c,i)=>i?`<td>${esc(c)}</td>`:`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <p class="lead">${esc(t.lead)}</p><div class="tscroll"><table class="cmp c${t.cols.length}"><thead><tr>${t.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map((c,i)=>i?`<td>${esc(c)}</td>`:`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>
   <p class="tp"><b>ひっかけの定番</b>${esc(t.trap)}</p><ul>${t.points.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
   ${t.related?.length?`<p class="rel"><b>つながる知識</b></p><ul class="rel">${t.related.map(([a,b])=>`<li><b>${esc(a)}</b>：${esc(b)}</li>`).join('')}</ul>`:''}</details>`}
 const topicQs=id=>QA.filter(q=>(q.t||[]).includes(id));
@@ -455,7 +455,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;flex:1 1 180
 .topic summary .muted{flex-basis:100%;font-size:14px}
 .topic .lead{font-weight:700;margin:4px 0 10px}
 .tscroll{overflow-x:auto;margin:0 0 10px}
-.cmp{border-collapse:collapse;width:100%;table-layout:fixed;font-size:13.5px;background:var(--card)}.cmp thead th:first-child,.cmp tbody th{width:3.6em}
+.cmp{border-collapse:collapse;width:100%;table-layout:fixed;font-size:13.5px;background:var(--card)}.cmp thead th:first-child,.cmp tbody th{width:3.6em}.cmp.c2 thead th:first-child,.cmp.c2 tbody th,.cmp.c3 thead th:first-child,.cmp.c3 tbody th{width:34%}
 .cmp th,.cmp td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}.cmp thead th{background:var(--pri);color:light-dark(#fff,#062026)}.cmp tbody th{color:var(--mut);font-weight:700}
 .cmp tbody tr:last-child td{font-weight:700}
 .tp{background:var(--card);border-left:4px solid var(--acc);padding:8px 12px;border-radius:0 8px 8px 0;margin:0 0 8px}.tp b{display:block;color:var(--acc);font-size:14px}
