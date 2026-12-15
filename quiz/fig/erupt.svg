@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 468" role="img"><style>
+text{font-family:"Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif;fill:#1d1f2e}
+.m{fill:#575b70}.g{stroke:#e2e5f0;stroke-width:1}
+.b1{fill:#f08aa8}.b2{fill:#2f5fd0}
+.ttl{font-weight:700;font-size:15px}.lb{font-size:13px;font-weight:700}.sm{font-size:11.5px}
+.tooth{fill:#fff;stroke:#8a8fa8;stroke-width:1.5}.c1{fill:#ffd36b}.c2{fill:#62c98a}.c3{fill:#6f98ff}.c4{fill:#f07a9c}
+.ln{stroke:#1d1f2e;stroke-width:3;stroke-linecap:round}.bl{stroke:#e0443a;stroke-width:4;stroke-linecap:round}.arc{fill:none;stroke:#e0443a;stroke-width:1.5}
+@media (prefers-color-scheme:dark){text{fill:#ecedf5}.m{fill:#a6aac0}.g{stroke:#2e3150}.b2{fill:#7ea4ff}.tooth:not(.c1){fill:#23253d}.ln{stroke:#ecedf5}}
+</style>
+<text x="8" y="20" class="ttl">乳歯（生えてくる順）</text>
+<line x1="128.1" x2="128.1" y1="30" y2="140" class="g"/><text x="128.1" y="154" text-anchor="middle" class="sm m">6か月</text>
+<line x1="176.6" x2="176.6" y1="30" y2="140" class="g"/><text x="176.6" y="154" text-anchor="middle" class="sm m">1歳</text>
+<line x1="225.0" x2="225.0" y1="30" y2="140" class="g"/><text x="225.0" y="154" text-anchor="middle" class="sm m">1歳半</text>
+<line x1="273.5" x2="273.5" y1="30" y2="140" class="g"/><text x="273.5" y="154" text-anchor="middle" class="sm m">2歳</text>
+<line x1="321.9" x2="321.9" y1="30" y2="140" class="g"/><text x="321.9" y="154" text-anchor="middle" class="sm m">2歳半</text>
+<text x="8" y="46" class="lb">A 乳中切歯</text><rect x="128.1" y="35" width="16.1" height="13" rx="6.5" class="b1"/>
+<text x="8" y="68" class="lb">B 乳側切歯</text><rect x="152.4" y="57" width="24.2" height="13" rx="6.5" class="b1"/>
+<text x="8" y="90" class="lb">D 第一乳臼歯</text><rect x="192.7" y="79" width="24.2" height="13" rx="6.5" class="b1"/>
+<text x="8" y="112" class="lb">C 乳犬歯</text><rect x="208.9" y="101" width="32.3" height="13" rx="6.5" class="b1"/>
+<text x="8" y="134" class="lb">E 第二乳臼歯</text><rect x="273.5" y="123" width="48.4" height="13" rx="6.5" class="b1"/>
+<text x="8" y="172" class="sm m">A→B→D→C→E（犬歯より第一乳臼歯が先）</text>
+<text x="8" y="188" class="sm m">約3歳で20本そろう</text>
+<text x="8" y="222" class="ttl">永久歯（生えてくる順）</text>
+<line x1="121.9" x2="121.9" y1="232" y2="408" class="g"/><text x="121.9" y="422" text-anchor="middle" class="sm m">6</text>
+<line x1="161.4" x2="161.4" y1="232" y2="408" class="g"/><text x="161.4" y="422" text-anchor="middle" class="sm m">8</text>
+<line x1="200.9" x2="200.9" y1="232" y2="408" class="g"/><text x="200.9" y="422" text-anchor="middle" class="sm m">10</text>
+<line x1="240.4" x2="240.4" y1="232" y2="408" class="g"/><text x="240.4" y="422" text-anchor="middle" class="sm m">12歳</text>
+<line x1="290.0" x2="290.0" y1="232" y2="408" class="g"/><text x="290.0" y="422" text-anchor="middle" class="sm m">17</text>
+<line x1="330.0" x2="330.0" y1="232" y2="408" class="g"/><text x="330.0" y="422" text-anchor="middle" class="sm m">21歳</text>
+<text x="8" y="248" class="lb">6 第一大臼歯</text><rect x="121.9" y="237" width="19.8" height="13" rx="6.5" class="b2"/>
+<text x="8" y="270" class="lb">1 中切歯</text><rect x="121.9" y="259" width="39.5" height="13" rx="6.5" class="b2"/>
+<text x="8" y="292" class="lb">2 側切歯</text><rect x="141.6" y="281" width="39.5" height="13" rx="6.5" class="b2"/>
+<text x="8" y="314" class="lb">3 犬歯</text><rect x="181.1" y="303" width="59.2" height="13" rx="6.5" class="b2"/>
+<text x="8" y="336" class="lb">4 第一小臼歯</text><rect x="200.9" y="325" width="19.8" height="13" rx="6.5" class="b2"/>
+<text x="8" y="358" class="lb">5 第二小臼歯</text><rect x="220.6" y="347" width="19.8" height="13" rx="6.5" class="b2"/>
+<text x="8" y="380" class="lb">7 第二大臼歯</text><rect x="240.4" y="369" width="19.8" height="13" rx="6.5" class="b2"/>
+<text x="8" y="402" class="lb">8 第三大臼歯</text><rect x="290.0" y="391" width="40.0" height="13" rx="6.5" class="b2"/>
+<text x="8" y="440" class="sm m">上顎犬歯は前歯でいちばん遅い（11〜12歳）</text>
+<text x="8" y="456" class="sm m">第一大臼歯は乳歯の後ろに生える</text>
+<line x1="280" x2="280" y1="232" y2="414" class="g" stroke-dasharray="3 3"/></svg>
