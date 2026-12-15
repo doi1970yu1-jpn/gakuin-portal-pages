@@ -1286,13 +1286,31 @@ function kokiView(g,mo){const K=KOKI[mo];const n=new Date(K.y,mo,0).getDate();le
     const now=NOW.getFullYear()===K.y&&NOW.getMonth()===mo-1&&NOW.getDate()===d;
     rows+=`<tr class="${off?'we':''} ${now?'now':''}"><td class="num">${d}</td><td class="${wc}">${WD[wd]}</td><td class="ev">${esc(ev)}</td>${g===2?`<td class="${/臨床/.test(two)?'prac':''} ${/試験/.test(two)?'all':''}">${esc(two)}</td>`:''}</tr>`}
   return `<div class="card"><h3>${esc(TT[g].title)}　${K.y}年${mo}月の予定表</h3>
-   <p class="muted" style="font-size:14px">${g===2?'令和8年度の教育計画（後期）の予定表をもとにしています。予定表の「○」を臨床実習、「○・岡」を岡山大学病院での臨床実習として表示しています。時限ごとの割り振りは、12月だけ入れています。':'学院の行事だけを表示しています（後期の予定表は、いまは2年生の分だけ入れています）。'}灰色は休日・休業日です。</p>
+   <p class="muted" style="font-size:14px">${g===2?'令和8年度の教育計画（後期）の予定表をもとにしています。予定表の「○」を臨床実習、「○・岡」を岡山大学病院での臨床実習として表示しています。時限ごとの割り振りは、12月と1月だけ入れています。':'学院の行事だけを表示しています（後期の予定表は、いまは2年生の分だけ入れています）。'}灰色は休日・休業日です。</p>
    <div class="scroll"><table class="tt" style="min-width:${g===2?420:300}px"><thead><tr><th>日</th><th>曜</th><th>学院の行事</th>${g===2?'<th>2年生の予定</th>':''}</tr></thead><tbody>${rows}</tbody></table></div></div>`}
+// ===== 2年生 1月の時限ごとの予定（68期 2年生 1月予定表 2027 より）=====
+const JAN2={8:['登校開始 ○',P([4,'臨床実習'])],12:['○',P([4,'臨床実習'])],
+  13:['',P('歯科保健統計学','診療補助(実)','口腔外科学','高齢者歯科学Ⅰ')],14:['',P('障害者歯科学','小児歯科学','臨床検査法','歯周病予防処置')],15:['○',P([4,'臨床実習'])],
+  18:['',P([3,'診療補助(実)'],'栄養代謝学Ⅱ')],19:['○',P([4,'臨床実習'])],20:['',P('歯科保健統計学','保健指導(実)','口腔外科学','高齢者歯科学Ⅰ')],
+  21:['',P('障害者歯科学','小児歯科学','保健指導(実)','歯周病予防処置')],22:['○',P([4,'臨床実習'])],
+  25:['受験資格認定〆切日',P([2,'予防処置(実)'],'診療補助(実)','栄養代謝学Ⅱ')],26:['○',P([4,'臨床実習'])],
+  27:['',P('歯科保健統計学','保健指導(実)','口腔外科学','高齢者歯科学Ⅰ')],28:['',P('障害者歯科学','小児歯科学','LHR','歯周病予防処置')],29:['○',P([4,'臨床実習'])]};
+function janView(){let rows='';
+  for(let d=1;d<=31;d++){const wd=new Date(2027,0,d).getDay();const wc=wd===0?'sun':wd===6?'sat':'';const head=`<td class="num">${d}</td><td class="${wc}">${WD[wd]}</td>`;
+    const now=NOW.getFullYear()===2027&&NOW.getMonth()===0&&NOW.getDate()===d;
+    if(d<=7){rows+=`<tr class="we">${head}<td class="ev">${d===1?'元日・冬期休業':''}</td><td colspan="4"></td></tr>`;continue}
+    if(d===11){rows+=`<tr class="we">${head}<td class="ev">成人の日</td><td colspan="4"></td></tr>`;continue}
+    const x=JAN2[d];if(!x){rows+=`<tr class="we">${head}<td></td><td colspan="4"></td></tr>`;continue}
+    rows+=`<tr class="${now?'now':''}">${head}<td class="ev">${esc(x[0])}</td>${x[1].map(([s,l])=>`<td colspan="${s}" class="${s===4?'all':''} ${/[(（]実[)）]/.test(l)?'prac':''}">${esc(l)}</td>`).join('')}</tr>`}
+  return `<div class="card"><h3>${esc(TT[2].title)}　1月予定表（2027年）</h3>
+  <p class="muted" style="font-size:14px">2年生の1月予定表をもとにしています。朱色の（実）は実習の授業、灰色は1日を通した予定（臨床実習）です。</p>
+  <div class="scroll"><table class="tt"><thead><tr><th>日</th><th>曜</th><th>行事</th>${PER.map(([a,b])=>`<th>${a}<small>${b}</small></th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="muted" style="font-size:14px;margin-top:12px">1/1（金）〜1/7（木）冬期休業。1/8（金）登校開始（臨床実習）。1/25（月）受験資格認定の〆切日。</p></div>`}
 const _tt12=V.timetable;
 V.timetable=async()=>{const cur=NOW.getMonth()+1;const mo=Number(st.tm)||([10,11,12,1,2,3].includes(cur)?cur:12);const g=Number(st.tg)||myGrade();
   const bar=`<div class="card" style="padding:12px 16px"><div class="head" style="margin:0"><label class="inline">月<select data-change="tm">${[10,11,12,1,2,3].map(m=>`<option value="${m}" ${m===mo?'selected':''}>${m>=10?2026:2027}年${m}月</option>`).join('')}</select></label>${mo===12?'':`<label class="inline">学年<select data-change="tg">${[1,2,3].map(x=>`<option value="${x}" ${x===g?'selected':''}>${x}年生</option>`).join('')}</select></label>`}</div>
    <p class="muted" style="font-size:13px;margin:6px 0 0">後期は10月1日〜3月31日。冬期休業 12月25日〜1月7日、春期休業 3月15日〜31日（学則 第6・7条）。</p></div>`;
-  return bar+(mo===12?await _tt12():kokiView(g,mo))};
+  return bar+(mo===12?await _tt12():mo===1&&g===2?janView():kokiView(g,mo))};
 
 
 
