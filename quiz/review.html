@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>国試クイズ 内容の確認（先生用）</title>
+<style>
+/* 先生方が、ポイントと説明を上から読んで、直すところに印とメモを付けるページ。
+   印とメモはこの端末の中だけに保存し、「書き出す」で文字にして送ってもらう。 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5fb,#0f1020);--card:light-dark(#fff,#191a2e);--ink:light-dark(#1d1f2e,#ecedf5);--mut:light-dark(#575b70,#a6aac0);--line:light-dark(#dcdfee,#2e3150);--pri:light-dark(#2f5fd0,#7ea4ff);--pri2:light-dark(#e9efff,#1e2648);--acc:light-dark(#e0443a,#ff7d73);--accbg:light-dark(#fdeae8,#3d1d1d);--ok:light-dark(#1e8a4f,#62d698);--okbg:light-dark(#e3f6ea,#14331f);--warn:light-dark(#fff6df,#33290f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Hiragino Sans","Yu Gothic",sans-serif}
+header{background:linear-gradient(115deg,#2f5fd0,#7a4fd6 55%,#e0508a);color:#fff;padding:16px max(4vw,14px)}
+header b{display:block;font-size:21px}header span{font-size:14px;opacity:.92}
+main{max-width:760px;margin:0 auto;padding:14px max(4vw,12px) 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px clamp(14px,3vw,22px);margin:0 0 12px}
+.card.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+h2{font-size:18px;margin:0 0 .4em}
+.muted{color:var(--mut)}.sm{font-size:13.5px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--pri);color:light-dark(#fff,#062026);font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--pri);border:1.5px solid var(--pri)}
+button.flag{background:transparent;border:1.5px solid var(--line);color:var(--mut);font-weight:700}
+button.flag[aria-pressed=true]{background:var(--accbg);border-color:var(--acc);color:var(--acc)}
+select,input[type=search]{min-height:44px;padding:6px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);width:100%}
+textarea{width:100%;min-height:64px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);margin-top:8px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;align-items:end}
+.ctl label{font-size:13.5px;font-weight:700}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px;font-weight:400!important}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.row button{flex:1 1 160px}
+.id{font-size:12.5px;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums}
+.badge{display:inline-block;font-size:12.5px;font-weight:700;padding:1px 9px;border-radius:99px;background:var(--pri2);color:var(--pri);margin-left:6px}
+.q{font-weight:700;margin:.3em 0}
+ol{margin:.2em 0;padding-left:1.6em}ol li{margin:.25em 0}
+li.ok>span:first-child{color:var(--ok);font-weight:700}
+.w{display:block;font-size:14px;color:var(--mut);padding-left:.6em;border-left:3px solid var(--line)}
+li.ok .w{border-color:var(--ok)}
+.e{background:var(--okbg);border-radius:8px;padding:6px 10px;font-size:14.5px;margin:.5em 0}
+.miss{font-size:13px;color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:.5em 0;table-layout:fixed}
+th,td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+thead th{background:var(--pri2)}
+.trap{background:var(--warn);border-radius:8px;padding:6px 10px;font-size:14.5px}
+.sticky{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px max(4vw,12px);display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.sticky b{font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:99px;font-size:14px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><b>国試クイズ 内容の確認（先生用）</b><span>ポイントと説明は AI の下書きです。直すところに「要修正」の印とメモを付けてください。</span></header>
+<main id="m"><p class="muted">読み込み中…</p></main>
+<div class="sticky" id="bar"></div>
+<script>
+const NKEY='dh-quiz-review-notes-v1';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AB='abcd';
+let QA=[],TOP=[],SUBJ=[],F={view:'topic',f:'',t:'',only:'w',flag:false,s:''};
+const notes=()=>{try{return JSON.parse(localStorage.getItem(NKEY))||{}}catch(e){return {}}};
+const saveNotes=o=>{try{localStorage.setItem(NKEY,JSON.stringify(o))}catch(e){}};
+const m=document.getElementById('m'),bar=document.getElementById('bar');
+
+function controls(){
+  return `<div class="card"><h2>見る範囲</h2><div class="ctl">
+  <label>表示<select data-k="view"><option value="topic" ${F.view==='topic'?'selected':''}>ポイント（トピック）</option><option value="q" ${F.view==='q'?'selected':''}>問題</option></select></label>
+  ${F.view==='q'?`<label>科目<select data-k="f"><option value="">すべての科目</option>${SUBJ.map(f=>`<option ${F.f===f?'selected':''}>${esc(f)}</option>`).join('')}</select></label>
+  <label>トピック<select data-k="t"><option value="">指定しない</option>${TOP.map(t=>`<option value="${esc(t.id)}" ${F.t===t.id?'selected':''}>${esc(t.title)}</option>`).join('')}</select></label>
+  <label>説明<select data-k="only"><option value="w" ${F.only==='w'?'selected':''}>選択肢の説明がある問題</option><option value="" ${F.only===''?'selected':''}>すべての問題</option><option value="x" ${F.only==='x'?'selected':''}>確認用の問題だけ</option></select></label>
+  <label>ことばで探す<input type="search" data-k="s" value="${esc(F.s)}" placeholder="例：ノロウイルス"></label>`:''}
+  <label class="chk"><input type="checkbox" data-k="flag" ${F.flag?'checked':''}> 印を付けたものだけ</label></div></div>`}
+
+function flagUI(key){const n=notes()[key]||{};
+  return `<div class="row"><button class="flag" data-a="flag" data-key="${esc(key)}" aria-pressed="${!!n.f}">${n.f?'⚑ 要修正':'⚐ 要修正の印を付ける'}</button></div>
+  <textarea data-note="${esc(key)}" placeholder="どこをどう直すか（例：b の説明「〜」は「〜」が正しい）">${esc(n.m||'')}</textarea>`}
+
+function topicView(){const N=notes();
+  const list=TOP.filter(t=>!F.flag||N['T:'+t.id]?.f);
+  if(!list.length)return '<p class="muted">表示するものがありません。</p>';
+  return list.map(t=>`<article class="card ${N['T:'+t.id]?.f?'on':''}"><span class="id">トピック：${esc(t.id)}</span>
+  <h2>${esc(t.title)}</h2><p class="muted sm">${esc(t.sub)}</p><p><b>${esc(t.lead)}</b></p>
+  <table><thead><tr>${t.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+  <p class="trap"><b>ひっかけの定番</b>　${esc(t.trap)}</p><ul>${t.points.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  ${(t.related||[]).length?`<p class="sm"><b>つながる知識</b></p><ul class="sm">${t.related.map(([a,b])=>`<li><b>${esc(a)}</b>：${esc(b)}</li>`).join('')}</ul>`:''}
+  <p class="sm muted">関係する問題：${QA.filter(q=>(q.t||[]).includes(t.id)).length}問</p>${flagUI('T:'+t.id)}</article>`).join('')}
+
+function qList(){const N=notes(),s=F.s.trim();
+  return QA.filter(q=>(!F.f||q.f===F.f)&&(!F.t||(q.t||[]).includes(F.t))&&(F.only!=='w'||q.w)&&(F.only!=='x'||q.x)&&(!F.flag||N['Q:'+q.id]?.f)
+    &&(!s||[q.q,q.e,...q.c,...(q.w||[])].join(' ').includes(s)))}
+function qView(){const N=notes(),list=qList();
+  if(!list.length)return '<p class="muted">表示するものがありません。</p>';
+  const shown=list.slice(0,F.lim||60);
+  return `<p class="muted sm">${list.length}問</p>`+shown.map(q=>`<article class="card ${N['Q:'+q.id]?.f?'on':''}"><span class="id">${esc(q.id)}</span><span class="badge">${esc(q.f)}</span>${q.x?'<span class="badge">確認用</span>':''}${(q.t||[]).map(id=>`<span class="badge">${esc((TOP.find(t=>t.id===id)||{}).title||id)}</span>`).join('')}
+  <p class="q">${esc(q.q)}</p>${q.img?`<p class="sm muted">（図あり：${esc(q.alt||q.img)}）</p>`:''}
+  <ol type="a">${q.c.map((c,k)=>`<li class="${q.a.includes(k)?'ok':''}"><span>${esc(c)}${q.a.includes(k)?'　← 正解':''}</span>${q.w?`<span class="w">${esc(q.w[k])}</span>`:''}</li>`).join('')}</ol>
+  ${q.w?'':'<p class="miss">選択肢ごとの説明はまだありません</p>'}<p class="e"><b>解説</b>　${esc(q.e)}</p>${flagUI('Q:'+q.id)}</article>`).join('')
+  +(list.length>shown.length?`<div class="row"><button class="ghost" data-a="more">続きを表示（残り${list.length-shown.length}問）</button></div>`:'')}
+
+function draw(keepScroll){const y=scrollY;m.innerHTML=controls()+(F.view==='topic'?topicView():qView());drawBar();if(keepScroll)scrollTo(0,y)}
+function drawBar(){const N=notes(),n=Object.values(N).filter(x=>x.f||x.m).length;
+  bar.innerHTML=`<span>印・メモ <b>${n}</b>件</span><button data-a="copy" ${n?'':'disabled'}>書き出してコピー</button><button class="ghost" data-a="dl" ${n?'':'disabled'}>ファイルに保存</button>`}
+function exportText(){const N=notes(),out=['国試クイズ 内容の確認メモ（'+new Date().toLocaleString('ja-JP')+'）',''];
+  for(const[k,v]of Object.entries(N)){if(!v.f&&!v.m)continue;const[kind,id]=[k.slice(0,1),k.slice(2)];
+    if(kind==='T'){const t=TOP.find(x=>x.id===id);out.push(`■ トピック「${t?t.title:id}」（${id}）${v.f?'【要修正】':''}`)}
+    else{const q=QA.find(x=>x.id===id);out.push(`■ 問題 ${id}${v.f?'【要修正】':''}`);if(q)out.push('　'+q.q)}
+    if(v.m)out.push('　メモ：'+v.m.replace(/\n/g,'\n　　　'));out.push('')}
+  return out.join('\n')}
+function toast(s){const d=document.createElement('div');d.className='toast';d.textContent=s;document.body.append(d);setTimeout(()=>d.remove(),1800)}
+const A={
+  flag(el){const o=notes(),k=el.dataset.key;o[k]={...(o[k]||{}),f:!(o[k]||{}).f};saveNotes(o);draw(true)},
+  more(){F.lim=(F.lim||60)+60;draw(true)},
+  async copy(){const t=exportText();try{await navigator.clipboard.writeText(t);toast('コピーしました。メールやLINEに貼り付けて送ってください')}catch(e){A.dl()}},
+  dl(){const u=URL.createObjectURL(new Blob([exportText()],{type:'text/plain'}));const a=document.createElement('a');a.href=u;a.download='quiz-check-notes.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&!el.disabled&&A[el.dataset.a])A[el.dataset.a](el)});
+document.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;F[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;F.lim=60;draw()});
+let st;document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.k==='s'){clearTimeout(st);st=setTimeout(()=>{F.s=t.value;F.lim=60;const p=t.selectionStart;draw();const n=m.querySelector('[data-k=s]');n.focus();n.setSelectionRange(p,p)},350);return}
+  if(t.dataset.note!=null){const o=notes(),k=t.dataset.note;o[k]={...(o[k]||{}),m:t.value};if(!o[k].f&&!o[k].m)delete o[k];saveNotes(o);drawBar()}});
+Promise.all([fetch('topics.json').then(r=>r.json()),fetch('quiz.json').then(r=>r.json())]).then(([t,q])=>{TOP=t;QA=q;SUBJ=[...new Set(q.filter(x=>!x.x).map(x=>x.f))];draw()})
+  .catch(()=>{m.innerHTML='<p>読み込めませんでした。通信を確かめて、ページを開き直してください。</p>'});
+</script>
+</body>
+</html>
