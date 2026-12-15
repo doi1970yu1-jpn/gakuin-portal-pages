@@ -126,9 +126,42 @@ function topicCard(id,open){const t=TOP[id];if(!t)return '';
   <p class="tp"><b>ひっかけの定番</b>${esc(t.trap)}</p><ul>${t.points.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
   ${t.related?.length?`<p class="rel"><b>つながる知識</b></p><ul class="rel">${t.related.map(([a,b])=>`<li><b>${esc(a)}</b>：${esc(b)}</li>`).join('')}</ul>`:''}</details>`}
 const topicQs=id=>QA.filter(q=>(q.t||[]).includes(id));
-function wrongIds(){const last={};for(const h of load())for(const r of h.answers||[])last[r.id]=r.ok;return Object.keys(last).filter(k=>!last[k])}
+function wrongIds(){const last={};for(const h of load())for(const r of h.answers||[])last[r.id]=r.ok;return Object.keys(last).filter(k=>!last[k]&&!k.startsWith('C-'))}
 function start(pool,n,label,rank){clearInterval(tick);z={key:Date.now().toString(36)+Math.random().toString(36).slice(2,6),list:shuffle([...pool]).slice(0,n).map(mix),i:0,sel:[],ans:false,res:[],label,pool,n,rank:!!rank};if(z.rank)tStart();draw();scrollTo(0,0)}
 
+// 計算問題の練習：数字を毎回変えて作る（記録には残すが、復習・間違えた問題には入れない）
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pk=a=>a[Math.floor(Math.random()*a.length)];
+const fmt=n=>Number.isInteger(n)?n.toLocaleString('ja-JP'):String(+n.toFixed(2));
+function calcQ(kind,q,ans,alts,unit,e,f){// alts＝[値, なぜ違うか]
+  const seen=new Set([ans]),opts=[[ans,'正解。']];for(const[v,w]of alts){if(v>0&&!seen.has(v)&&opts.length<4){seen.add(v);opts.push([v,w])}}
+  let k=2;while(opts.length<4){const v=+(ans*k).toFixed(2);if(!seen.has(v)){seen.add(v);opts.push([v,'計算が合っていません。'])}k+=1}
+  opts.sort((a,b)=>a[0]-b[0]);
+  return {id:'C-'+kind+'-'+Math.random().toString(36).slice(2,8),calc:kind,f,q,c:opts.map(o=>fmt(o[0])+unit),a:[opts.findIndex(o=>o[0]===ans)],e,w:opts.map(o=>o[1])}}
+const CALC={
+  pcr:{t:'PCR（O\'Leary）',mk(){const n=pk([20,24,25,26,28]),k=ri(Math.ceil(n*0.3),Math.floor(n*2)),p=Math.round(k/(n*4)*100);
+    return calcQ('pcr',`歯数${n}歯のうち、プラークが付着していた歯面は${k}面だった。O'LearyのPCRはどれか。（小数点以下は四捨五入）`,p,
+      [[Math.round(k/n*100),'歯の数で割っています。分母は「歯の数×4面」です。'],[Math.round(k/(n*6)*100),'1歯6面で計算しています。PCRは1歯4面です。'],[100-p,'プラークが付いていない面の割合になっています。'],[Math.round(k/(n*5)*100),'1歯5面で計算しています（咬合面は数えない）。']],
+      '%',`PCR＝付着した歯面数÷（歯数×4面）×100＝${k}÷（${n}×4＝${n*4}）×100≒${p}%。目標は20%以下。`,'歯科保健指導論')}},
+  tox:{t:'フッ化物の見込み中毒量',mk(){const w=pk([10,12,14,15,16,18,20,22,24,25,30]),v=w*5;
+    return calcQ('tox',`体重${w}kgの小児が誤ってフッ化物を飲み込んだ。見込み中毒量（フッ化物イオン）はどれか。`,v,
+      [[w*0.5,'体重1kgあたり0.5mgで計算しています。見込み中毒量は1kgあたり5mgです。'],[w*50,'体重1kgあたり50mgで計算しています。'],[w*2,'体重1kgあたり2mgで計算しています。'],[w*10,'体重1kgあたり10mgで計算しています。']],
+      'mg',`見込み中毒量＝体重1kgあたり5mg。${w}kg×5mg＝${v}mg。これを超えたら医療機関へ。`,'歯科予防処置論')}},
+  ppm:{t:'フッ化ナトリウムの濃度',mk(){const [pc,use]=pk([[0.05,'毎日法の洗口液'],[0.1,'洗口液'],[0.2,'週1回法の洗口液'],[2,'歯面塗布剤']]);const ans=pc===0.05?225:pc===0.2?900:pc===2?9000:450;
+    return calcQ('ppm',`${pc}%フッ化ナトリウム溶液（${use}）のフッ化物イオン濃度はどれか。`,ans,
+      [[ans*10,'1桁多くなっています。'],[ans/10,'1桁少なくなっています。'],[pc*10000,'フッ化ナトリウムそのものの濃度（%×10,000）です。フッ化物イオンはその約45%。']],
+      'ppm',`NaFの%×約4,500＝フッ化物イオンのppm。${pc}%×4,500≒${fmt(ans)}ppm。（NaFのうちフッ素の重さは約45%）`,'歯科予防処置論')}},
+  paste:{t:'歯磨剤のフッ化物量',mk(){const g=pk([0.5,1,1.5,2]),ppm=pk([950,1000,1450,1500]),v=+(g*ppm/1000).toFixed(2);
+    return calcQ('paste',`フッ化物イオン${fmt(ppm)}ppmの歯磨剤を${g}g使った。含まれるフッ化物イオンの量はどれか。`,v,
+      [[+(v*10).toFixed(2),'1桁多くなっています。1ppm＝1gあたり0.001mgです。'],[+(v/10).toFixed(3),'1桁少なくなっています。'],[+(ppm/1000).toFixed(2),'歯磨剤1gあたりの量です。使った量（g）をかけていません。']],
+      'mg',`1,000ppm＝1gあたり1mg。${fmt(ppm)}ppm×${g}g＝${fmt(v)}mg。`,'歯科予防処置論')}},
+  cal:{t:'アタッチメントロス',mk(){const d=ri(3,8);if(Math.random()<0.6){const r=ri(1,4),v=d+r;
+      return calcQ('cal',`ポケットの深さ${d}mm、歯肉辺縁はセメント-エナメル境より${r}mm根尖側にある（歯肉退縮${r}mm）。アタッチメントロスはどれか。`,v,
+        [[d,'ポケットの深さだけです。歯肉退縮の分も付着が失われています。'],[r,'歯肉退縮の量だけです。'],[d-r,'引いています。歯肉が下がっている（退縮）ときは足します。']],'mm',`歯肉退縮があるときは足す。${d}＋${r}＝${v}mm。`,'歯科予防処置論')}
+    const c=ri(1,Math.min(3,d-1)),v=d-c;
+    return calcQ('cal',`ポケットの深さ${d}mm、歯肉辺縁はセメント-エナメル境より${c}mm歯冠側にある（歯肉が腫れている）。アタッチメントロスはどれか。`,v,
+      [[d,'ポケットの深さだけです。歯肉が腫れて上にある分は、付着の喪失ではありません。'],[d+c,'足しています。歯肉辺縁がCEJより歯冠側にあるときは引きます。'],[c,'歯肉辺縁とCEJの距離だけです。']],'mm',`歯肉辺縁がCEJより歯冠側にあるときは引く。${d}−${c}＝${v}mm。`,'歯科予防処置論')}}};
+const calcSet=(kind,n)=>Array.from({length:n},()=>CALC[kind==='mix'?pk(Object.keys(CALC)):kind].mk());
+const CA={calc(el){const k=el.dataset.k;tab='quiz';start(calcSet(k,10),10,'計算：'+(k==='mix'?'まぜて':CALC[k].t));z.calc=k}};
 function setup(){
   const recs=load(),wrong=wrongIds();
   const best=f=>{const r=recs.filter(x=>x.label===f);return r.length?Math.max(...r.map(x=>x.p)):null};
@@ -139,6 +172,7 @@ function setup(){
   <div class="actions"><button>スタート</button>${wrong.length?`<button type="button" class="ghost" data-a="wrong">前に間違えた問題（${wrong.length}問）</button>`:''}</div></form>
   ${(()=>{const due=rvDue();return due.length?`<div class="card rv"><h2 style="font-size:20px">📅 今日の復習 <span class="num">${due.length}問</span></h2><p class="muted">前に間違えた問題・自信がなかった問題を、翌日・3日後・1週間後にもう一度出します。3回続けて正解すると卒業です。</p><div class="actions"><button type="button" data-a="review">今日の復習をする</button></div></div>`:''})()}
   ${Object.keys(TOP).length?`<div class="card"><h2 style="font-size:20px">💡 ポイント集（試作）</h2><p class="muted">まちがえやすいところを、表と一緒にまとめました。トピックごとに問題をまとめて解けます。</p>${Object.values(TOP).map(t=>topicCard(t.id,false)+`<div class="actions"><button type="button" class="ghost" data-a="tstart" data-t="${esc(t.id)}">「${esc(t.title)}」の問題をまとめて解く（${topicQs(t.id).length}問）</button></div>`).join('')}</div>`:''}
+  <div class="card"><h2 style="font-size:20px">🧮 計算問題の練習</h2><p class="muted">数字が毎回変わるので、何回でも練習できます（1回10問）。</p><div class="calcs">${Object.entries(CALC).map(([k,v])=>`<button type="button" class="ghost" data-a="calc" data-k="${k}">${esc(v.t)}</button>`).join('')}<button type="button" data-a="calc" data-k="mix">まぜて10問</button></div></div>
   <div class="card rkin"><h2 style="font-size:20px">🏆 今月のランキングに挑戦</h2>
   <p class="muted">全科目からランダムに<b>${RN}問</b>。1問<b>10秒</b>（「2つ選べ」の問題と図の問題は<b>15秒</b>）です。その月のいちばん良い記録で順位が決まり、1位にはもも丸の壁紙のプレゼントがあります。</p>
   <div class="actions"><button type="button" data-a="rstart">ランキングに挑戦する</button><button type="button" class="ghost" data-a="tab" data-t="rank">ランキングを見る</button></div></div>
@@ -400,15 +434,15 @@ const A={
   pick(el){const q=z.list[z.i],k=+el.dataset.k;
     if(q.a.length>1)z.sel=z.sel.includes(k)?z.sel.filter(x=>x!==k):[...z.sel,k].slice(-q.a.length);else z.sel=[k];draw()},
   answer(el,to){if(!z||z.ans)return;const q=z.list[z.i];z.to=!!to;z.ok=!to&&z.sel.length===q.a.length&&q.a.every(k=>z.sel.includes(k));z.ans=true;
-    const r={id:q.id,f:q.f,ok:z.ok,sel:z.sel.slice(),uns:!!z.uns};if(!z.rank)rvMark(q.id,z.ok,z.uns);if(z.rank){clearInterval(tick);r.ms=Math.min(z.lim,Math.round(performance.now()-z.t0))}z.res.push(r);draw()},
+    const r={id:q.id,f:q.f,ok:z.ok,sel:z.sel.slice(),uns:!!z.uns};if(!z.rank&&!q.calc)rvMark(q.id,z.ok,z.uns);if(z.rank){clearInterval(tick);r.ms=Math.min(z.lim,Math.round(performance.now()-z.t0))}z.res.push(r);draw()},
   next(){z.i++;z.sel=[];z.ans=false;z.uns=false;
     if(z.i>=z.list.length)finish(false);else if(z.rank)tStart();
     draw();scrollTo(0,0)},
   pause(){if(z.ans){z.i++;z.sel=[];z.ans=false;if(z.i>=z.list.length){finish(false);draw();scrollTo(0,0);return}}z.pause=true;draw();scrollTo(0,0)},
   resume(){z.pause=false;z.done=false;z.partial=false;draw();scrollTo(0,0)},
   score(){finish(true);draw();scrollTo(0,0)},
-  retry(){start(z.pool,z.n,z.label,z.rank)},
-  redo(){const wq=z.res.filter(r=>!r.ok).map(r=>QA.find(q=>q.id===r.id));start(wq,wq.length,'間違えた問題の解き直し')},
+  retry(){if(z.calc){const k=z.calc;start(calcSet(k,10),10,z.label);z.calc=k;return}start(z.pool,z.n,z.label,z.rank)},
+  redo(){const wq=z.res.filter(r=>!r.ok).map(r=>QA.find(q=>q.id===r.id)||z.list.find(q=>q.id===r.id));start(wq,wq.length,'間違えた問題の解き直し')},
   wrong(){const ids=wrongIds(),pool=QA.filter(q=>ids.includes(q.id));start(pool,pool.length,'前に間違えた問題')},
   quit(){clearInterval(tick);z=null;draw();scrollTo(0,0)},
   uns(el){z.uns=el.checked},
@@ -419,6 +453,7 @@ const A={
   clear(el){if(!clearArmed){clearArmed=true;el.textContent='もう一度押すと全て消えます';setTimeout(()=>{clearArmed=false;const b=document.getElementById('clr');if(b)b.textContent='記録を消す'},4000);return}
     clearArmed=false;store([]);draw()}
 };
+Object.assign(A,CA);
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&!el.disabled&&A[el.dataset.a])A[el.dataset.a](el)});
 m.addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.target);if(e.target.id==='prof'){saveProf(d);return}pick={f:d.get('f'),n:d.get('n')};
   tab='quiz';start(pick.f?QS.filter(q=>q.f===pick.f):QS,+pick.n,pick.f||'全科目ランダム')});
@@ -478,6 +513,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;flex:1 1 180
 .trap{border-radius:12px;padding:12px 16px;background:light-dark(#fff6e0,#2a2312);border:1.5px solid light-dark(#f0c060,#6a5524);margin:0 0 12px}
 .trap>b{display:block;color:light-dark(#9a5b00,#ffc76a);font-size:16px;margin-bottom:4px}.trap>b::before{content:"⚠ "}
 .trap p{margin:6px 0 0;display:flex;gap:8px;align-items:flex-start}.trap .ab{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff;font-weight:700;font-size:14px}
+.calcs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.calcs button{padding:0 10px;font-size:15px;min-height:52px;line-height:1.3}.calcs button:last-child{grid-column:1/-1}
 .topic{border-radius:12px;border:1.5px solid var(--pri);background:var(--pri2);padding:4px 14px;margin:0 0 10px}
 .topic summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;padding:8px 28px 8px 0;list-style:none;position:relative}.topic summary::-webkit-details-marker{display:none}
 .topic summary::after{content:"＋";position:absolute;right:0;top:10px;color:var(--pri);font-weight:700}.topic[open] summary::after{content:"−"}
