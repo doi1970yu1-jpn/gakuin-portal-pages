@@ -84,7 +84,7 @@ fieldset{border:0;padding:0;margin:0 0 18px}legend{font-weight:700;font-size:16p
 .log .o{grid-row:1/3;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:20px}
 .log .o.y{border:3px solid var(--acc);color:var(--acc)}.log .o.n{border:2px solid var(--line);color:var(--mut);font-size:14px}
 .log .t{font-weight:700;font-size:15px}.log .d{font-size:13px;color:var(--mut)}.log .s{grid-row:1/3;grid-column:3;text-align:right;font-weight:700}
-.subj{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.sg{display:grid;grid-template-columns:minmax(0,1fr) auto 1.4em;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}.sg .meter,.sg .sm{grid-column:1/-1}.sg .sm{font-size:12.5px}.sg .o{color:var(--ok);font-weight:700}.radar,.trend{display:block;width:100%;height:auto;margin:6px 0 4px}.radar{max-width:420px;margin-inline:auto}.rg{fill:none;stroke:var(--line);stroke-width:1}.rp{fill:none;stroke:var(--acc);stroke-width:1.5;stroke-dasharray:4 3}.rv2{fill:color-mix(in srgb,var(--pri) 22%,transparent);stroke:var(--pri);stroke-width:2.2;stroke-linejoin:round}.rd{fill:var(--pri)}.rl{font-size:12.5px;font-weight:700;fill:var(--ink)}.rn{font-size:12px;fill:var(--mut)}.rn.ok{fill:var(--ok);font-weight:700}.ax{font-size:10.5px;fill:var(--mut)}.ax.acc{fill:var(--acc)}.tl{fill:none;stroke:var(--pri);stroke-width:2;stroke-linejoin:round}.tok{fill:var(--ok)}.tng{fill:var(--card);stroke:var(--mut);stroke-width:2}.subj{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
 .subj .o{color:var(--acc);font-weight:700;font-size:18px;width:24px;text-align:center}
 </style>
 
@@ -186,13 +186,43 @@ function result(){const t=z.res.length,c=z.res.filter(r=>r.ok).length,p=pct(c,t)
 function weak(wq){const ids=[...new Set(wq.flatMap(q=>q.t||[]))].filter(id=>TOP[id]);if(!ids.length)return '';
   return `<h3 class="sec">見直したいポイント</h3><div class="card deep">${ids.map(id=>topicCard(id,false)+`<div class="actions"><button class="ghost" data-a="tstart" data-t="${esc(id)}">「${esc(TOP[id].title)}」の問題をまとめて解く（${topicQs(id).length}問）</button></div>`).join('')}</div>`}
 
+// 記録のグラフ：科目ごと・トピックごとの正答率、点数の移り変わり
+const SHORT={'人体（歯・口腔を除く）の構造と機能':'人体','歯・口腔の構造と機能':'歯・口腔','疾病の成り立ち及び回復過程の促進':'疾病','歯・口腔の健康と予防に関わる人間と社会の仕組み':'社会と予防','歯科衛生士概論':'概論','臨床歯科医学':'臨床','歯科予防処置論':'予防処置','歯科保健指導論':'保健指導','歯科診療補助論':'診療補助'};
+function stats(recs){const Q={};for(const q of QA)Q[q.id]=q;const f={},t={};for(const s of SUBJ)f[s]={n:0,c:0};
+  for(const h of recs)for(const a of h.answers||[]){const q=Q[a.id];if(!q)continue;if(f[q.f]){f[q.f].n++;if(a.ok)f[q.f].c++}
+    for(const id of q.t||[]){if(!TOP[id])continue;const o=t[id]=t[id]||{id,n:0,c:0};o.n++;if(a.ok)o.c++}}
+  const weak=Object.values(t).filter(o=>o.n>=3).map(o=>({...o,r:pct(o.c,o.n)})).filter(o=>o.r<100).sort((a,b)=>a.r-b.r||b.n-a.n).slice(0,3);
+  return {f,weak}}
+function radar(F){const n=SUBJ.length,cx=180,cy=160,R=100,pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [cx+Math.cos(a)*R*r/100,cy+Math.sin(a)*R*r/100]};
+  const ring=r=>SUBJ.map((_,i)=>pt(i,r).map(v=>v.toFixed(1)).join(',')).join(' ');
+  const val=SUBJ.map((f,i)=>pt(i,F[f].n?pct(F[f].c,F[f].n):0).map(v=>v.toFixed(1)).join(',')).join(' ');
+  return `<svg class="radar" viewBox="0 0 360 320" role="img" aria-label="科目ごとの正答率のレーダーグラフ">
+  ${[20,40,60,100].map(r=>`<polygon points="${ring(r)}" class="rg"/>`).join('')}<polygon points="${ring(80)}" class="rp"/>
+  ${SUBJ.map((_,i)=>{const [x,y]=pt(i,100);return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="rg"/>`}).join('')}
+  <polygon points="${val}" class="rv2"/>
+  ${SUBJ.map((f,i)=>{const s=F[f],v=s.n?pct(s.c,s.n):0,[x,y]=pt(i,v);return s.n?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" class="rd"/>`:''}).join('')}
+  ${SUBJ.map((f,i)=>{const s=F[f],[x,y]=pt(i,124),an=Math.abs(x-cx)<8?'middle':x>cx?'start':'end';return `<text x="${x.toFixed(1)}" y="${(y-2).toFixed(1)}" text-anchor="${an}" class="rl">${esc(SHORT[f]||f)}</text><text x="${x.toFixed(1)}" y="${(y+13).toFixed(1)}" text-anchor="${an}" class="rn ${s.n&&pct(s.c,s.n)>=PASS?'ok':''}">${s.n?pct(s.c,s.n)+'%':'−'}</text>`}).join('')}
+  </svg>`}
+function trend(rs){const W=320,H=150,L=30,T=10,B=22,w=W-L-10,hh=H-T-B,x=i=>L+(rs.length>1?i*w/(rs.length-1):w/2),y=p=>T+hh*(1-p/100);
+  return `<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="点数の移り変わりの折れ線グラフ">
+  ${[0,50,100].map(p=>`<line x1="${L}" x2="${W-10}" y1="${y(p)}" y2="${y(p)}" class="rg"/><text x="${L-5}" y="${y(p)+4}" text-anchor="end" class="ax">${p}</text>`).join('')}
+  <line x1="${L}" x2="${W-10}" y1="${y(PASS)}" y2="${y(PASS)}" class="rp"/><text x="${L-5}" y="${y(PASS)+4}" text-anchor="end" class="ax acc">80</text>
+  <polyline points="${rs.map((r,i)=>x(i).toFixed(1)+','+y(r.p).toFixed(1)).join(' ')}" class="tl"/>
+  ${rs.map((r,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(r.p).toFixed(1)}" r="4" class="${r.p>=PASS?'tok':'tng'}"><title>${esc(r.when)} ${esc(r.label)} ${r.p}%</title></circle>`).join('')}
+  <text x="${L}" y="${H-4}" class="ax">${esc(rs[0].when.slice(5,10))}</text><text x="${W-10}" y="${H-4}" text-anchor="end" class="ax">${esc(rs[rs.length-1].when.slice(5,10))}</text>
+  </svg>`}
+
 const row=h=>`<div class="log"><span class="o ${h.p>=PASS?'y':'n'}">${h.p>=PASS?'〇':'−'}</span><span class="t">${esc(h.label)}</span><span class="d num">${esc(h.when)}</span><span class="s num">${h.c} / ${h.t}問<br><span class="${h.p>=PASS?'':'muted'}">${h.p}%</span></span></div>`;
 
 function logs(){const recs=load();
   if(!recs.length)return `<div class="card"><h2 style="font-size:20px">記録</h2><p class="muted">まだ記録がありません。問題を解くと、日時と点数がここに残ります。</p></div>`;
   const passN=recs.filter(h=>h.p>=PASS).length;
-  return `<div class="card"><h2 style="font-size:20px">科目ごとの成績</h2><p class="muted">一度でも8割以上をとった科目に〇がつきます。</p>
-  ${SUBJ.map(f=>{const r=recs.filter(x=>x.label===f),b=r.length?Math.max(...r.map(x=>x.p)):null;return `<div class="subj"><span>${esc(f)}</span><span class="num muted">${r.length?`最高 ${b}%・${r.length}回`:'未挑戦'}</span><span class="o">${b>=PASS?'〇':''}</span></div>`}).join('')}</div>
+  const S=stats(recs),tried=SUBJ.filter(f=>S.f[f].n);
+  return `<div class="card"><h2 style="font-size:20px">科目ごとの成績</h2><p class="muted">これまでに解いた問題の正答率です。赤い線が合格ライン（80%）。一度でも8割以上をとった科目に〇がつきます。</p>
+  ${tried.length?radar(S.f):''}
+  ${SUBJ.map(f=>{const r=recs.filter(x=>x.label===f),b=r.length?Math.max(...r.map(x=>x.p)):null,s=S.f[f],rt=pct(s.c,s.n);return `<div class="sg"><span>${esc(f)}</span><span class="num ${s.n&&rt<PASS?'muted':''}">${s.n?`<b>${rt}%</b>（${s.c} / ${s.n}問）`:'<span class="muted">未挑戦</span>'}</span><span class="o">${b>=PASS?'〇':''}</span>${s.n?`<div class="meter"><i class="${rt<PASS?'low':''}" style="width:${rt}%"></i></div>`:''}${r.length?`<span class="muted num sm">科目別テストの最高 ${b}%・${r.length}回</span>`:''}</div>`}).join('')}</div>
+  ${recs.length>1?`<div class="card"><h2 style="font-size:20px">点数の移り変わり</h2><p class="muted">最近${Math.min(20,recs.length)}回の点数です。</p>${trend(recs.slice(-20))}</div>`:''}
+  ${S.weak.length?`<div class="card"><h2 style="font-size:20px">苦手なポイント</h2><p class="muted">ポイント集のトピックのうち、正答率が低いものです（3問以上解いたもの）。</p>${S.weak.map(w=>`<div class="sg"><span>${esc(TOP[w.id].title)}</span><span class="num"><b>${w.r}%</b>（${w.c} / ${w.n}問）</span><span></span><div class="meter"><i class="${w.r<PASS?'low':''}" style="width:${w.r}%"></i></div></div><div class="actions"><button class="ghost" data-a="tstart" data-t="${esc(w.id)}">「${esc(TOP[w.id].title)}」の問題をまとめて解く</button></div>`).join('')}</div>`:''}
   <div class="card"><h2 style="font-size:20px">これまでの記録</h2><p class="muted num">${recs.length}回挑戦・合格 ${passN}回</p>${recs.slice().reverse().map(row).join('')}
   <p class="muted" style="font-size:13px;margin-top:12px">記録はこのスマホ（ブラウザ）の中だけに保存されます。</p>
   <div class="actions"><button class="ghost" data-a="clear" id="clr">記録を消す</button></div></div>`}
