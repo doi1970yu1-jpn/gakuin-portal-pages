@@ -120,11 +120,13 @@ function rvMark(id,ok,unsure){const o=rvLoad(),r=o[id];
   rvSave(o)}
 const rvDue=()=>{const o=rvLoad(),t=ymd(new Date());return Object.keys(o).filter(k=>o[k].due<=t&&QA.some(q=>q.id===k))};
 const trap=(q,sel)=>{if(!q.w)return '';const ws=sel.filter(k=>!q.a.includes(k)&&q.w[k]);return ws.length?`<div class="trap"><b>ひっかけ注意</b>${ws.map(k=>`<p><span class="ab">${AB[k]}</span>${esc(q.w[k])}</p>`).join('')}</div>`:''};
+// 「つながる知識」の名前が、ほかのトピックの名前と合えば、そのトピックを開けるようにする
+const relId=(name,self)=>{const n=name.replace(/（.*?）/g,'');const t=Object.values(TOP).find(t=>t.id!==self&&(t.title===name||t.title.replace(/（.*?）/g,'')===n));return t?t.id:''};
 function topicCard(id,open){const t=TOP[id];if(!t)return '';
-  return `<details class="topic" ${open?'open':''}><summary><span class="pt">ポイント！</span><b>${esc(t.title)}</b><span class="muted">${esc(t.sub)}</span></summary>
+  return `<details class="topic" data-id="${esc(id)}" ${open?'open':''}><summary><span class="pt">ポイント！</span><b>${esc(t.title)}</b><span class="muted">${esc(t.sub)}</span></summary>
   <p class="lead">${esc(t.lead)}</p><div class="tscroll"><table class="cmp c${t.cols.length}"><thead><tr>${t.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map((c,i)=>i?`<td>${esc(c)}</td>`:`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>
   <p class="tp"><b>ひっかけの定番</b>${esc(t.trap)}</p><ul>${t.points.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-  ${t.related?.length?`<p class="rel"><b>つながる知識</b></p><ul class="rel">${t.related.map(([a,b])=>`<li><b>${esc(a)}</b>：${esc(b)}</li>`).join('')}</ul>`:''}</details>`}
+  ${t.related?.length?`<p class="rel"><b>つながる知識</b></p><ul class="rel">${t.related.map(([a,b])=>{const r=relId(a,id);return `<li>${r?`<button class="rlink" data-a="topen" data-t="${esc(r)}">${esc(a)} ›</button>`:`<b>${esc(a)}</b>`}：${esc(b)}</li>`}).join('')}</ul>`:''}</details>`}
 const topicQs=id=>QA.filter(q=>(q.t||[]).includes(id));
 function wrongIds(){const last={};for(const h of load())for(const r of h.answers||[])last[r.id]=r.ok;return Object.keys(last).filter(k=>!last[k])}
 function start(pool,n,label,rank){clearInterval(tick);z={key:Date.now().toString(36)+Math.random().toString(36).slice(2,6),list:shuffle([...pool]).slice(0,n).map(mix),i:0,sel:[],ans:false,res:[],label,pool,n,rank:!!rank};if(z.rank)tStart();draw();scrollTo(0,0)}
@@ -138,7 +140,7 @@ function setup(){
   <fieldset><legend>問題数</legend><div class="seg">${[['10','10問'],['20','20問'],['50','50問'],['9999','すべて']].map(([n,l])=>`<label><input type="radio" name="n" value="${n}" ${pick.n===n?'checked':''}><span>${l}</span></label>`).join('')}</div></fieldset>
   <div class="actions"><button>スタート</button>${wrong.length?`<button type="button" class="ghost" data-a="wrong">前に間違えた問題（${wrong.length}問）</button>`:''}</div></form>
   ${(()=>{const due=rvDue();return due.length?`<div class="card rv"><h2 style="font-size:20px">📅 今日の復習 <span class="num">${due.length}問</span></h2><p class="muted">前に間違えた問題・自信がなかった問題を、翌日・3日後・1週間後にもう一度出します。3回続けて正解すると卒業です。</p><div class="actions"><button type="button" data-a="review">今日の復習をする</button></div></div>`:''})()}
-  ${Object.keys(TOP).length?`<div class="card"><h2 style="font-size:20px">💡 ポイント集（試作）</h2><p class="muted">まちがえやすいところを、表と一緒にまとめました。トピックごとに問題をまとめて解けます。</p>${Object.values(TOP).map(t=>topicCard(t.id,false)+`<div class="actions"><button type="button" class="ghost" data-a="tstart" data-t="${esc(t.id)}">「${esc(t.title)}」の問題をまとめて解く（${topicQs(t.id).length}問）</button></div>`).join('')}</div>`:''}
+  ${Object.keys(TOP).length?`<div class="card"><h2 style="font-size:20px">💡 ポイント集（試作）</h2><p class="muted">まちがえやすいところを、表と一緒にまとめました。トピックごとに問題をまとめて解けます。</p><div class="actions"><button type="button" data-a="fcpick">🃏 暗記カードで覚える</button></div>${Object.values(TOP).map(t=>topicCard(t.id,false)+`<div class="actions"><button type="button" class="ghost" data-a="tstart" data-t="${esc(t.id)}">「${esc(t.title)}」の問題をまとめて解く（${topicQs(t.id).length}問）</button></div>`).join('')}</div>`:''}
   <div class="card rkin"><h2 style="font-size:20px">🏆 今月のランキングに挑戦</h2>
   <p class="muted">全科目からランダムに<b>${RN}問</b>。1問<b>10秒</b>（「2つ選べ」の問題と図の問題は<b>15秒</b>）です。その月のいちばん良い記録で順位が決まり、1位にはもも丸の壁紙のプレゼントがあります。</p>
   <div class="actions"><button type="button" data-a="rstart">ランキングに挑戦する</button><button type="button" class="ghost" data-a="tab" data-t="rank">ランキングを見る</button></div></div>
@@ -229,7 +231,7 @@ function logs(){const recs=load();
 
 function draw(){
   for(const b of document.querySelectorAll('#nav button')){if(b.dataset.t===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
-  m.innerHTML=tab==='log'?logs():tab==='rank'?rankView():!z?setup():z.done?result():z.pause?pauseView():question()}
+  m.innerHTML=tab==='log'?logs():tab==='rank'?rankView():FC?fcView():!z?setup():z.done?result():z.pause?pauseView():question()}
 
 // ===== 今月のランキング（50問・1問10秒／「2つ選べ」と図の問題は15秒）=====
 // 記録は、ランキング専用の台帳 quiz_rank（supabase-quiz-rank.sql）に、挑戦ごとに1行ずつ足していく。
@@ -394,6 +396,30 @@ const RA={
 document.addEventListener('change',e=>{if(e.target.dataset.change==='rkm'){RK.m=e.target.value;RK.rows=null;RK.err=false;draw()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){RA.wpclose();RA.pclose()}});
 
+// 暗記カード：トピックの表の1行を1枚にする。表＝問い、裏＝答え
+let FC=null;
+function fcCards(id){return (id?[TOP[id]]:Object.values(TOP)).flatMap(t=>t.rows.map(r=>({tt:t.title,front:r[0],ask:t.cols.slice(1).filter(Boolean).join('・'),back:r.slice(1).map((v,i)=>[t.cols[i+1]||'',v])})))}
+function fcView(){
+  if(FC.pick)return `<div class="card"><h2 style="font-size:20px">🃏 暗記カード</h2><p class="muted">ポイント集の表を、1行ずつカードにしました。表を見て答えを思い出し、めくって確かめます。</p>
+  <label>トピック<select id="fct"><option value="">すべてのトピック（${fcCards('').length}枚）</option>${Object.values(TOP).map(t=>`<option value="${esc(t.id)}">${esc(t.title)}（${t.rows.length}枚）</option>`).join('')}</select></label>
+  <div class="actions"><button data-a="fcgo">はじめる</button><button class="ghost" data-a="fcquit">もどる</button></div></div>`;
+  const c=FC.list[0],n=FC.total;
+  if(!c)return `<div class="card res"><h2 style="font-size:22px">全部覚えました！</h2><p class="num">${n}枚・めくった回数 ${FC.turn}回</p><div class="actions"><button data-a="fcgo2">もう一度最初から</button><button class="ghost" data-a="fcquit">最初の画面へ</button></div></div>`;
+  return `<div class="card"><div class="qtop"><span class="badge">${esc(c.tt)}</span><span class="muted num">覚えた ${n-FC.list.length} / ${n}枚</span></div><div class="prog"><i style="width:${pct(n-FC.list.length,n)}%"></i></div>
+  <button class="fc ${FC.flip?'back':''}" data-a="fcflip" aria-label="${FC.flip?'カードの裏':'カードの表。押すとめくる'}"><span class="ff">${esc(c.front)}</span>${FC.flip?`<dl>${c.back.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:`<span class="fa">${esc(c.ask)}は？</span><span class="muted fh">押してめくる</span>`}</button>
+  ${FC.flip?`<div class="actions"><button class="ghost" data-a="fcagain">もう一度（あとで出す）</button><button data-a="fcok">覚えた</button></div>`:''}
+  <div class="fcx"><button data-a="fcquit">やめる</button></div></div>`}
+const FA={
+  fcpick(){FC={pick:true};draw();scrollTo(0,0)},
+  fcgo(){const id=(document.getElementById('fct')||{}).value||'';const l=shuffle(fcCards(id));FC={id,list:l,total:l.length,flip:false,turn:0};draw();scrollTo(0,0)},
+  fcgo2(){const l=shuffle(fcCards(FC.id));FC={id:FC.id,list:l,total:l.length,flip:false,turn:0};draw()},
+  fcflip(){if(!FC.flip){FC.flip=true;FC.turn++;draw()}},
+  fcok(){FC.list.shift();FC.flip=false;draw()},
+  fcagain(){const c=FC.list.shift();FC.list.splice(Math.min(FC.list.length,3+Math.floor(Math.random()*3)),0,c);FC.flip=false;draw()},
+  fcquit(){FC=null;draw();scrollTo(0,0)},
+  topen(el){const id=el.dataset.t,host=el.closest('.topic');const nx=host&&host.nextElementSibling;
+    if(nx&&nx.dataset&&nx.dataset.id===id){nx.open=true;nx.scrollIntoView({behavior:'smooth',block:'start'});return}
+    host.insertAdjacentHTML('afterend',topicCard(id,true));host.nextElementSibling.scrollIntoView({behavior:'smooth',block:'start'})}};
 let clearArmed=false;
 const A={
   tab(el){tab=el.dataset.t;draw();scrollTo(0,0)},
@@ -415,7 +441,7 @@ const A={
   derive(el){const add=shuffle(topicQs(el.dataset.t).filter(x=>!z.list.some(y=>y.id===x.id))).slice(0,2).map(mix);z.list.splice(z.i+1,0,...add);draw()},
   tstart(el){const t=TOP[el.dataset.t];tab='quiz';start(topicQs(el.dataset.t),9999,'ポイント：'+t.title)},
   review(){const ids=rvDue(),pool=QA.filter(q=>ids.includes(q.id));start(pool,pool.length,'今日の復習')},
-  ...RA,
+  ...RA,...FA,
   clear(el){if(!clearArmed){clearArmed=true;el.textContent='もう一度押すと全て消えます';setTimeout(()=>{clearArmed=false;const b=document.getElementById('clr');if(b)b.textContent='記録を消す'},4000);return}
     clearArmed=false;store([]);draw()}
 };
@@ -478,6 +504,12 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;flex:1 1 180
 .trap{border-radius:12px;padding:12px 16px;background:light-dark(#fff6e0,#2a2312);border:1.5px solid light-dark(#f0c060,#6a5524);margin:0 0 12px}
 .trap>b{display:block;color:light-dark(#9a5b00,#ffc76a);font-size:16px;margin-bottom:4px}.trap>b::before{content:"⚠ "}
 .trap p{margin:6px 0 0;display:flex;gap:8px;align-items:flex-start}.trap .ab{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff;font-weight:700;font-size:14px}
+.rlink{min-height:0;padding:0;background:none;color:var(--pri);font-weight:700;text-decoration:underline;text-underline-offset:3px;font-size:inherit}
+.fcx{margin-top:26px;padding-top:14px;border-top:1px dashed var(--line);text-align:center}.fcx button{min-height:44px;font-size:15px;font-weight:400;background:transparent;color:var(--mut);border:0;text-decoration:underline}
+.fc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;min-height:240px;margin:14px 0 0;padding:22px 18px;border-radius:16px;border:2px solid var(--pri);background:var(--pri2);color:var(--ink);font-weight:400;text-align:center}
+.fc .ff{font-size:26px;font-weight:700;line-height:1.35}.fc .fa{font-size:17px;color:var(--pri);font-weight:700}.fc .fh{font-size:14px}
+.fc.back{background:var(--card);align-items:stretch;text-align:left}.fc.back .ff{text-align:center}
+.fc dl{margin:0;display:grid;gap:8px}.fc dl div{border-top:1px solid var(--line);padding-top:8px}.fc dt{font-size:13px;color:var(--mut);font-weight:700}.fc dd{margin:0;font-size:17px}
 .topic{border-radius:12px;border:1.5px solid var(--pri);background:var(--pri2);padding:4px 14px;margin:0 0 10px}
 .topic summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;padding:8px 28px 8px 0;list-style:none;position:relative}.topic summary::-webkit-details-marker{display:none}
 .topic summary::after{content:"＋";position:absolute;right:0;top:10px;color:var(--pri);font-weight:700}.topic[open] summary::after{content:"−"}
