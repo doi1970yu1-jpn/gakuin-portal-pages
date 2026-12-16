@@ -41,10 +41,6 @@ header{background:linear-gradient(120deg,light-dark(#1557c4,#0d2554),light-dark(
 .who a.fb{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;background:light-dark(#fff,#062026);color:var(--pri);font-weight:700;text-decoration:none}
 .who a.fb:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .who button[aria-pressed=true]{opacity:1;background:light-dark(#fff,#062026);color:var(--pri)}
-nav{display:flex;gap:4px;overflow-x:auto;max-width:1100px;margin:14px auto 0;scrollbar-width:none}
-nav button{flex:none;background:transparent;color:#fff;border-radius:10px 10px 0 0;opacity:.8;font-weight:400}
-nav button[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1;font-weight:700}
-@media(min-width:760px){nav{flex-wrap:wrap;overflow:visible}nav button{border-radius:10px;margin-bottom:6px}nav button[aria-current=page]{border-radius:10px}header{padding-bottom:8px}}
 .modebar{max-width:1100px;margin:12px auto 0;padding:0 max(5vw,16px);font-size:13px;color:var(--mut)}
 </style>
 <header>
@@ -52,9 +48,8 @@ nav button[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1;fo
     <div class="brand"><span class="pals"><img src="img/momomaru.png" alt="もも丸"><img src="img/dog.png" alt="犬"></span><div><b>岡山高等歯科衛生専門学院</b><span>学生・教職員ポータル（試作）</span></div></div>
     <div class="who" id="who"></div>
   </div>
-  <nav id="nav" aria-label="メニュー"></nav>
 </header>
-<p class="modebar" id="modebar"></p>
+<div class="modebar" id="modebar"></div>
 
 <style>
 main{max-width:1100px;margin:0 auto;padding:8px max(5vw,16px) 64px}
@@ -176,8 +171,71 @@ table.vac select.vs{min-width:96px;min-height:38px;padding:4px 8px;font-weight:7
 .ystep.done .yno{background:light-dark(#e2f4ec,#143327);color:var(--ok)}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--acc);display:inline-block;flex:none}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut);font-size:13px}.stack td:empty{display:none}.bars>div{grid-template-columns:minmax(0,1fr) auto}.bars .meter{grid-column:1/-1;grid-row:2}}
+
+/* ===== 画面の骨組み：スマホは下のタブとメニュー、パソコンは左のメニュー ===== */
+header{padding:14px max(5vw,16px)}
+.modebar{max-width:1240px;margin:10px auto 0;padding:0 max(5vw,16px);font-size:13px;color:var(--mut)}
+.modebar summary{cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:32px;font-weight:700}
+.modebar p{margin:4px 0 0}
+.shell{max-width:1240px;margin:0 auto}
+#nav{display:none}
+#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px rgb(15 31 61 / .08)}
+#tabbar:empty{display:none}
+#tabbar button{min-height:56px;padding:4px 2px;background:transparent;color:var(--mut);font-weight:700;font-size:11.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;line-height:1.2}
+#tabbar svg,.navg svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tabbar button[aria-current=page]{color:var(--pri);background:var(--pri2)}
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+#sheet{position:fixed;inset:0;z-index:20;background:rgb(10 18 34 / .5);display:flex;align-items:flex-end}
+#sheet[hidden]{display:none}
+#sheet .panel{background:var(--bg);width:100%;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 16px calc(24px + env(safe-area-inset-bottom))}
+#sheet .phead{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-14px;background:var(--bg);padding:6px 0 4px;z-index:1}
+#sheet .phead h2{font-size:20px;margin:0}
+.navg h4{font-size:13px;color:var(--mut);margin:16px 4px 6px;font-weight:700;letter-spacing:.04em}
+.navg .gl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.navg .gl button{display:flex;align-items:center;gap:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:700;font-size:15px;min-height:54px;text-align:left;padding:8px 12px;line-height:1.3}
+.navg .gl button svg{width:20px;height:20px;color:var(--pri)}
+.navg .gl button[aria-current=page]{border:2px solid var(--pri);color:var(--pri)}
+.pagehead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:6px 0 14px}
+.pagehead h2{font-size:clamp(20px,4.6vw,24px);margin:0}
+.pagehead .backbar{margin:0}
+@media(max-width:999px){
+  header{padding:10px 14px}
+  .pals img{width:38px;height:38px;padding:3px}.pals img+img{margin-left:-8px;padding:5px}
+  .brand{gap:10px}.brand b{font-size:17px}.brand span{font-size:12px}
+  .top{gap:8px 12px}
+  .who{font-size:13px;gap:6px}
+  .who button,.who a.fb{min-height:36px;padding:0 10px;font-size:13px}
+  .who>span,.who>button[data-act=logout]{display:none}
+  .top{flex-wrap:nowrap}.brand>div>span{display:none}.brand b{font-size:16px;white-space:nowrap}
+  .pals img{width:34px;height:34px}
+  main{padding-top:4px}
+  #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  #toast:not(.on){transform:translateX(-50%) translateY(260px)}
+}
+.who a.fb{white-space:nowrap}
+@media(max-width:400px){.brand b{font-size:15px}.pals img+img{display:none}.brand{gap:8px}}
+@media(max-width:345px){.brand b{font-size:13px}.who a.fb{padding:0 8px;font-size:12px}}
+.sheetfoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:22px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+@media(min-width:1000px){
+  #tabbar,#sheet{display:none!important}
+  header{padding:14px 24px}.top{max-width:1240px}.modebar{padding:0 24px}
+  .shell{display:grid;grid-template-columns:236px minmax(0,1fr);gap:24px;padding:0 24px}
+  #nav{display:block;position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto;margin:10px 0 32px;padding:10px 8px 14px;background:var(--card);border:1px solid var(--line);border-radius:16px;scrollbar-width:thin}
+  #nav h4{margin:14px 10px 4px}
+  #nav h4:first-child{margin-top:4px}
+  #nav .gl{display:flex;flex-direction:column;gap:2px}
+  #nav .gl button{min-height:40px;border:0;background:transparent;font-weight:400;font-size:15px;padding:6px 10px;border-radius:10px;gap:10px}
+  #nav .gl button svg{width:18px;height:18px;color:var(--mut)}
+  #nav .gl button:hover{background:var(--pri2)}
+  #nav .gl button[aria-current=page]{background:var(--pri);color:light-dark(#fff,#062026);font-weight:700;border:0}
+  #nav .gl button[aria-current=page] svg{color:inherit}
+  main{max-width:none;padding:10px 0 64px}
+}
+@media print{#nav,#tabbar,#sheet,header .who,.modebar{display:none!important}.shell{display:block}main{padding:0}}
 </style>
-<main id="main"><p class="muted">読み込み中…</p></main>
+<div class="shell"><nav id="nav" aria-label="メニュー"></nav><main id="main"><p class="muted">読み込み中…</p></main></div>
+<nav id="tabbar" aria-label="よく使う画面"></nav>
+<div id="sheet" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -1033,7 +1091,7 @@ const ACT={
   async seed(){const d=seed();delete d.attCodes;const jobs=[];for(const [col,rows] of Object.entries(d))for(const {id,...o} of rows)jobs.push(DB.set(col,id,o));await Promise.all(jobs);toast('サンプルデータを投入しました');render()},
   async reset(){if(SHARED){if(!confirm('みんなで共有しているデータを、すべて初期状態に戻します。ほかの人が入れた内容も消えます。よろしいですか？'))return;try{await sbFetch('docs?col=not.is.null',{method:'DELETE',headers:sbH()})}catch(e){console.error(e);toast('戻せませんでした。通信を確かめてください');return}S=seed();save();await sbPushAll();sbSig='';toast('みんなのデータを初期状態に戻しました');render();return}S=seed();save();toast('デモデータを初期状態に戻しました');render()},
   back(){st.hist=st.hist||[];const v=st.hist.pop();st.view=v||NAV[me.role][0][0];st.backing=true;render()},
-  async logout(){st.hist=[];st.last=null;if(MODE==='demo'){me=null;render();return}await DB.A.signOut(DB.auth)}
+  async logout(){st.hist=[];st.last=null;st.sheet=false;if(MODE==='demo'){me=null;render();return}await DB.A.signOut(DB.auth)}
 };
 Object.assign(FORM,{
   async request(f,d){await DB.add('requests',{studentId:me.studentId,name:me.name,kind:d.kind,date:d.date,reason:d.reason,status:'申請中',created:today});return '届けを出しました。担任と事務が確認します'}
@@ -1330,11 +1388,43 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('[data-for
   const d=Object.fromEntries(new FormData(f));const b=f.querySelector('button:not([type=button])');if(b)b.disabled=true;
   try{const m=await FORM[f.dataset.form](f,d);if(m){toast(m);render()}}catch(err){toast(err.message,true);if(b)b.disabled=false}});
 
+
+// ===== メニューの分類（パソコンの左メニューと、スマホの「メニュー」） =====
+// NAV（立場ごとに開ける画面）はそのまま。ここでは並べ方と、スマホの下のタブだけを決める。
+const NAVG={
+  parent:[['毎日見る',['home','record','pmsg','timetable']],['調べる',['syllabus','guide']],['設定',['mailset']]],
+  student:[['毎日見る',['home','timetable','todo','record']],['手続き・連絡',['request','smsg','vaccine','eval']],['相談',['voice','consult']],['調べる',['syllabus','jobs','guide']],['そのほか',['menu','mailset']]],
+  teacher:[['毎日使う',['home','timetable','absent','roster']],['授業',['grades','todoAdmin','syllabus','evalres']],['学生',['requestAdmin']],['そのほか',['menu','guide']]],
+  admin:[['毎日使う',['home','absentCheck','requestAdmin','pmsgAdmin','notice']],['受験生・ホームページ',['shutsuganAdmin','kengakuAdmin','contactAdmin','hpNewsAdmin']],['学生の管理',['students','absent','alerts','eligible','gradebook','vaccineAdmin','sfiles']],['学生の声',['voiceAdmin','consultAdmin']],['授業',['todoAdmin','timetable']],['年度・設定',['yearend','mailset','menu','guide']]]};
+const TABS={parent:['home','record','pmsg','timetable'],student:['home','timetable','record','smsg'],teacher:['home','timetable','absent','grades'],admin:['home','absentCheck','pmsgAdmin','shutsuganAdmin']};
+const SHORT={pmsg:'やりとり',smsg:'やりとり',pmsgAdmin:'連絡',absent:'欠席報告',record:'出欠・成績',timetable:'時間割',shutsuganAdmin:'WEB出願',absentCheck:'出欠確認'};
+const IP={home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',cal:'M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5',chart:'M5 20V11 M12 20V4 M19 20v-7',chat:'M4 5h16v11H10l-5 4v-4H4z',check:'M4 12l5 5L20 6',pen:'M4 20l4-1 11-11-3-3L5 16z M14 7l3 3',doc:'M6 3h9l4 4v14H6z M14 3v5h5 M9 13h7 M9 17h5',list:'M9 6h11 M9 12h11 M9 18h11 M4.5 6h.01 M4.5 12h.01 M4.5 18h.01',grid:'M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z',book:'M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z M5 16a4 4 0 0 1 4-4h10',bell:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 20a2 2 0 0 0 4 0',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0',mail:'M3 6h18v12H3z M3 7l9 6 9-6',info:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 11v5 M12 8h.01',heart:'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z',globe:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18',shield:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z M9 12l2 2 4-4',folder:'M3 6h7l2 2h9v11H3z',warn:'M12 4l9 16H3z M12 10v4 M12 17h.01',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',job:'M4 8h16v11H4z M9 8V5h6v3',arrow:'M5 12h14 M13 6l6 6-6 6'};
+const IK={home:'home',timetable:'cal',record:'chart',gradebook:'chart',evalres:'chart',pmsg:'chat',smsg:'chat',pmsgAdmin:'chat',absent:'check',absentCheck:'check',roster:'list',grades:'pen',shutsuganAdmin:'doc',kengakuAdmin:'doc',contactAdmin:'mail',hpNewsAdmin:'globe',request:'doc',requestAdmin:'doc',todo:'list',todoAdmin:'list',vaccine:'shield',vaccineAdmin:'shield',syllabus:'book',jobs:'job',eval:'star',voice:'heart',voiceAdmin:'heart',consult:'heart',consultAdmin:'heart',guide:'info',mailset:'mail',menu:'grid',notice:'bell',students:'user',alerts:'warn',eligible:'check',sfiles:'folder',yearend:'arrow'};
+const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IP[IK[k]||k]||IP.grid}"/></svg>`;
+const LABEL={};for(const r in NAV)for(const [v,l] of NAV[r])LABEL[v]=LABEL[v]||l;
+function navLabel(v){return (me&&(NAV[me.role].find(([k])=>k===v)||[])[1])||LABEL[v]||(SAMPLES[v]&&SAMPLES[v].title)||''}
+function curOf(v){return st.view===v||(v==='menu'&&SAMPLES[st.view])}
+function navGroups(){const own=new Set(NAV[me.role].map(([v])=>v));const seen=new Set();
+  const gs=(NAVG[me.role]||[]).map(([h,ks])=>[h,ks.filter(k=>own.has(k)&&!seen.has(k)&&seen.add(k))]);
+  const rest=NAV[me.role].map(([v])=>v).filter(v=>!seen.has(v));if(rest.length)gs.push(['そのほか',rest]);
+  return gs.filter(([,ks])=>ks.length).map(([h,ks])=>`<h4>${esc(h)}</h4><div class="gl">${ks.map(k=>`<button data-act="view" data-v="${k}" ${curOf(k)?'aria-current="page"':''}>${ico(k)}<span>${esc(navLabel(k))}</span></button>`).join('')}</div>`).join('')}
+ACT.sheet=el=>{st.sheet=el.dataset.open==='1';header();if(st.sheet)setTimeout(()=>$('#sheet .phead button')?.focus(),0);else $('#tabbar [data-act=sheet]')?.focus()};
+{const _v=ACT.view;ACT.view=el=>{st.sheet=false;return _v(el)}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&st.sheet){st.sheet=false;header();$('#tabbar [data-act=sheet]')?.focus()}});
+document.addEventListener('click',e=>{if(e.target.id==='sheet'){st.sheet=false;header()}});
+
 function header(){
   $('#who').innerHTML=(me?`<span>${esc(me.name)}${MODE==='demo'?`（${RL[me.role]}）`:''}</span><button data-act="logout">ログアウト</button>`:'')+FB_LINK;
-  $('#nav').innerHTML=me?NAV[me.role].map(([v,l])=>`<button data-act="view" data-v="${v}" ${st.view===v||(v==='menu'&&SAMPLES[st.view])?'aria-current="page"':''}>${l}</button>`).join(''):'';
+  const g=me?navGroups():'';
+  $('#nav').innerHTML=me?`<div class="navg">${g}</div>`:'';
+  const tb=me?(TABS[me.role]||[]).filter(k=>NAV[me.role].some(([v])=>v===k)):[];
+  const inTab=tb.some(k=>curOf(k));
+  $('#tabbar').innerHTML=me?tb.map(k=>`<button data-act="view" data-v="${k}" ${curOf(k)?'aria-current="page"':''}>${ico(k)}<span>${esc(SHORT[k]||navLabel(k))}</span></button>`).join('')+`<button data-act="sheet" data-open="1" aria-haspopup="dialog" ${!inTab||st.sheet?'aria-current="page"':''}>${ico('grid')}<span>メニュー</span></button>`:'';
+  const sh=$('#sheet');sh.hidden=!(me&&st.sheet);
+  sh.innerHTML=me&&st.sheet?`<div class="panel" role="dialog" aria-modal="true" aria-label="メニュー"><div class="phead"><h2>メニュー</h2><button class="ghost" data-act="sheet" data-open="0">閉じる</button></div><div class="navg">${g}</div><div class="sheetfoot"><span>${esc(me.name)}${MODE==='demo'?`（${RL[me.role]}）`:''}でログイン中</span><button class="ghost" data-act="logout">ログアウト</button></div></div>`:'';
+  document.body.style.overflow=me&&st.sheet?'hidden':'';
   $('#modebar').innerHTML=MODE==='demo'
-    ?!me?'':`試作：${esc(me.name)}としてログイン中。${SHARED?'データは<b>みんなで共有</b>されます（ほかの人の変更は20秒ほどで反映）。<b>架空のデータだけ</b>を入れてください。本物の名前や個人情報は入れないでください。':'データはこのブラウザの中だけに保存されます（サンプルデータ）。'}別の立場を試すときは、ログアウトして入り直してください。 <button class="ghost" style="min-height:32px;padding:0 10px;font-size:13px" data-act="reset">${SHARED?'みんなのデータを初期状態に戻す':'初期状態に戻す'}</button>`
+    ?!me?'':`<details><summary>試作：${esc(me.name)}としてログイン中（説明を見る）</summary><p>${SHARED?'データは<b>みんなで共有</b>されます（ほかの人の変更は20秒ほどで反映）。<b>架空のデータだけ</b>を入れてください。本物の名前や個人情報は入れないでください。':'データはこのブラウザの中だけに保存されます（サンプルデータ）。'}別の立場を試すときは、ログアウトして入り直してください。 <button class="ghost" style="min-height:32px;padding:0 10px;font-size:13px" data-act="reset">${SHARED?'みんなのデータを初期状態に戻す':'初期状態に戻す'}</button></p></details>`
     :'Firebaseに接続中';
 }
 async function render(){if(st.vault&&(st.view!=='sfiles'||st.vault.sid!==(st.fs||'S004'))){st.vault=null;if(PREV){URL.revokeObjectURL(PREV.url);PREV=null}}header();const m=$('#main');
@@ -1349,7 +1439,7 @@ async function render(){if(st.vault&&(st.view!=='sfiles'||st.vault.sid!==(st.fs|
   if(!me){m.innerHTML=`<form class="card login" data-form="login"><h3>ログイン</h3><label>メールアドレス<input type="email" name="email" required autocomplete="username"></label><label>パスワード<input type="password" name="pw" required autocomplete="current-password"></label><button>ログイン</button></form>`;return}
   const free=OPEN.includes(st.view)||SAMPLES[st.view];
   if(!free&&!NAV[me.role].some(([v])=>v===st.view))st.view=NAV[me.role][0][0];
-  const [hv,hl]=NAV[me.role][0];const bk=st.view!==hv?`<div class="backbar"><button class="ghost" data-act="back">← 戻る</button><button class="ghost" data-act="view" data-v="${hv}">${esc(hl)}へ</button></div>`:'';
+  const [hv,hl]=NAV[me.role][0];const bk=st.view!==hv?`<div class="pagehead"><h2>${esc(navLabel(st.view))}</h2><div class="backbar"><button class="ghost" data-act="back">← 戻る</button><button class="ghost" data-act="view" data-v="${hv}">${esc(hl)}へ</button></div></div>`:'';
   try{m.innerHTML=bk+(SAMPLES[st.view]?sampleView(st.view):await V[st.view]());if(st.view!==st.last){st.hist=st.hist||[];if(st.last&&!st.backing&&st.hist.at(-1)!==st.last)st.hist.push(st.last);if(st.hist.length>30)st.hist.shift();st.backing=false;st.last=st.view;scrollTo(0,0)}}catch(e){m.innerHTML=`<div class="card"><p class="warn">読み込めませんでした</p><p class="muted">${esc(e.message)}</p></div>`}
 }
 
