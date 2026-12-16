@@ -77,6 +77,7 @@ details.card form{margin-top:16px}
 .rate input:focus-visible+span{outline:3px solid var(--acc)}
 .rate.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .rate.roles span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:68px;padding:8px 6px;white-space:nowrap}
+.absseg{display:flex;gap:4px;flex-wrap:nowrap}.absseg label{margin:0;position:relative;font-size:14px}.absseg input{position:absolute;opacity:0;width:1px;height:1px}.absseg span{display:inline-flex;align-items:center;justify-content:center;min-width:52px;min-height:40px;padding:0 10px;border:2px solid var(--line);border-radius:9px;font-weight:700;cursor:pointer;background:var(--card);color:var(--mut)}.absseg input:focus-visible+span{outline:3px solid var(--pri);outline-offset:2px}.absseg .a0 input:checked+span{background:light-dark(#1d7a55,#2f9e6f);border-color:light-dark(#1d7a55,#2f9e6f);color:#fff}.absseg .a1 input:checked+span{background:light-dark(#c62828,#e0533f);border-color:light-dark(#c62828,#e0533f);color:#fff}.absseg .a2 input:checked+span{background:light-dark(#d97706,#f0a53a);border-color:light-dark(#d97706,#f0a53a);color:light-dark(#fff,#1a1204)}.absseg .a3 input:checked+span{background:light-dark(#6d4fc2,#9b84ec);border-color:light-dark(#6d4fc2,#9b84ec);color:#fff}@media (max-width:400px){.absseg span{min-width:44px;padding:0 7px;font-size:13px}}.absseg .a0 span{border-color:light-dark(#a9dcc4,#1f5a42)}.absseg .a1 span{border-color:light-dark(#f2b8ae,#6a2a20)}.absseg .a2 span{border-color:light-dark(#f5cf95,#6a4a14)}.absseg .a3 span{border-color:light-dark(#cbbdf0,#3e3170)}
 .rate.roles span b{font-size:18px;line-height:1.2}
 .rate.roles span small{font-size:12.5px;font-weight:500;opacity:.8}
 .scale{display:flex;justify-content:space-between;font-size:13px;margin-top:2px}
@@ -1171,6 +1172,8 @@ Object.assign(ACT,{
 
 // ===== 欠席・遅刻・早退の報告（授業を受け持った先生・専任の先生が授業後に上げ、専任・事務が確かめる）=====
 const ABS=['出席','欠席','遅刻','早退'];
+const ABSHINT={出席:'',欠席:'例 体調不良',遅刻:'例 15分遅れ',早退:'例 20分早く退室'};
+const absSeg=(name,v,label,extra='')=>`<div class="absseg" role="radiogroup" aria-label="${esc(label)}">${ABS.map((o,k)=>`<label class="a${k}"><input type="radio" name="${esc(name)}" value="${o}" ${o===v?'checked':''} ${extra}><span>${o}</span></label>`).join('')}</div>`;
 const absBadge=s=>`<span class="badge ${s==='出席'?'ok':'warn'}">${esc(s)}</span>`;
 function seedAbs(students,attendance){const date='2026-12-10',c='C4';
   const mk={S001:['欠席',''],S004:['遅刻','15分遅れ']};
@@ -1245,25 +1248,25 @@ V.kengakuAdmin=async()=>{const ks=(await DB.list('kengaku_reqs')).filter(Boolean
     <label>職員のメモ・担当（申し込んだ方の画面には出ません）<textarea name="memo" rows="2">${esc(k.memo||'')}</textarea></label><button>保存</button></form>`).join('')||empty('まだ見学の申し込みはありません'))};
 async function absWait(){const n=(await DB.list('attReports')).filter(r=>!r.checked).length;
   return n?`<div class="card flag"><h3>出欠の確認待ち ${n}件</h3><p>先生が上げた欠席・遅刻・早退を、もう一度確かめてください。</p><button data-act="view" data-v="absentCheck">確認する</button></div>`:''}
-async function absFix(rid,i,v){const r=await DB.get('attReports',rid);if(!r)return;const items=[...r.items];const it={...items[i],status:v};items[i]=it;
+async function absFix(rid,i,v){const r=await DB.get('attReports',rid);if(!r)return;const items=[...r.items];const old=items[i];if(old.status===v)return;const it={...old,status:v,memo:''};items[i]=it;
   await DB.update('attReports',rid,{items});await DB.set('attendance',`${it.studentId}_${r.courseId}_${r.date}`,{studentId:it.studentId,courseId:r.courseId,date:r.date,status:v});
-  toast(`「${v}」に直しました。本人と保護者の画面も直ります`);render()}
+  toast(`「${v}」に直しました。メモは消しました。本人と保護者の画面も直ります`);render()}
 V.absent=async()=>{const cs=me.role==='admin'?await DB.list('courses'):await myCourses();const c=pick(cs);if(!c)return ABSWHY+empty('担当科目がありません');
   const d=st.absdate||today;const [ss,rep]=await Promise.all([DB.list('students'),DB.get('attReports',`${c.id}_${d}`)]);
   const cur={};(rep?.items||[]).forEach(i=>cur[i.studentId]=i);
   const act=ss.filter(s=>s.status==='在籍').sort((a,b)=>a.id.localeCompare(b.id));
   return ABSWHY+`<form class="card" data-form="absent" data-c="${esc(c.id)}" data-d="${esc(d)}"><div class="head"><h3>欠席・遅刻・早退の報告</h3>${courseSel(cs,c)}</div>
   <label class="inline">授業の日<input type="date" data-change="absdate" value="${esc(d)}"></label>
-  ${rep?`<p><span class="badge ${rep.checked?'ok':'warn'}">${rep.checked?'専任・事務が確認済み':'報告済み・専任・事務の確認待ち'}</span> <span class="muted" style="font-size:14px">${esc(rep.by)}が報告</span></p>`:'<p class="muted">はじめは全員「出席」です。欠席・遅刻・早退の人だけ変えて、「報告する」を押してください。</p>'}
+  ${rep?`<p><span class="badge ${rep.checked?'ok':'warn'}">${rep.checked?'専任・事務が確認済み':'報告済み・専任・事務の確認待ち'}</span> <span class="muted" style="font-size:14px">${esc(rep.by)}が報告</span></p>`:'<p class="muted">はじめは全員「出席」です。欠席・遅刻・早退の人だけボタンを押して変え、「報告する」を押してください。出欠を変えると、メモは消えます。</p>'}
   <p class="muted" style="font-size:14px">遅刻は開始から30分未満の入室、早退は終了前30分以内の退室です。90分の授業に60分以上出ていないときは「欠席」（欠課）にしてください。遅刻・早退は合わせて3回で欠課1回と数えます。</p><div class="scroll"><table class="vac"><thead><tr><th>学籍番号</th><th>氏名</th><th>学年</th><th>出欠</th><th>メモ</th></tr></thead><tbody>
-  ${act.map(s=>{const v=cur[s.id]?.status||'出席';return `<tr><td class="num">${esc(s.id)}</td><td>${esc(s.name)}</td><td>${esc(s.grade)}年</td><td><select class="vs ${v==='出席'?'ok':'ng'}" name="s_${esc(s.id)}" aria-label="${esc(s.name)}の出欠">${ABS.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select></td><td><input name="m_${esc(s.id)}" value="${esc(cur[s.id]?.memo||'')}" placeholder="例 15分遅れ" aria-label="${esc(s.name)}のメモ"></td></tr>`}).join('')}
+  ${act.map(s=>{const v=cur[s.id]?.status||'出席';return `<tr><td class="num">${esc(s.id)}</td><td>${esc(s.name)}</td><td>${esc(s.grade)}年</td><td>${absSeg('s_'+s.id,v,s.name+'の出欠','data-absmemo="m_'+esc(s.id)+'"')}</td><td><input name="m_${esc(s.id)}" value="${esc(cur[s.id]?.memo||'')}" placeholder="${ABSHINT[v]}" aria-label="${esc(s.name)}のメモ" ${v==='出席'?'disabled':''}></td></tr>`}).join('')}
   </tbody></table></div><div class="actions"><button>${rep?'直して報告し直す':'報告する'}</button></div>
   <p class="muted" style="font-size:14px">報告すると、欠席・遅刻・早退の人の本人と保護者の画面にすぐ出ます。メール通知を登録している人には、通知も届きます。</p></form>`};
 V.absentCheck=async()=>{const rs=(await DB.list('attReports')).sort((a,b)=>(Number(!!a.checked)-Number(!!b.checked))||String(b.date).localeCompare(String(a.date)));
   const wait=rs.filter(r=>!r.checked).length;
   return `<div class="card note"><h3>出欠の確認（ダブルチェック）</h3><p>先生が授業のあとに上げた欠席・遅刻・早退を、専任・事務がもう一度確かめます。違っていたら、その場で直してください。直すと、本人と保護者の画面も直ります。</p><p style="margin:0"><b>確認待ち ${wait}件</b></p></div>
   ${rs.length?rs.map(r=>`<div class="card"><div class="head"><h3>${esc(r.date)} ${esc(r.courseName)}</h3>${r.checked?`<span class="badge ok">確認済み（${esc(r.checkedBy||'')}）</span>`:'<span class="badge warn">確認待ち</span>'}</div><p class="muted" style="font-size:14px;margin-top:0">${esc(r.by)}が報告</p>
-   ${r.items.length?`<div class="scroll"><table class="vac"><thead><tr><th>氏名</th><th>出欠</th><th>メモ</th></tr></thead><tbody>${r.items.map((it,i)=>`<tr><td>${esc(it.name)}</td><td><select class="vs ${it.status==='出席'?'ok':'ng'}" data-change="abs" data-r="${esc(r.id)}" data-i="${i}" aria-label="${esc(it.name)}の出欠">${ABS.map(o=>`<option ${o===it.status?'selected':''}>${o}</option>`).join('')}</select></td><td>${esc(it.memo||'')}</td></tr>`).join('')}</tbody></table></div>`:'<p>欠席・遅刻・早退はありません（全員出席）。</p>'}
+   ${r.items.length?`<div class="scroll"><table class="vac"><thead><tr><th>氏名</th><th>出欠</th><th>メモ</th></tr></thead><tbody>${r.items.map((it,i)=>`<tr><td>${esc(it.name)}</td><td>${absSeg('a_'+r.id+'_'+i,it.status,it.name+'の出欠',`data-change="abs" data-r="${esc(r.id)}" data-i="${i}"`)}</td><td>${esc(it.memo||'')}</td></tr>`).join('')}</tbody></table></div>`:'<p>欠席・遅刻・早退はありません（全員出席）。</p>'}
    ${r.checked?'':`<div class="actions"><button data-act="abscheck" data-r="${esc(r.id)}">確認した</button></div>`}</div>`).join(''):empty('まだ報告はありません')}`};
 Object.assign(FORM,{
   async absent(f,d){const c=f.dataset.c,date=f.dataset.d;const [cs,ss]=await Promise.all([DB.list('courses'),DB.list('students')]);const co=cs.find(x=>x.id===c);
@@ -1376,6 +1379,7 @@ Object.assign(ACT,{pmaud(el){st.pmAud=el.dataset.a;render()},async mailoff(){awa
 document.addEventListener('toggle',e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||!d.matches('details.nitem')||!d.open||!me)return;const nid=d.dataset.nid;
   DB.set('noticeReads',me.uid+'_'+nid,{uid:me.uid,nid}).catch(()=>{});d.classList.remove('unread');d.querySelector('.dot')?.remove()},true);
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-act]');if(!el)return;try{await ACT[el.dataset.act](el)}catch(err){toast(err.message,true)}});
+document.addEventListener('change',e=>{const r=e.target.closest('input[data-absmemo]');if(!r)return;const m=r.form?.elements[r.dataset.absmemo];if(!m)return;m.value='';m.placeholder=ABSHINT[r.value]||'';m.disabled=r.value==='出席'});
 document.addEventListener('change',async e=>{const el=e.target.closest('[data-change]');if(!el)return;const k=el.dataset.change;
   try{if(k==='status'){await DB.update('students',el.dataset.id,{status:el.value});toast('学籍の状態を更新しました')}
     else if(k==='vac'){const id=el.dataset.s+'_'+el.dataset.k,{id:_a,...cur}=await DB.get('vaccines',id)||{};
