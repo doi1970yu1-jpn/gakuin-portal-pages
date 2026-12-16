@@ -62,21 +62,27 @@ fieldset{border:0;padding:0;margin:0 0 18px}legend{font-weight:700;font-size:16p
 .choice .ab{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--pri2);color:var(--pri);font-weight:700;border:1.5px solid light-dark(#c9d5f5,#33407a)}
 .choice .ct{flex:1;display:block}
 .choice.sel{border-color:var(--pri);border-width:2.5px;background:var(--pri2)}.choice.sel .ab{background:var(--pri);border-color:var(--pri);color:light-dark(#fff,#062026)}
-.choice.right{border-color:var(--ok);border-width:2.5px;background:var(--okbg)}.choice.right .ab{background:var(--ok);border-color:var(--ok);color:#fff}
+.choice.right{border-color:var(--ok);border-width:2.5px;background:var(--card)}
 .choice.wrong{border-color:var(--acc);border-width:2.5px;background:var(--accbg)}.choice.wrong .ab{background:var(--acc);border-color:var(--acc);color:#fff}
 .choice.other{background:var(--card);color:var(--mut)}.choice.other .ab{background:transparent;color:var(--mut);border-color:var(--line)}
 .choice:disabled{opacity:1;cursor:default}
 .choice .tag{display:inline-block;margin:0 0 2px;padding:0 8px;border-radius:99px;font-size:12.5px;font-weight:700;line-height:1.7}
 .choice.right .tag{background:var(--ok);color:#fff}.choice.wrong .tag{background:var(--acc);color:#fff}
 .choice .why{display:block;margin-top:4px;font-size:14.5px;line-height:1.6;color:var(--ink)}.choice.other .why{color:var(--mut)}
-.choice .mk2{flex:none;width:26px;text-align:center;font-size:22px;font-weight:700;line-height:1}.choice.right .mk2{color:var(--ok)}.choice.wrong .mk2{color:var(--acc)}
 .qtext mark{background:light-dark(#fff1c2,#4a3d12);color:inherit;padding:0 4px;border-radius:5px;white-space:nowrap}
-.fb{border-radius:14px;padding:14px 16px;border:2px solid}.fb.ok{background:var(--okbg);border-color:var(--ok)}.fb.ng{background:var(--accbg);border-color:var(--acc)}
-.fb .fh{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700}.fb.ok .fh{color:var(--ok)}.fb.ng .fh{color:var(--acc)}
-.fb .fh i{font-style:normal;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:20px}.fb.ok .fh i{background:var(--ok)}.fb.ng .fh i{background:var(--acc)}
-.fb .ans{margin:8px 0 0;font-weight:700;color:var(--ink)}.fb .ans span{display:inline-block;margin-right:4px}
-.kai{margin:12px 0 0;padding:12px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--pri)}
-.kai h4{margin:0 0 4px;font-size:15px;color:var(--pri)}.kai h4::before{content:"📖 "}.kai p{margin:0;line-height:1.85}
+.pen{fill:none;stroke:var(--acc);stroke-linecap:round}
+.choice .ab{position:relative}.choice .pen.o{position:absolute;inset:-9px;width:calc(100% + 18px);height:calc(100% + 18px);stroke-width:3.2}
+.choice.right .ab{background:transparent;color:var(--ok);border-color:transparent}
+.choice.wrong{background:light-dark(#fff8f7,#2a1718);border-color:light-dark(#f0b9b3,#7a3a36);border-width:1.5px}.choice.wrong .ab{background:transparent;color:var(--acc);border-color:light-dark(#f0b9b3,#7a3a36)}
+.choice.wrong .ct{padding-right:62px}.choice .pen.x{position:absolute;right:12px;top:50%;width:62px;height:62px;transform:translateY(-50%) rotate(-4deg);stroke-width:3;opacity:.85}
+.choice.wrong .tag{background:var(--accbg);color:var(--acc)}.choice.right .tag{background:var(--okbg);color:var(--ok)}
+.choice{position:relative}.choice.other{opacity:.6}
+.fb{display:flex;align-items:center;gap:14px;margin:14px 0 4px;padding:12px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--acc)}
+.fb.ok{border-left-color:var(--ok)}.fb .pen.big{flex:none;width:42px;height:42px;stroke-width:4.5}
+.fb p{margin:0}.fb .fh{font-size:20px;font-weight:700;line-height:1.4;color:var(--acc)}.fb.ok .fh{color:var(--ok)}
+.fb .ans{font-weight:700;font-size:15.5px;color:var(--ink)}.fb .ans span{display:inline-block;margin-right:8px}
+.kai{margin:12px 0 0;border-radius:14px;overflow:hidden;border:1px solid light-dark(#e7dcb5,#5a4e25);background:repeating-linear-gradient(light-dark(#fffdf4,#1f1c12) 0 31px,light-dark(#efe6c6,#3a331a) 31px 32px)}
+.kai h4{margin:0;padding:6px 16px;font-size:15px;color:light-dark(#8a6a00,#e9cf73);background:light-dark(#fff6d6,#2e2914)}.kai h4::before{content:"📖 "}.kai p{margin:0;padding:6px 16px 10px;line-height:32px}
 </style>
 <main id="main"><p class="muted">問題を読み込み中…</p></main>
 
@@ -193,16 +199,18 @@ function setup(){
   <p class="note">試作版：問題はAIが作成したもので、学院の先生による確認前です。</p>`}
 
 // 問題文の「1つ選べ」「2つ選べ」を目立たせる
+// 赤ペンの〇（正答の記号）と✕（まちがえた答え）。手書きのように少しゆがませる
+const PEN_O='<svg class="pen o" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5C36 4 44 13 43 24C42 36 32 44 22 43C11 42 4 33 5 22C6 12 15 6 27 7"/></svg>',PEN_X='<svg class="pen x" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 8C18 18 28 29 40 41M40 7C29 18 18 29 7 41"/></svg>';
 const qt=s=>esc(s).replace(/([12１２]つ選べ。?)/g,'<mark>$1</mark>');
 // 選択肢：答える前はボタン、答えたあとは〇✕と「なぜ正しいか・違うか」を各選択肢の下に出す
 function choiceList(q,sel,done,notes){return q.c.map((c,k)=>{const R=q.a.includes(k),S=sel.includes(k);let cl='';if(done){cl=R?'right':S?'wrong':'other'}else if(S)cl='sel';
   const why=done&&notes&&q.w&&q.w[k]?q.w[k].replace(/^正解。?/,''):'';
   const tag=done?(R&&S?'<span class="tag">正解・あなたの答え</span>':R?'<span class="tag">正解</span>':S?'<span class="tag">あなたの答え</span>':''):'';
-  return `<button class="choice ${cl}" data-a="pick" data-k="${k}" ${done?'disabled':''}><span class="ab">${AB[k]}</span><span class="ct">${tag}${tag?'<br>':''}${esc(c)}${why?`<span class="why">${esc(why)}</span>`:''}</span>${done?`<span class="mk2" aria-hidden="true">${R?'〇':S?'✕':''}</span>`:''}</button>`}).join('')}
+  return `<button class="choice ${cl}" data-a="pick" data-k="${k}" ${done?'disabled':''}><span class="ab">${AB[k]}${done&&R?PEN_O:''}</span><span class="ct">${tag}${tag?'<br>':''}${esc(c)}${why?`<span class="why">${esc(why)}</span>`:''}</span>${done&&S&&!R?PEN_X:''}</button>`}).join('')}
 function question(){const q=z.list[z.i];
   return `<div class="card"><div class="qtop">${sb(q.f)}<span class="muted num">${z.i+1} / ${z.list.length}問</span>${z.rank?`<button class="stop" data-a="rquit" aria-label="やめる"><span aria-hidden="true">や</span><span aria-hidden="true">め</span><span aria-hidden="true">る</span></button>`:`<button class="stop" data-a="pause" aria-label="中断"><span aria-hidden="true">中</span><span aria-hidden="true">断</span></button>`}</div><div class="prog"><i style="width:${pct(z.i,z.list.length)}%"></i></div>${z.rank?timerBar():''}
-  <p class="qtext">${qt(q.q)}</p>${fig(q)}<div class="choices">${choiceList(q,z.sel,z.ans,!z.rank)}</div>
-  ${z.ans?`<div class="fb ${z.ok?'ok':'ng'}"><div class="fh"><i aria-hidden="true">${z.ok?'〇':'✕'}</i>${z.ok?'正解！':z.to?'時間切れ':'不正解'}</div><p class="ans">正答　${q.a.map(k=>`<span>${AB[k]}．${esc(q.c[k])}</span>`).join('')}</p></div><div class="kai"><h4>解説</h4><p>${esc(q.e)}</p></div>${z.rank?'':after(q)}<div class="actions"><button data-a="next">${z.i+1<z.list.length?'次の問題へ':'結果を見る'}</button></div>`
+  <p class="qtext">${qt(q.q)}</p>${fig(q)}${z.ans?`<div class="fb ${z.ok?'ok':'ng'}" role="status">${z.ok?PEN_O.replace('pen','pen big'):PEN_X.replace('pen','pen big')}<div><p class="fh">${z.ok?'正解！':z.to?'時間切れ':'ざんねん、不正解'}</p><p class="ans">正答は　${q.a.map(k=>`<span>${AB[k]}．${esc(q.c[k])}</span>`).join('')}</p></div></div>`:''}<div class="choices">${choiceList(q,z.sel,z.ans,!z.rank)}</div>
+  ${z.ans?`<div class="kai"><h4>解説</h4><p>${esc(q.e)}</p></div>${z.rank?'':after(q)}<div class="actions"><button data-a="next">${z.i+1<z.list.length?'次の問題へ':'結果を見る'}</button></div>`
   :`<div class="answer1">${z.rank?'':`<label class="uns"><input type="checkbox" data-a="uns" ${z.uns?'checked':''}> 自信がない（正解しても復習に回す）</label>`}<button data-a="answer" ${z.sel.length!==q.a.length?'disabled':''}>回答する</button></div>`}</div>`}
 // 答えたあと：ひっかけ注意（間違えた選択肢ごと）・ポイント（トピックカード）・似た問題
 function after(q){const ts=q.t||[];if(!ts.length&&!q.w)return '';
