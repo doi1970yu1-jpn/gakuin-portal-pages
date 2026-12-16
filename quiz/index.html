@@ -59,13 +59,24 @@ fieldset{border:0;padding:0;margin:0 0 18px}legend{font-weight:700;font-size:16p
 .qtext{font-size:20px;font-weight:700;line-height:1.65}
 .choices{display:grid;gap:10px;margin:14px 0}
 .choice{display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);font-weight:400;padding:12px 14px;min-height:60px;line-height:1.5;font-size:18px}
-.choice .ab{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:light-dark(hsl(var(--h) 90% 92%),hsl(var(--h) 40% 24%));color:light-dark(hsl(var(--h) 70% 38%),hsl(var(--h) 85% 78%));font-weight:700}
-.choice:nth-child(1){--h:220}.choice:nth-child(2){--h:28}.choice:nth-child(3){--h:160}.choice:nth-child(4){--h:285}
-.choice.sel{border-color:var(--pri);background:var(--pri2)}.choice.sel .ab{background:var(--pri);color:light-dark(#fff,#062026)}
-.choice.right{border-color:var(--ok);background:var(--okbg)}.choice.right .ab{background:var(--ok);color:#fff}
-.choice.wrong{border-color:var(--acc);background:var(--accbg)}.choice.wrong .ab{background:var(--acc);color:#fff}
+.choice .ab{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--pri2);color:var(--pri);font-weight:700;border:1.5px solid light-dark(#c9d5f5,#33407a)}
+.choice .ct{flex:1;display:block}
+.choice.sel{border-color:var(--pri);border-width:2.5px;background:var(--pri2)}.choice.sel .ab{background:var(--pri);border-color:var(--pri);color:light-dark(#fff,#062026)}
+.choice.right{border-color:var(--ok);border-width:2.5px;background:var(--okbg)}.choice.right .ab{background:var(--ok);border-color:var(--ok);color:#fff}
+.choice.wrong{border-color:var(--acc);border-width:2.5px;background:var(--accbg)}.choice.wrong .ab{background:var(--acc);border-color:var(--acc);color:#fff}
+.choice.other{background:var(--card);color:var(--mut)}.choice.other .ab{background:transparent;color:var(--mut);border-color:var(--line)}
 .choice:disabled{opacity:1;cursor:default}
-.fb{border-radius:12px;padding:12px 16px}.fb.ok{background:var(--okbg)}.fb.ng{background:var(--accbg)}.fb b{font-size:17px}.fb.ok b{color:var(--ok)}.fb.ng b{color:var(--acc)}.fb p{margin:.4em 0 0}
+.choice .tag{display:inline-block;margin:0 0 2px;padding:0 8px;border-radius:99px;font-size:12.5px;font-weight:700;line-height:1.7}
+.choice.right .tag{background:var(--ok);color:#fff}.choice.wrong .tag{background:var(--acc);color:#fff}
+.choice .why{display:block;margin-top:4px;font-size:14.5px;line-height:1.6;color:var(--ink)}.choice.other .why{color:var(--mut)}
+.choice .mk2{flex:none;width:26px;text-align:center;font-size:22px;font-weight:700;line-height:1}.choice.right .mk2{color:var(--ok)}.choice.wrong .mk2{color:var(--acc)}
+.qtext mark{background:light-dark(#fff1c2,#4a3d12);color:inherit;padding:0 4px;border-radius:5px;white-space:nowrap}
+.fb{border-radius:14px;padding:14px 16px;border:2px solid}.fb.ok{background:var(--okbg);border-color:var(--ok)}.fb.ng{background:var(--accbg);border-color:var(--acc)}
+.fb .fh{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700}.fb.ok .fh{color:var(--ok)}.fb.ng .fh{color:var(--acc)}
+.fb .fh i{font-style:normal;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:20px}.fb.ok .fh i{background:var(--ok)}.fb.ng .fh i{background:var(--acc)}
+.fb .ans{margin:8px 0 0;font-weight:700;color:var(--ink)}.fb .ans span{display:inline-block;margin-right:4px}
+.kai{margin:12px 0 0;padding:12px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--pri)}
+.kai h4{margin:0 0 4px;font-size:15px;color:var(--pri)}.kai h4::before{content:"📖 "}.kai p{margin:0;line-height:1.85}
 </style>
 <main id="main"><p class="muted">問題を読み込み中…</p></main>
 
@@ -181,16 +192,22 @@ function setup(){
   ${recs.length?`<div class="card"><h3 style="font-size:17px">最近の記録</h3>${recs.slice(-3).reverse().map(row).join('')}<div class="actions"><button class="ghost" data-a="tab" data-t="log">記録をすべて見る</button></div></div>`:''}
   <p class="note">試作版：問題はAIが作成したもので、学院の先生による確認前です。</p>`}
 
+// 問題文の「1つ選べ」「2つ選べ」を目立たせる
+const qt=s=>esc(s).replace(/([12１２]つ選べ。?)/g,'<mark>$1</mark>');
+// 選択肢：答える前はボタン、答えたあとは〇✕と「なぜ正しいか・違うか」を各選択肢の下に出す
+function choiceList(q,sel,done,notes){return q.c.map((c,k)=>{const R=q.a.includes(k),S=sel.includes(k);let cl='';if(done){cl=R?'right':S?'wrong':'other'}else if(S)cl='sel';
+  const why=done&&notes&&q.w&&q.w[k]?q.w[k].replace(/^正解。?/,''):'';
+  const tag=done?(R&&S?'<span class="tag">正解・あなたの答え</span>':R?'<span class="tag">正解</span>':S?'<span class="tag">あなたの答え</span>':''):'';
+  return `<button class="choice ${cl}" data-a="pick" data-k="${k}" ${done?'disabled':''}><span class="ab">${AB[k]}</span><span class="ct">${tag}${tag?'<br>':''}${esc(c)}${why?`<span class="why">${esc(why)}</span>`:''}</span>${done?`<span class="mk2" aria-hidden="true">${R?'〇':S?'✕':''}</span>`:''}</button>`}).join('')}
 function question(){const q=z.list[z.i];
   return `<div class="card"><div class="qtop">${sb(q.f)}<span class="muted num">${z.i+1} / ${z.list.length}問</span>${z.rank?`<button class="stop" data-a="rquit" aria-label="やめる"><span aria-hidden="true">や</span><span aria-hidden="true">め</span><span aria-hidden="true">る</span></button>`:`<button class="stop" data-a="pause" aria-label="中断"><span aria-hidden="true">中</span><span aria-hidden="true">断</span></button>`}</div><div class="prog"><i style="width:${pct(z.i,z.list.length)}%"></i></div>${z.rank?timerBar():''}
-  <p class="qtext">${esc(q.q)}</p>${fig(q)}<div class="choices">${q.c.map((c,k)=>{let cl='';if(z.ans){if(q.a.includes(k))cl='right';else if(z.sel.includes(k))cl='wrong'}else if(z.sel.includes(k))cl='sel';
-    return `<button class="choice ${cl}" data-a="pick" data-k="${k}" ${z.ans?'disabled':''}><span class="ab">${AB[k]}</span><span>${esc(c)}</span></button>`}).join('')}</div>
-  ${z.ans?`<div class="fb ${z.ok?'ok':'ng'}"><b>${z.ok?'正解！':z.to?'時間切れ':'不正解'}</b>　正答：${q.a.map(k=>AB[k]).join('、')}<p>${esc(q.e)}</p></div>${z.rank?'':after(q)}<div class="actions"><button data-a="next">${z.i+1<z.list.length?'次の問題へ':'結果を見る'}</button></div>`
+  <p class="qtext">${qt(q.q)}</p>${fig(q)}<div class="choices">${choiceList(q,z.sel,z.ans,!z.rank)}</div>
+  ${z.ans?`<div class="fb ${z.ok?'ok':'ng'}"><div class="fh"><i aria-hidden="true">${z.ok?'〇':'✕'}</i>${z.ok?'正解！':z.to?'時間切れ':'不正解'}</div><p class="ans">正答　${q.a.map(k=>`<span>${AB[k]}．${esc(q.c[k])}</span>`).join('')}</p></div><div class="kai"><h4>解説</h4><p>${esc(q.e)}</p></div>${z.rank?'':after(q)}<div class="actions"><button data-a="next">${z.i+1<z.list.length?'次の問題へ':'結果を見る'}</button></div>`
   :`<div class="answer1">${z.rank?'':`<label class="uns"><input type="checkbox" data-a="uns" ${z.uns?'checked':''}> 自信がない（正解しても復習に回す）</label>`}<button data-a="answer" ${z.sel.length!==q.a.length?'disabled':''}>回答する</button></div>`}</div>`}
 // 答えたあと：ひっかけ注意（間違えた選択肢ごと）・ポイント（トピックカード）・似た問題
 function after(q){const ts=q.t||[];if(!ts.length&&!q.w)return '';
   const more=ts.length?topicQs(ts[0]).filter(x=>x.id!==q.id&&!z.list.some(y=>y.id===x.id)).length:0;
-  return `<div class="deep">${z.ok?'':trap(q,z.sel)}${ts.map(id=>topicCard(id,!z.ok)).join('')}
+  return `<div class="deep">${ts.map(id=>topicCard(id,!z.ok)).join('')}
   ${more?`<div class="actions"><button class="ghost" data-a="derive" data-t="${esc(ts[0])}">似た問題で確認（${Math.min(2,more)}問を次に足す）</button></div>`:''}</div>`}
 
 const ALL=()=>z.n>=9999&&z.list.length>50;
@@ -217,7 +234,7 @@ function result(){const t=z.res.length,c=z.res.filter(r=>r.ok).length,p=pct(c,t)
   <span class="muted">${ok?'8割を超えました。この調子で続けましょう':`合格（8割）まであと${need}問`}</span></div>
   ${Object.keys(by).length>1?`<div class="bars">${Object.entries(by).map(([f,v])=>{const r=pct(v.c,v.n);return `<div><span>${esc(f)}</span><b class="num">${v.c} / ${v.n}</b><div class="meter"><i class="${r<PASS?'low':''}" style="width:${r}%"></i></div></div>`}).join('')}</div>`:''}
   <div class="actions">${z.partial&&z.i<z.list.length?`<button data-a="resume">続きから解く（${z.i+1}問目から）</button>`:''}<button ${z.partial?'class="ghost"':''} data-a="retry">${z.rank?'もう一度挑戦する':'同じ条件でもう一度'}</button>${wq.length?'<button class="ghost" data-a="redo">間違えた問題を解き直す</button>':''}<button class="ghost" data-a="quit">最初の画面へ</button></div></div>
-  ${weak(wq)}${wq.length?`<h3 class="sec">間違えた問題の解説</h3>${wq.map(q=>{const r=z.res.find(x=>x.id===q.id)||{};return `<article class="card">${sb(q.f)}<p><b>${esc(q.q)}</b></p>${fig(q)}<p>正答：${q.a.map(k=>`${AB[k]}. ${esc(q.c[k])}`).join('／')}</p><p class="muted">${esc(q.e)}</p>${trap(q,r.sel||[])}</article>`}).join('')}`:''}`}
+  ${weak(wq)}${wq.length?`<h3 class="sec">間違えた問題の解説</h3>${wq.map(q=>{const r=z.res.find(x=>x.id===q.id)||{};return `<article class="card">${sb(q.f)}<p class="qtext" style="font-size:18px">${qt(q.q)}</p>${fig(q)}<div class="choices">${choiceList(q,r.sel||[],true,true)}</div><div class="kai"><h4>解説</h4><p>${esc(q.e)}</p></div>${(q.t||[]).filter(id=>TOP[id]).map(id=>topicCard(id,false)).join('')}</article>`}).join('')}`:''}`}
 // 結果：間違えた問題のトピックを「見直したいポイント」として出す
 function weak(wq){const ids=[...new Set(wq.flatMap(q=>q.t||[]))].filter(id=>TOP[id]);if(!ids.length)return '';
   return `<h3 class="sec">見直したいポイント</h3><div class="card deep">${ids.map(id=>topicCard(id,false)+`<div class="actions"><button class="ghost" data-a="tstart" data-t="${esc(id)}">「${esc(TOP[id].title)}」の問題をまとめて解く（${topicQs(id).length}問）</button></div>`).join('')}</div>`}
