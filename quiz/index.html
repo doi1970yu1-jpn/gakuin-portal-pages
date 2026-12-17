@@ -51,7 +51,7 @@ fieldset{border:0;padding:0;margin:0 0 18px}legend{font-weight:700;font-size:16p
 .sec{margin:24px 0 12px;font-size:18px}
 </style>
 <header><div class="in"><b>国試対策クイズ</b><span>岡山高等歯科衛生専門学院・歯科衛生士国家試験 9科目</span>
-<nav id="nav"><button data-a="tab" data-t="quiz" aria-current="page">問題を解く</button><button data-a="tab" data-t="rank">ランキング</button><button data-a="tab" data-t="log">記録</button></nav></div></header>
+<nav id="nav"><button data-a="tab" data-t="quiz" aria-current="page">問題を解く</button><button data-a="tab" data-t="rank">ランキング</button><button data-a="tab" data-t="log">記録</button><button data-a="tab" data-t="momo">🍑 もも丸</button></nav></div></header>
 
 <style>
 .qtop{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -181,10 +181,63 @@ const CALC={
       [[d,'ポケットの深さだけです。歯肉が腫れて上にある分は、付着の喪失ではありません。'],[d+c,'足しています。歯肉辺縁がCEJより歯冠側にあるときは引きます。'],[c,'歯肉辺縁とCEJの距離だけです。']],'mm',`歯肉辺縁がCEJより歯冠側にあるときは引く。${d}−${c}＝${v}mm。`,'歯科予防処置論')}}};
 const calcSet=(kind,n)=>Array.from({length:n},()=>CALC[kind==='mix'?pk(Object.keys(CALC)):kind].mk());
 const CA={calc(el){const k=el.dataset.k;tab='quiz';start(calcSet(k,10),10,'計算：'+(k==='mix'?'まぜて':CALC[k].t));z.calc=k}};
+// ===== もも丸ポイント（構想・試作）=====
+// 試作：ポイントはこのスマホの中（localStorage）だけに記録し、交換はできない。
+// 本番で交換できるようにするなら、ポイントは台帳（サーバー）で数え、1日の上限もサーバーで守り、学生本人と結びつける。
+const MKEY='dh-quiz-momo-v1',MCAP=100,MGOAL=50000;
+// [必要ポイント, 絵, 名前, ひとこと]
+const MST=[
+  [0,'1.svg','どんぶらこ','大きな桃が、川をどんぶらこと流れてきました。'],
+  [1000,'2.svg','もも丸、誕生！','桃がぱっかり割れて、もも丸が生まれました。'],
+  [5000,'3.jpg','すくすく成長','おばあさんのきびだんごで、すくすく大きくなりました。'],
+  [10000,'4.jpg','旅立ち','歯ブラシを手に、鬼退治の旅に出発！'],
+  [17500,'5.jpg','とぅーすが仲間に','犬のとぅーすが、きびだんごで仲間になりました。'],
+  [25000,'6.jpg','頑固歯徹が仲間に','頑固歯徹（がんこぱってつ）が仲間になりました。'],
+  [35000,'7.jpg','ぽーうが仲間に','キジのぽーうが、空から道案内をしてくれます。'],
+  [40000,'8.jpg','みんなそろった','もも丸・とぅーす・頑固歯徹・ぽーう。いざ鬼ヶ島へ！'],
+  [45000,'9.jpg','鬼ヶ島の決戦','悪鬼軍団のボスと、いよいよ対決です。'],
+  [50000,'10.jpg','鬼退治！','ボスも降参。鬼たちも歯みがきを覚えて、みんな仲間になりました。']];
+const MRULE=[['その日はじめて開く','5','1日1回'],['問題に正解する','1問 1',''],['前に間違えた問題を解き直して正解','1問 2','苦手つぶしは2倍'],['10問以上のセットを最後まで解く','3',''],['今月のランキングに参加','10','1日1回'],['7日続けて開く','20','7日ごと']];
+const mImg=f=>'img/mm/st/'+f;
+const mLoad=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(MKEY))}catch(e){}o=o||{t:0,d:'',n:0,q:{},log:{},s:0};const t=ymd(new Date());if(o.d!==t){o.d=t;o.n=0;o.q={}}return o};
+const mSave=o=>{for(const k of Object.keys(o.log).sort().slice(0,-60))delete o.log[k];try{localStorage.setItem(MKEY,JSON.stringify(o))}catch(e){}};
+const mIdx=t=>MST.reduce((a,s,i)=>t>=s[0]?i:a,0);
+const mFmt=n=>n.toLocaleString('ja-JP');
+function mToast(s,dim){let w=document.getElementById('mtoast');if(!w){w=document.createElement('div');w.id='mtoast';w.setAttribute('aria-live','polite');document.body.append(w)}
+  const e=document.createElement('div');e.className='mt'+(dim?' dim':'');e.textContent='🍑 '+s;w.append(e);setTimeout(()=>e.remove(),2600)}
+// ポイントを足す（1日の上限 MCAP まで）。足せた分を返す
+function mAdd(n,why){const o=mLoad(),add=Math.max(0,Math.min(n,MCAP-o.n));
+  if(!add){if(o.cm!==o.d){o.cm=o.d;mSave(o);mToast(`今日の上限（${MCAP}pt）に達しました。また明日！`,true)}return 0}
+  const b=o.t;o.t+=add;o.n+=add;o.log[o.d]=(o.log[o.d]||0)+add;mSave(o);if(z)z.pts=(z.pts||0)+add;mToast(`+${add} ${why}`);
+  if(Math.floor(o.t/MGOAL)>Math.floor(b/MGOAL))mLevel(MST.length-1,Math.floor(o.t/MGOAL));else if(mIdx(o.t)>mIdx(b))mLevel(mIdx(o.t),0);return add}
+// 正解したとき：同じ問題でポイントが付くのは1日1回まで
+function mAnswer(q,redo){const o=mLoad();if(o.q[q.id])return;o.q[q.id]=1;mSave(o);mAdd(redo?2:1,redo?'解き直し正解！':'正解')}
+function mDaily(){const o=mLoad();if(o.ls===o.d)return;const y=ymd(new Date(Date.now()-864e5));o.s=o.ls===y?(o.s||0)+1:1;o.ls=o.d;mSave(o);
+  mAdd(5,'今日もはじめました');if(o.s%7===0)mAdd(20,`${o.s}日連続！`)}
+function mLevel(i,k){const s=MST[i],el=document.createElement('div');el.className='mlv';
+  el.innerHTML=`<div class="mlvb" role="dialog" aria-modal="true" aria-label="もも丸の旅が進みました"><p class="mlvh">🎉 ${k?`鬼退治 ${k}回目、達成！`:'もも丸の旅が進みました'}</p><img src="${mImg(s[1])}" alt="${esc(s[2])}"><h3>${esc(s[2])}</h3><p>${esc(s[3])}</p>${k?'<p class="mnote">構想では、ここでスタバかQUOカードの500円分と交換できます（試作なので、交換はできません）。</p>':''}<button data-a="mclose">つづける</button></div>`;
+  document.body.append(el)}
+function mCard(full){const o=mLoad(),i=mIdx(o.t),s=MST[i],nx=MST[i+1],k=Math.floor(o.t/MGOAL),y=ymd(new Date(Date.now()-864e5));
+  const st=(o.ls===o.d||o.ls===y)?o.s||0:0,lap=o.t-k*MGOAL;
+  return `<div class="card momo"><div class="mtop"><img src="${mImg(s[1])}" alt="${esc(s[2])}"><div><p class="mlab">🍑 もも丸ポイント <span class="mtag">構想・試作</span></p><p class="mpt num">${mFmt(o.t)}<small> pt</small></p><p class="mst"><b>${esc(s[2])}</b>${k?`　鬼退治 ${k}回`:''}${st>1?`　🔥 ${st}日連続`:''}</p></div></div>
+  <div class="mbar"><span>${nx?`あと <b class="num">${mFmt(nx[0]-o.t)}</b>pt で「${esc(nx[2])}」`:`次の鬼退治まで あと <b class="num">${mFmt(MGOAL-lap)}</b>pt`}</span><div class="meter"><i style="width:${nx?pct(o.t-s[0],nx[0]-s[0]):pct(lap,MGOAL)}%"></i></div></div>
+  <div class="mbar"><span>鬼退治（${mFmt(MGOAL)}pt）まで ${nx?pct(o.t,MGOAL):pct(lap,MGOAL)}%</span><div class="meter"><i style="width:${nx?pct(o.t,MGOAL):pct(lap,MGOAL)}%"></i></div></div>
+  <div class="mbar"><span>今日 <b class="num">${o.n}</b> / ${MCAP}pt${o.n>=MCAP?'　上限です。また明日！':''}</span><div class="meter today"><i style="width:${pct(o.n,MCAP)}%"></i></div></div>
+  ${full?`<div class="actions"><button type="button" class="ghost" data-a="tab" data-t="momo">もも丸の旅とポイントのため方を見る</button></div>`:''}
+  <p class="note">構想（試作）：${mFmt(MGOAL)}ptで、スターバックスのデジタルギフト500円分か、QUOカードPay 500円分と交換できる、という案です。<b>今は交換できません。</b>ポイントはこのスマホの中だけに記録されます。</p></div>`}
+function momoView(){const o=mLoad(),i=mIdx(o.t),days=Array.from({length:14},(_,j)=>{const d=new Date();d.setDate(d.getDate()-13+j);return d}),mx=Math.max(MCAP,...days.map(d=>o.log[ymd(d)]||0));
+  return `${mCard(false)}<div class="card"><h2 style="font-size:20px">もも丸の旅</h2><p class="muted">ポイントがたまると、もも丸の物語が進みます。最後は鬼退治！</p>
+  <ol class="mjour">${MST.map((s,j)=>`<li class="${j<=i||o.t>=MGOAL?'on':'off'}"><img src="${mImg(s[1])}" alt="" loading="lazy"><div><span class="num">${mFmt(s[0])}pt</span><b>${j<=i||o.t>=MGOAL?esc(s[2]):'？？？'}</b><p>${j<=i||o.t>=MGOAL?esc(s[3]):'ポイントをためると見られます'}</p></div></li>`).join('')}</ol></div>
+  <div class="card"><h2 style="font-size:20px">ポイントのため方</h2><p class="muted">1日の上限は<b>${MCAP}pt</b>。1時間ほどがんばると、ちょうど上限くらいです。同じ問題でポイントが付くのは1日1回までです。</p>
+  <table class="mrule"><tbody>${MRULE.map(r=>`<tr><th>${esc(r[0])}</th><td class="num">${esc(r[1])}pt</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>
+  <div class="card"><h2 style="font-size:20px">この2週間</h2><div class="mdays">${days.map((d,j)=>{const v=o.log[ymd(d)]||0;return `<div class="${j===13?'t':''}" style="height:${Math.max(2,Math.round(v/mx*100))}%" title="${d.getMonth()+1}/${d.getDate()}：${v}pt"></div>`}).join('')}</div><div class="mdl">${days.map((d,j)=>`<span>${j%2?'':`${d.getMonth()+1}/${d.getDate()}`}</span>`).join('')}</div></div>
+  <div class="card"><h2 style="font-size:20px">交換について（構想）</h2><p>${mFmt(MGOAL)}pt（毎日上限までためて約1年4か月）で、<b>スターバックスのデジタルギフト500円分</b>か<b>QUOカードPay 500円分</b>と交換、という案です。</p>
+  <p class="muted">本番にするには：ポイントをサーバーで数えて書きかえを防ぐこと、学生本人と結びつけること、費用の出どころ（学院・同窓会など）、事務からの渡し方、卒業時の扱いを決める必要があります。今の試作では交換できません。</p>
+  <div class="actions"><button data-a="tab" data-t="quiz">問題を解いてポイントをためる</button></div></div>`}
 function setup(){
   const recs=load(),wrong=wrongIds();
   const best=f=>{const r=recs.filter(x=>x.label===f);return r.length?Math.max(...r.map(x=>x.p)):null};
-  return `<form class="card" id="setup"><h2 style="font-size:20px">科目を選んでスタート</h2>
+  return `${mCard(true)}<form class="card" id="setup"><h2 style="font-size:20px">科目を選んでスタート</h2>
   <p class="muted">本番と同じ4択形式で、問題も選択肢の順番もランダムに出ます。「2つ選べ」の問題や、図を見て答える問題もあります。<b>8割以上で合格</b>です。</p>
   <label>科目<select name="f"><option value="">全科目からランダム（${QS.length}問）</option>${SUBJ.map(f=>`<option value="${esc(f)}" ${pick.f===f?'selected':''}>${esc(f)}（${QS.filter(q=>q.f===f).length}問）${best(f)>=PASS?'　〇':''}</option>`).join('')}</select></label>
   <fieldset><legend>問題数</legend><div class="seg">${[['10','10問'],['20','20問'],['50','50問'],['9999','すべて']].map(([n,l])=>`<label><input type="radio" name="n" value="${n}" ${pick.n===n?'checked':''}><span>${l}</span></label>`).join('')}</div></fieldset>
@@ -231,6 +284,8 @@ function finish(partial){z.done=true;z.pause=false;z.partial=partial;z.when=stam
   const h=load(),rec={key:z.key,when:z.when,label:z.label+(partial?`（途中 ${t}問）`:''),c,t,p:pct(c,t),answers:z.res.map(({id,ok})=>({id,ok}))};
   // 同じ回で途中の採点をしていたら、その記録を最新の分に置きかえる（1回の挑戦は1件にまとめる）
   const k=h.findIndex(x=>x.key&&x.key===z.key);if(k>=0)h[k]=rec;else h.push(rec);store(h);
+  if(!partial&&!z.rank&&z.list.length>=10)mAdd(3,'セットを最後まで');
+  if(z.rank&&!partial){const o=mLoad();if(o.rk!==o.d){o.rk=o.d;mSave(o);mAdd(10,'ランキングに参加')}}
   if(z.rank&&!partial){clearInterval(tick);rkSubmit(z)}}
 function result(){const t=z.res.length,c=z.res.filter(r=>r.ok).length,p=pct(c,t),ok=p>=PASS,by={};
   for(const r of z.res){(by[r.f]=by[r.f]||{n:0,c:0}).n++;if(r.ok)by[r.f].c++}
@@ -238,7 +293,7 @@ function result(){const t=z.res.length,c=z.res.filter(r=>r.ok).length,p=pct(c,t)
   const wq=z.res.filter(r=>!r.ok).map(r=>z.list.find(q=>q.id===r.id));
   return `${z.rank?rkResult():''}<div class="card"><div class="res"><span class="muted">${esc(z.when)}・${esc(z.label)}</span>
   <div class="mark">${ok?'<svg viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="62" transform="rotate(-80 75 75)"/></svg>':''}<b>${p}<small>%</small></b></div>
-  ${ok?'<span class="pass">〇 合格</span>':'<span class="fail">不合格</span>'}${z.partial?`<span class="partial">全${z.list.length}問のうち、ここまでの${t}問で採点しました</span>`:''}<span class="num">${c} / ${t}問 正解</span>
+  ${ok?'<span class="pass">〇 合格</span>':'<span class="fail">不合格</span>'}${z.partial?`<span class="partial">全${z.list.length}問のうち、ここまでの${t}問で採点しました</span>`:''}<span class="num">${c} / ${t}問 正解</span>${z.pts?`<span class="mgain">🍑 この回で もも丸ポイント +${z.pts}pt</span>`:''}
   <span class="muted">${ok?'8割を超えました。この調子で続けましょう':`合格（8割）まであと${need}問`}</span></div>
   ${Object.keys(by).length>1?`<div class="bars">${Object.entries(by).map(([f,v])=>{const r=pct(v.c,v.n);return `<div><span>${esc(f)}</span><b class="num">${v.c} / ${v.n}</b><div class="meter"><i class="${r<PASS?'low':''}" style="width:${r}%"></i></div></div>`}).join('')}</div>`:''}
   <div class="actions">${z.partial&&z.i<z.list.length?`<button data-a="resume">続きから解く（${z.i+1}問目から）</button>`:''}<button ${z.partial?'class="ghost"':''} data-a="retry">${z.rank?'もう一度挑戦する':'同じ条件でもう一度'}</button>${wq.length?'<button class="ghost" data-a="redo">間違えた問題を解き直す</button>':''}<button class="ghost" data-a="quit">最初の画面へ</button></div></div>
@@ -290,7 +345,7 @@ function logs(){const recs=load();
 
 function draw(){
   for(const b of document.querySelectorAll('#nav button')){if(b.dataset.t===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
-  m.innerHTML=tab==='log'?logs():tab==='rank'?rankView():FC?fcView():!z?setup():z.done?result():z.pause?pauseView():question()}
+  m.innerHTML=tab==='log'?logs():tab==='rank'?rankView():tab==='momo'?momoView():FC?fcView():!z?setup():z.done?result():z.pause?pauseView():question()}
 
 // ===== 今月のランキング（50問・1問10秒／「2つ選べ」と図の問題は15秒）=====
 // 記録は、ランキング専用の台帳 quiz_rank（supabase-quiz-rank.sql）に、挑戦ごとに1行ずつ足していく。
@@ -485,7 +540,7 @@ const A={
   pick(el){const q=z.list[z.i],k=+el.dataset.k;
     if(q.a.length>1)z.sel=z.sel.includes(k)?z.sel.filter(x=>x!==k):[...z.sel,k].slice(-q.a.length);else z.sel=[k];draw()},
   answer(el,to){if(!z||z.ans)return;const q=z.list[z.i];z.to=!!to;z.ok=!to&&z.sel.length===q.a.length&&q.a.every(k=>z.sel.includes(k));z.ans=true;
-    const r={id:q.id,f:q.f,ok:z.ok,sel:z.sel.slice(),uns:!!z.uns};if(!z.rank&&!q.calc)rvMark(q.id,z.ok,z.uns);if(z.rank){clearInterval(tick);r.ms=Math.min(z.lim,Math.round(performance.now()-z.t0))}z.res.push(r);draw()},
+    const r={id:q.id,f:q.f,ok:z.ok,sel:z.sel.slice(),uns:!!z.uns};if(z.ok&&!z.rank)mAnswer(q,!q.calc&&(wrongIds().includes(q.id)||!!rvLoad()[q.id]));if(!z.rank&&!q.calc)rvMark(q.id,z.ok,z.uns);if(z.rank){clearInterval(tick);r.ms=Math.min(z.lim,Math.round(performance.now()-z.t0))}z.res.push(r);draw()},
   next(){z.i++;z.sel=[];z.ans=false;z.uns=false;
     if(z.i>=z.list.length)finish(false);else if(z.rank)tStart();
     draw();scrollTo(0,0)},
@@ -504,16 +559,33 @@ const A={
   clear(el){if(!clearArmed){clearArmed=true;el.textContent='もう一度押すと全て消えます';setTimeout(()=>{clearArmed=false;const b=document.getElementById('clr');if(b)b.textContent='記録を消す'},4000);return}
     clearArmed=false;store([]);draw()}
 };
-Object.assign(A,CA);
+Object.assign(A,CA,{mclose(el){el.closest('.mlv').remove();draw()}});
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&!el.disabled&&A[el.dataset.a])A[el.dataset.a](el)});
 m.addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.target);if(e.target.id==='prof'){saveProf(d);return}pick={f:d.get('f'),n:d.get('n')};
   tab='quiz';start(pick.f?QS.filter(q=>q.f===pick.f):QS,+pick.n,pick.f||'全科目ランダム')});
 
-fetch('topics.json').then(r=>r.ok?r.json():[]).catch(()=>[]).then(t=>{for(const x of t)TOP[x.id]=x;return fetch('quiz.json')}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{QA=d;QS=d.filter(q=>!q.x);SUBJ=[...new Set(QS.map(q=>q.f))];draw()})
+fetch('topics.json').then(r=>r.ok?r.json():[]).catch(()=>[]).then(t=>{for(const x of t)TOP[x.id]=x;return fetch('quiz.json')}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{QA=d;QS=d.filter(q=>!q.x);SUBJ=[...new Set(QS.map(q=>q.f))];mDaily();draw()})
   .catch(()=>{m.innerHTML='<div class="card"><p>問題を読み込めませんでした。通信状態を確認して、もう一度開いてください。</p></div>'});
 }
 </script>
-<style>.qtop .stop span{display:block;line-height:1.15}
+<style>.momo .mtop{display:flex;gap:14px;align-items:center}.momo .mtop img{width:116px;height:100px;object-fit:contain;flex:none;background:#fff;border-radius:12px;border:1px solid var(--line)}
+.mlab{font-weight:700;margin:0!important}.mtag{font-size:11px;font-weight:700;color:#fff;background:#e56f86;border-radius:999px;padding:2px 8px;vertical-align:2px;margin-left:4px}
+.mpt{font-size:34px;font-weight:800;line-height:1.1;margin:2px 0!important;color:#d9486a}.mpt small{font-size:15px}.mst{margin:0!important;font-size:14px}
+.mbar{margin-top:10px;font-size:13px;color:var(--mut)}.mbar b{color:var(--ink)}.mbar .meter{margin-top:4px}.momo .meter::after{display:none}.momo .meter i{background:#e56f86}.momo .meter.today i{background:#f0a23a}
+#mtoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:50;pointer-events:none}
+#mtoast .mt{background:#d9486a;color:#fff;font-weight:700;padding:8px 16px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.25);animation:mtu 2.6s forwards;white-space:nowrap}#mtoast .mt.dim{background:#666}
+@keyframes mtu{0%{opacity:0;transform:translateY(10px)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+.mlv{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:60;padding:20px}
+.mlvb{background:#fff;color:#222;border-radius:20px;padding:22px;max-width:420px;width:100%;text-align:center;animation:mlp .45s ease-out}.mlvb img{width:100%;max-height:260px;object-fit:contain}.mlvb h3{font-size:22px;margin:8px 0 4px}
+.mlvh{color:#d9486a;font-weight:800;font-size:18px;margin:0 0 8px}.mnote{font-size:13px;color:#666}.mlvb button{width:100%;margin-top:12px}
+@keyframes mlp{from{transform:scale(.8);opacity:0}}
+.mjour{list-style:none;padding:0;margin:8px 0 0}.mjour li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.mjour img{width:96px;height:80px;object-fit:contain;flex:none;background:#fff;border-radius:10px;border:1px solid var(--line)}.mjour li.off img{filter:brightness(0);opacity:.16}
+.mjour b{display:block}.mjour p{margin:2px 0 0;font-size:13px;color:var(--mut)}.mjour .num{font-size:12px;color:#d9486a;font-weight:700}
+.mrule{width:100%;border-collapse:collapse;font-size:14px}.mrule th{text-align:left;font-weight:400;padding:8px 6px 8px 0;border-bottom:1px solid var(--line)}.mrule td{padding:8px 4px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:13px;color:var(--mut)}.mrule td.num{color:#d9486a;font-weight:700;font-size:15px}
+.mdays{display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:8px;border-bottom:1px solid var(--line)}.mdays div{flex:1;background:#f3c1cc;border-radius:4px 4px 0 0}.mdays div.t{background:#e56f86}
+.mdl{display:flex;gap:4px;font-size:10px;color:var(--mut);margin-top:3px}.mdl span{flex:1;text-align:center;white-space:nowrap}.mgain{color:#d9486a;font-weight:700}
+.qtop .stop span{display:block;line-height:1.15}
 .qtop .stop{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:0;padding:9px 9px;margin-left:auto;font-size:16px;font-weight:700;background:var(--acc);color:#fff;border:0;border-radius:10px;box-shadow:0 3px 8px -3px light-dark(rgba(224,68,58,.6),rgba(0,0,0,.6))}
 .answer1{margin-top:22px}.answer1 button{width:100%;min-height:56px;font-size:18px}
 .pause{text-align:center}.pause h2{font-size:20px}.pause .big{font-size:40px;font-weight:700;line-height:1.1;margin:10px 0 2px}
