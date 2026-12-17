@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 360"><rect width="440" height="360" fill="#fff"/>
+<rect x="0" y="262" width="440" height="98" fill="#e6f4fc"/><path d="M10,300 Q45,282 80,300 T150,300 T220,300 T290,300 T360,300 T430,300" fill="none" stroke="#5fb4e6" stroke-width="7" stroke-linecap="round"/>
+<path d="M40,332 Q75,314 110,332 T180,332 T250,332 T320,332 T390,332" fill="none" stroke="#8fd0f2" stroke-width="7" stroke-linecap="round"/>
+<g transform="translate(220,190) rotate(-8)"><path d="M-4,-76 C-30,-108 -66,-104 -80,-84 C-56,-70 -26,-70 -4,-76 Z" fill="#7ac943" stroke="#1d1d1d" stroke-width="5" stroke-linejoin="round"/>
+<path d="M4,-76 C26,-112 60,-112 76,-94 C52,-76 24,-72 4,-76 Z" fill="#7ac943" stroke="#1d1d1d" stroke-width="5" stroke-linejoin="round"/><path d="M0,-78 C38,-78 74,-46 74,-2 C74,48 38,78 0,78 C-38,78 -74,48 -74,-2 C-74,-46 -38,-78 0,-78 Z" fill="#f7a6b4" stroke="#1d1d1d" stroke-width="5"/>
+<path d="M-36,-40 C-58,-10 -52,34 -18,58" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".55"/>
+<path d="M0,-78 C-14,-40 -12,10 0,78" fill="none" stroke="#e56f86" stroke-width="5" stroke-linecap="round"/></g>
+<text x="236" y="72" font-size="34" font-family="Yu Gothic,Hiragino Sans,sans-serif" font-weight="700" fill="#e56f86" transform="rotate(6 320 60)">どんぶらこ</text></svg>
