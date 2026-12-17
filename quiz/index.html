@@ -361,13 +361,13 @@ function draw(){
   for(const b of document.querySelectorAll('#nav button')){if(b.dataset.t===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
   m.innerHTML=tab==='log'?logs():tab==='rank'?rankView():tab==='momo'?momoView():FC?fcView():!z?setup():z.done?result():z.pause?pauseView():question()}
 
-// ===== 今月のランキング（30問・1問10秒／「2つ選べ」と図の問題は15秒）=====
+// ===== 今月のランキング（50問・1問10秒／「2つ選べ」と図の問題は15秒）=====
 // 記録は、ランキング専用の台帳 quiz_rank（supabase-quiz-rank.sql）に、挑戦ごとに1行ずつ足していく。
 // この台帳は「足す」「見る」だけができ、書きかえ・削除はできない（だれの記録も、あとから変えられない）。
 // 本人のしるし（owner）は、スマホの中の合言葉（sec）から台帳の側で作る。合言葉そのものは台帳に残らない。
 // key は公開用の anon（publishable）の鍵だけを入れる。service_role（secret）の鍵は絶対に入れない。
 const SUPA={url:'https://oqpdpmpajlovnanevsvu.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9xcGRwbXBhamxvdm5hbmV2c3Z1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwODgxNTUsImV4cCI6MjExMjY2NDE1NX0.Tn-r374lZQaj-8mKZ-gpRJOCS75TxSSAwssRAp2tPjA'};
-const TBL='quiz_rank',PKEY='dh-quiz-player-v2',RN=30,GRADES=['1年','2年','3年'];
+const TBL='quiz_rank',PKEY='dh-quiz-player-v2',RN=50,GRADES=['1年','2年','3年'];
 const sbH=x=>({apikey:SUPA.key,Authorization:'Bearer '+SUPA.key,'Content-Type':'application/json',...x});
 async function sbFetch(path,opt){const r=await fetch(SUPA.url+'/rest/v1/'+path,opt);if(!r.ok)throw new Error(r.status+' '+await r.text());return r}
 const ymOf=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}`;
@@ -383,7 +383,7 @@ const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new T
 async function rkLoad(m){const rows=[];
   for(let from=0;;from+=1000){const a=await (await sbFetch(`${TBL}?select=owner,nick,no,grade,c,t,ms,created_at&ym=eq.${encodeURIComponent(m)}&order=created_at.asc,id.asc`,{headers:sbH({Range:`${from}-${from+999}`})})).json();rows.push(...a);if(a.length<1000)break}
   const by=new Map();
-  for(const x of rows){if(!x||!x.owner||!Number.isFinite(+x.c)||!Number.isFinite(+x.ms)||+x.t!==RN)continue;// 問題数のちがう記録（前の50問）は順位に入れない
+  for(const x of rows){if(!x||!x.owner||!Number.isFinite(+x.c)||!Number.isFinite(+x.ms)||+x.t!==RN)continue;// 問題数のちがう記録は順位に入れない（台帳の決まりを30問に変えるまでは50問）
     const r={ym:m,pid:x.owner,c:+x.c,ms:+x.ms,when:String(x.created_at||'')},o=by.get(x.owner);
     const best=!o||better(r,o)<0?r:o;by.set(x.owner,{...best,nick:x.nick,no:x.no,grade:x.grade,tries:(o?.tries||0)+1})}
   return [...by.values()]}
