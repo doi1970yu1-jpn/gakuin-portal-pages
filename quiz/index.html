@@ -284,7 +284,7 @@ function finish(partial){z.done=true;z.pause=false;z.partial=partial;z.when=stam
   const h=load(),rec={key:z.key,when:z.when,label:z.label+(partial?`（途中 ${t}問）`:''),c,t,p:pct(c,t),answers:z.res.map(({id,ok})=>({id,ok}))};
   // 同じ回で途中の採点をしていたら、その記録を最新の分に置きかえる（1回の挑戦は1件にまとめる）
   const k=h.findIndex(x=>x.key&&x.key===z.key);if(k>=0)h[k]=rec;else h.push(rec);store(h);
-  if(!partial&&!z.rank&&z.list.length>=10)mAdd(3,'セットを最後まで');
+  if(!partial&&!z.rank&&z.list.length>=10&&!z.mset){z.mset=true;mAdd(3,'セットを最後まで')}
   if(z.rank&&!partial){const o=mLoad();if(o.rk!==o.d){o.rk=o.d;mSave(o);mAdd(10,'ランキングに参加')}}
   if(z.rank&&!partial){clearInterval(tick);rkSubmit(z)}}
 function result(){const t=z.res.length,c=z.res.filter(r=>r.ok).length,p=pct(c,t),ok=p>=PASS,by={};
