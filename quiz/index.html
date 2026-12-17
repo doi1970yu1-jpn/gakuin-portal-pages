@@ -234,19 +234,33 @@ function momoView(){const o=mLoad(),i=mIdx(o.t),days=Array.from({length:14},(_,j
   <div class="card"><h2 style="font-size:20px">交換について（構想）</h2><p>${mFmt(MGOAL)}pt（毎日上限までためて約1年4か月）で、<b>スターバックスのデジタルギフト500円分</b>か<b>QUOカードPay 500円分</b>と交換、という案です。</p>
   <p class="muted">本番にするには：ポイントをサーバーで数えて書きかえを防ぐこと、学生本人と結びつけること、費用の出どころ（学院・同窓会など）、事務からの渡し方、卒業時の扱いを決める必要があります。今の試作では交換できません。</p>
   <div class="actions"><button data-a="tab" data-t="quiz">問題を解いてポイントをためる</button></div></div>`}
+// ===== 学年（問題の y＝何年生から解けるか）=====
+// 1年を選ぶと y=1 だけ、2年は y≦2、3年は全部（国試の全範囲）。印は最初にAIが付けたもの（先生の確認前）
+const YKEY='dh-quiz-year-v1',YRS=[[1,'1年'],[2,'2年'],[3,'3年（全範囲）']];
+const gNum=g=>({'1年':1,'2年':2,'3年':3})[g]||3;
+let YR=(()=>{const v=+localStorage.getItem(YKEY);if(v>=1&&v<=3)return v;try{const p=JSON.parse(localStorage.getItem('dh-quiz-player-v2'));if(p&&p.grade)return gNum(p.grade)}catch(e){}return 3})();
+const inYr=(q,y)=>(q.y||1)<=y;
+const POOL=()=>QS.filter(q=>inYr(q,YR));
+// ===== 模擬国試：本番と同じ科目の配分（第30〜32回の過去問から数えた平均）=====
+const MOCK=[['人体（歯・口腔を除く）の構造と機能',7],['歯・口腔の構造と機能',8],['疾病の成り立ち及び回復過程の促進',15],['歯・口腔の健康と予防に関わる人間と社会の仕組み',30],['歯科衛生士概論',7],['臨床歯科医学',57],['歯科予防処置論',30],['歯科保健指導論',36],['歯科診療補助論',30]];
+const MOCKPASS=60;
+function mockStart(half){const list=MOCK.flatMap(([f,n])=>shuffle(QS.filter(q=>q.f===f)).slice(0,half?Math.round(n/2):n));
+  tab='quiz';start(list,list.length,half?'模擬国試（半分・'+list.length+'問）':'模擬国試（'+list.length+'問）');z.list=list.map(mix);z.mock=true;draw()}
 function setup(){
-  const recs=load(),wrong=wrongIds();
+  const recs=load(),wrong=wrongIds(),PL=POOL();
   const best=f=>{const r=recs.filter(x=>x.label===f);return r.length?Math.max(...r.map(x=>x.p)):null};
   return `${mCard(true)}<form class="card" id="setup"><h2 style="font-size:20px">科目を選んでスタート</h2>
   <p class="muted">本番と同じ4択形式で、問題も選択肢の順番もランダムに出ます。「2つ選べ」の問題や、図を見て答える問題もあります。<b>8割以上で合格</b>です。</p>
-  <label>科目<select name="f"><option value="">全科目からランダム（${QS.length}問）</option>${SUBJ.map(f=>`<option value="${esc(f)}" ${pick.f===f?'selected':''}>${esc(f)}（${QS.filter(q=>q.f===f).length}問）${best(f)>=PASS?'　〇':''}</option>`).join('')}</select></label>
+  <fieldset><legend>学年</legend><div class="seg">${YRS.map(([v,l])=>`<label><input type="radio" name="yr" data-change="yr" value="${v}" ${YR===v?'checked':''}><span>${l}</span></label>`).join('')}</div><p class="muted" style="font-size:13px;margin:4px 0 0">${YR===3?'国試の全範囲から出します。':YR===1?'1年生で習う範囲から出します。':'2年生までに習う範囲から出します（1年の範囲もふくむ）。'}</p></fieldset>
+  <label>科目<select name="f"><option value="">全科目からランダム（${PL.length}問）</option>${SUBJ.map(f=>`<option value="${esc(f)}" ${pick.f===f?'selected':''}>${esc(f)}（${PL.filter(q=>q.f===f).length}問）${best(f)>=PASS?'　〇':''}</option>`).join('')}</select></label>
   <fieldset><legend>問題数</legend><div class="seg">${[['10','10問'],['20','20問'],['50','50問'],['9999','すべて']].map(([n,l])=>`<label><input type="radio" name="n" value="${n}" ${pick.n===n?'checked':''}><span>${l}</span></label>`).join('')}</div></fieldset>
   <div class="actions"><button>スタート</button>${wrong.length?`<button type="button" class="ghost" data-a="wrong">前に間違えた問題（${wrong.length}問）</button>`:''}</div></form>
   ${(()=>{const due=rvDue();return due.length?`<div class="card rv"><h2 style="font-size:20px">📅 今日の復習 <span class="num">${due.length}問</span></h2><p class="muted">前に間違えた問題・自信がなかった問題を、翌日・3日後・1週間後にもう一度出します。3回続けて正解すると卒業です。</p><div class="actions"><button type="button" data-a="review">今日の復習をする</button></div></div>`:''})()}
   ${Object.keys(TOP).length?`<div class="card"><h2 style="font-size:20px">💡 ポイント集（試作）</h2><p class="muted">まちがえやすいところを、表と一緒にまとめました。トピックごとに問題をまとめて解けます。</p><div class="actions"><button type="button" data-a="fcpick">🃏 暗記カードで覚える</button></div>${Object.values(TOP).map(t=>topicCard(t.id,false)+`<div class="actions"><button type="button" class="ghost" data-a="tstart" data-t="${esc(t.id)}">「${esc(t.title)}」の問題をまとめて解く（${topicQs(t.id).length}問）</button></div>`).join('')}</div>`:''}
   <div class="card"><h2 style="font-size:20px">🧮 計算問題の練習</h2><p class="muted">数字が毎回変わるので、何回でも練習できます（1回10問）。</p><div class="calcs">${Object.entries(CALC).map(([k,v])=>`<button type="button" class="ghost" data-a="calc" data-k="${k}">${esc(v.t)}</button>`).join('')}<button type="button" data-a="calc" data-k="mix">まぜて10問</button></div></div>
+  <div class="card"><h2 style="font-size:20px">📝 模擬国試${YR===3?'':'<span class="badge" style="margin-left:6px">3年生向け</span>'}</h2><p class="muted">本番と同じ<b>220問</b>を、本番と同じ科目の配分（過去問 第30〜32回から数えた平均）で、科目の順に出します。全範囲から出ます。時間は計りません。<b>6割以上で合格ライン</b>（例年の合格基準の目安）です。</p><div class="actions"><button type="button" data-a="mock">模擬国試（220問）</button><button type="button" class="ghost" data-a="mockh">半分の110問で</button></div></div>
   <div class="card rkin"><h2 style="font-size:20px">🏆 今月のランキングに挑戦</h2>
-  <p class="muted">全科目からランダムに<b>${RN}問</b>。1問<b>10秒</b>（「2つ選べ」の問題と図の問題は<b>15秒</b>）です。その月のいちばん良い記録で順位が決まり、1位にはもも丸の壁紙のプレゼントがあります。</p>
+  <p class="muted"><b>学年ごと</b>のランキングです。その学年までの範囲から、ランダムに<b>${RN}問</b>。1問<b>10秒</b>（「2つ選べ」の問題と図の問題は<b>15秒</b>）です。その月のいちばん良い記録で順位が決まり、1位にはもも丸の壁紙のプレゼントがあります。</p>
   <div class="actions"><button type="button" data-a="rstart">ランキングに挑戦する</button><button type="button" class="ghost" data-a="tab" data-t="rank">ランキングを見る</button></div></div>
   ${recs.length?`<div class="card"><h3 style="font-size:17px">最近の記録</h3>${recs.slice(-3).reverse().map(row).join('')}<div class="actions"><button class="ghost" data-a="tab" data-t="log">記録をすべて見る</button></div></div>`:''}
   <p class="note">試作版：問題はAIが作成したもので、学院の先生による確認前です。</p>`}
@@ -271,7 +285,7 @@ function after(q){const ts=q.t||[];if(!ts.length&&!q.w)return '';
   return `<div class="deep">${ts.map(id=>topicCard(id,!z.ok)).join('')}
   ${more?`<div class="actions"><button class="ghost" data-a="derive" data-t="${esc(ts[0])}">似た問題で確認（${Math.min(2,more)}問を次に足す）</button></div>`:''}</div>`}
 
-const ALL=()=>z.n>=9999&&z.list.length>50;
+const ALL=()=>z.mock||z.n>=9999&&z.list.length>50;
 function pauseView(){const t=z.res.length,c=z.res.filter(r=>r.ok).length;
   const canScore=ALL()&&t>0;
   return `<div class="card pause"><h2>中断しました</h2>
@@ -287,14 +301,14 @@ function finish(partial){z.done=true;z.pause=false;z.partial=partial;z.when=stam
   if(!partial&&!z.rank&&z.list.length>=10&&!z.mset){z.mset=true;mAdd(3,'セットを最後まで')}
   if(z.rank&&!partial){const o=mLoad();if(o.rk!==o.d){o.rk=o.d;mSave(o);mAdd(10,'ランキングに参加')}}
   if(z.rank&&!partial){clearInterval(tick);rkSubmit(z)}}
-function result(){const t=z.res.length,c=z.res.filter(r=>r.ok).length,p=pct(c,t),ok=p>=PASS,by={};
+function result(){const t=z.res.length,c=z.res.filter(r=>r.ok).length,p=pct(c,t),PL=z.mock?MOCKPASS:PASS,ok=p>=PL,by={};
   for(const r of z.res){(by[r.f]=by[r.f]||{n:0,c:0}).n++;if(r.ok)by[r.f].c++}
-  const need=Math.max(0,Math.ceil(t*PASS/100)-c);
+  const need=Math.max(0,Math.ceil(t*PL/100)-c);
   const wq=z.res.filter(r=>!r.ok).map(r=>z.list.find(q=>q.id===r.id));
   return `${z.rank?rkResult():''}<div class="card"><div class="res"><span class="muted">${esc(z.when)}・${esc(z.label)}</span>
   <div class="mark">${ok?'<svg viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="62" transform="rotate(-80 75 75)"/></svg>':''}<b>${p}<small>%</small></b></div>
   ${ok?'<span class="pass">〇 合格</span>':'<span class="fail">不合格</span>'}${z.partial?`<span class="partial">全${z.list.length}問のうち、ここまでの${t}問で採点しました</span>`:''}<span class="num">${c} / ${t}問 正解</span>${z.pts?`<span class="mgain">🍑 この回で もも丸ポイント +${z.pts}pt</span>`:''}
-  <span class="muted">${ok?'8割を超えました。この調子で続けましょう':`合格（8割）まであと${need}問`}</span></div>
+  <span class="muted">${ok?(z.mock?'合格ライン（6割）を超えました。':'8割を超えました。この調子で続けましょう'):`合格${z.mock?'ライン（6割）':'（8割）'}まであと${need}問`}</span></div>
   ${Object.keys(by).length>1?`<div class="bars">${Object.entries(by).map(([f,v])=>{const r=pct(v.c,v.n);return `<div><span>${esc(f)}</span><b class="num">${v.c} / ${v.n}</b><div class="meter"><i class="${r<PASS?'low':''}" style="width:${r}%"></i></div></div>`}).join('')}</div>`:''}
   <div class="actions">${z.partial&&z.i<z.list.length?`<button data-a="resume">続きから解く（${z.i+1}問目から）</button>`:''}<button ${z.partial?'class="ghost"':''} data-a="retry">${z.rank?'もう一度挑戦する':'同じ条件でもう一度'}</button>${wq.length?'<button class="ghost" data-a="redo">間違えた問題を解き直す</button>':''}<button class="ghost" data-a="quit">最初の画面へ</button></div></div>
   ${weak(wq)}${wq.length?`<h3 class="sec">間違えた問題の解説</h3>${wq.map(q=>{const r=z.res.find(x=>x.id===q.id)||{};return `<article class="card">${sb(q.f)}<p class="qtext" style="font-size:18px">${qt(q.q)}</p>${fig(q)}<div class="choices">${choiceList(q,r.sel||[],true,true)}</div><div class="kai"><h4>解説</h4><p>${esc(q.e)}</p></div>${(q.t||[]).filter(id=>TOP[id]).map(id=>topicCard(id,false)).join('')}</article>`}).join('')}`:''}`}
@@ -377,7 +391,7 @@ const rkAdd=(p,c,ms)=>sbFetch(TBL,{method:'POST',headers:sbH({Prefer:'return=min
 const noTable=e=>/\b404\b|42P01|PGRST205|quiz_rank/.test(String(e&&e.message));
 const nameOf=r=>`${esc(r.nick)}<small>#${+r.no||0}</small>`;
 const secOf=ms=>{const t=Math.round(ms/100)/10;return t<60?t.toFixed(1)+'秒':Math.floor(t/60)+'分'+(t%60).toFixed(1).padStart(4,'0')+'秒'};
-let RK={m:ymOf(new Date()),g:'全体',rows:null,err:false,busy:false,prof:false,after:null,arm:false};
+let RK={m:ymOf(new Date()),g:'',rows:null,err:false,busy:false,prof:false,after:null,arm:false};
 
 // ---- 時間をはかる ----
 let tick=null;
@@ -399,22 +413,22 @@ async function rkSubmit(run){const p=me();if(!p){run.rk={state:'err'};return}
     run.rk={state:'ok',best,m,save,c,ms,all:all.indexOf(save)+1,gr:gr.indexOf(save)+1,n:all.length,gn:gr.length};
     if(RK.m===m)RK.rows=all;
     // お祝いの画面は、今回の挑戦で今月のいちばん良い記録が出て、1位になったときだけ
-    if(best&&(run.rk.all===1||run.rk.gr===1))run.rk.party=true;
+    if(best&&run.rk.gr===1)run.rk.party=true;
   }catch(e){console.error(e);run.rk={state:'err',none:noTable(e)}}
   if(z===run&&tab==='quiz'){draw();if(run.rk.party)party(run)}}
 
 function rkResult(){const r=z.rk||{state:'saving'},p=me();
   if(r.state==='saving')return `<div class="card rkres"><p class="muted">ランキングに記録しています…</p></div>`;
   if(r.state==='err')return `<div class="card rkres"><p><b>${r.none?'ランキングの台帳がまだ用意されていません（先生の設定待ち）。':'ランキングにつながりませんでした。'}</b></p><p class="muted">通信を確かめて、もう一度挑戦してください。今回の点数は、このスマホの「記録」には残っています。</p></div>`;
-  const top=r.all===1?'全体':r.gr===1?p.grade:'';
+  const top=r.gr===1?p.grade:'';
   return `<div class="card rkres ${top?'gold':''}">${top?`<p class="crown">🎉 ${ymLabel(r.m)}のランキング　${esc(top)} 1位！！！</p>`:''}
   <p class="num">今回 <b>${r.c} / ${RN}問</b>（${secOf(r.ms)}）</p>
-  ${r.best?`<p>今月の順位：<b>全体 ${r.all}位</b>（${r.n}人中）・<b>${esc(p.grade)} ${r.gr}位</b>（${r.gn}人中）</p>`:`<p>今月のいちばん良い記録は <b class="num">${r.save.c} / ${RN}問</b>（${secOf(r.save.ms)}）のままです。<br>順位：全体 ${r.all}位・${esc(p.grade)} ${r.gr}位</p>`}
+  ${r.best?`<p>今月の順位：<b>${esc(p.grade)} ${r.gr}位</b>（${r.gn}人中）</p>`:`<p>今月のいちばん良い記録は <b class="num">${r.save.c} / ${RN}問</b>（${secOf(r.save.ms)}）のままです。<br>順位：${esc(p.grade)} ${r.gr}位</p>`}
   <div class="actions">${top?`<button data-a="wpget" data-m="${r.m}" data-place="${esc(top)}">🎁 もも丸の壁紙をもらう</button>`:''}<button class="ghost" data-a="tab" data-t="rank">ランキングを見る</button></div></div>`}
 
 // ---- 1位のお祝い ----
 function party(run){const old=document.getElementById('party');if(old)old.remove();
-  const r=run.rk,p=me(),top=r.all===1?'全体':p.grade,oni=isOni(r.m,p.pid);
+  const r=run.rk,p=me(),top=p.grade,oni=isOni(r.m,p.pid);
   const cols=['#f2a7b8','#a8c6f0','#bfe3c8','#f6dc8c','#cdb8ee'];
   const d=document.createElement('div');d.id='party';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','ランキング1位');
   d.innerHTML=`<div class="conf" aria-hidden="true">${Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%5]};animation-delay:${(Math.random()*2).toFixed(2)}s;animation-duration:${(2.6+Math.random()*2).toFixed(2)}s"></i>`).join('')}</div>
@@ -476,27 +490,27 @@ async function saveProf(d){const nick=String(d.get('nick')||'').replace(/[\s　]
   if(!sec){sec=[...crypto.getRandomValues(new Uint8Array(24))].map(b=>b.toString(16).padStart(2,'0')).join('');pid=await sha(sec)}
   saveMe({pid,sec,nick,no,grade});
   RK.prof=false;const after=RK.after;RK.after=null;
-  if(after==='start'){tab='quiz';start(QS,RN,'今月のランキング（50問）',true)}else draw()}
-function rankView(){const p=me();
+  if(after==='start'){tab='quiz';start(QS.filter(q=>inYr(q,gNum(me().grade))),RN,`今月のランキング（50問・${me().grade}）`,true)}else draw()}
+function rankView(){const p=me();if(!GRADES.includes(RK.g))RK.g=p?.grade||GRADES[0];
   if(RK.prof||!p&&RK.after)return profForm(p);
   const now=ymOf(new Date()),isNow=RK.m===now;
   if(RK.rows===null&&!RK.err)rkFetch();
-  const rows=RK.rows||[],list=RK.g==='全体'?rows:rows.filter(r=>r.grade===RK.g),top=list.slice(0,10),mi=p?list.findIndex(r=>r.pid===p.pid):-1;
-  const li=(r,i)=>`<li class="rk ${p&&r.pid===p.pid?'me':''} ${i<3?'m'+(i+1):''}"><span class="no num">${i+1}</span><span class="nm">${nameOf(r)}${RK.g==='全体'?` <span class="badge">${esc(r.grade)}</span>`:''}</span><span class="sc num"><b>${+r.c}</b><small>/${RN}</small></span><span class="tm num">${secOf(+r.ms)}</span></li>`;
-  const myPlace=mi===0?(RK.g==='全体'?'全体':RK.g):'';
+  const rows=RK.rows||[],list=rows.filter(r=>r.grade===RK.g),top=list.slice(0,10),mi=p?list.findIndex(r=>r.pid===p.pid):-1;
+  const li=(r,i)=>`<li class="rk ${p&&r.pid===p.pid?'me':''} ${i<3?'m'+(i+1):''}"><span class="no num">${i+1}</span><span class="nm">${nameOf(r)}</span><span class="sc num"><b>${+r.c}</b><small>/${RN}</small></span><span class="tm num">${secOf(+r.ms)}</span></li>`;
+  const myPlace=mi===0?RK.g:'';
   return `<div class="card"><h2 style="font-size:20px">${ymLabel(RK.m)}のランキング</h2>
   <div class="seg sm" role="group" aria-label="月">${[[now,'今月'],[prevYm(now),'先月']].map(([m,l])=>`<label><input type="radio" name="rkm" data-change="rkm" value="${m}" ${RK.m===m?'checked':''}><span>${l}</span></label>`).join('')}</div>
-  <div class="tabs" role="group" aria-label="学年">${['全体',...GRADES].map(g=>`<button class="${RK.g===g?'on':''}" data-a="rkg" data-g="${g}" aria-pressed="${RK.g===g}">${g}</button>`).join('')}</div>
+  <div class="tabs" role="group" aria-label="学年">${GRADES.map(g=>`<button class="${RK.g===g?'on':''}" data-a="rkg" data-g="${g}" aria-pressed="${RK.g===g}">${g}</button>`).join('')}</div>
   ${RK.err?`<p>${RK.err==='none'?'ランキングの台帳がまだ用意されていません（先生の設定待ち）。':'ランキングを読み込めませんでした。通信を確かめてください。'}</p><div class="actions"><button class="ghost" data-a="rkre">もう一度読み込む</button></div>`
   :RK.rows===null?'<p class="muted">読み込み中…</p>'
   :list.length?`<ol class="rkl">${top.map(li).join('')}</ol>${mi>=10?`<p class="gap" aria-hidden="true">⋮</p><ol class="rkl">${li(list[mi],mi)}</ol>`:''}`
   :`<p class="muted">${isNow?'まだだれも記録がありません。最初の1人になりましょう！':'この月の記録はありません。'}</p>`}
-  <p class="muted" style="font-size:13px;margin-top:10px">正解数が同じときは、合計の回答時間が短い人が上になります。順位は、その月のいちばん良い記録で決まります。</p>
+  <p class="muted" style="font-size:13px;margin-top:10px">ランキングは学年ごとです。1年はその学年の範囲、2年は2年までの範囲、3年は国試の全範囲から50問が出ます。正解数が同じときは、合計の回答時間が短い人が上になります。順位は、その月のいちばん良い記録で決まります。</p>
   ${myPlace?`<div class="actions"><button data-a="wpget" data-m="${RK.m}" data-place="${esc(myPlace)}">🎁 ${isNow?'今のところ1位です！':'1位でした！'}もも丸の壁紙をもらう</button></div>`:''}
   ${isNow?'<div class="actions"><button class="'+(myPlace?'ghost':'')+'" data-a="rstart">ランキングに挑戦する（50問）</button></div>':''}</div>
   ${p?`<p class="note">あなた：${nameOf(p)}（${esc(p.grade)}）　<button class="link" data-a="prof">ニックネーム・学年を変える</button></p>`:''}`}
 const RA={
-  rstart(){if(!QS.length)return;if(!me()){RK.after='start';tab='rank';draw();scrollTo(0,0);return}tab='quiz';start(QS,RN,'今月のランキング（50問）',true)},
+  rstart(){if(!QS.length)return;if(!me()){RK.after='start';tab='rank';draw();scrollTo(0,0);return}tab='quiz';start(QS.filter(q=>inYr(q,gNum(me().grade))),RN,`今月のランキング（50問・${me().grade}）`,true)},
   rquit(el){if(!RK.arm){RK.arm=true;el.innerHTML='<span>もう</span><span>一度で</span><span>やめる</span>';setTimeout(()=>{RK.arm=false;const b=document.querySelector('[data-a=rquit]');if(b&&z&&!z.done)b.innerHTML='<span aria-hidden="true">や</span><span aria-hidden="true">め</span><span aria-hidden="true">る</span>'},3000);return}
     RK.arm=false;clearInterval(tick);z=null;draw();scrollTo(0,0)},
   rkg(el){RK.g=el.dataset.g;draw()},
@@ -507,7 +521,7 @@ const RA={
   wpclose(){const b=document.getElementById('wp');if(b){if(b.dataset.url)URL.revokeObjectURL(b.dataset.url);b.remove()}},
   pclose(){const b=document.getElementById('party');if(b)b.remove()}
 };
-document.addEventListener('change',e=>{if(e.target.dataset.change==='rkm'){RK.m=e.target.value;RK.rows=null;RK.err=false;draw()}});
+document.addEventListener('change',e=>{if(e.target.dataset.change==='yr'){const f=document.querySelector('#setup select');if(f)pick.f=f.value;const n=document.querySelector('#setup input[name=n]:checked');if(n)pick.n=n.value;YR=+e.target.value;try{localStorage.setItem(YKEY,YR)}catch(_){}draw();return}if(e.target.dataset.change==='rkm'){RK.m=e.target.value;RK.rows=null;RK.err=false;draw()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){RA.wpclose();RA.pclose()}});
 
 // 暗記カード：トピックの表の1行を1枚にする。表＝問い、裏＝答え
@@ -559,10 +573,10 @@ const A={
   clear(el){if(!clearArmed){clearArmed=true;el.textContent='もう一度押すと全て消えます';setTimeout(()=>{clearArmed=false;const b=document.getElementById('clr');if(b)b.textContent='記録を消す'},4000);return}
     clearArmed=false;store([]);draw()}
 };
-Object.assign(A,CA,{mclose(el){el.closest('.mlv').remove();draw()}});
+Object.assign(A,CA,{mock(){mockStart(false)},mockh(){mockStart(true)},mclose(el){el.closest('.mlv').remove();draw()}});
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&!el.disabled&&A[el.dataset.a])A[el.dataset.a](el)});
 m.addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.target);if(e.target.id==='prof'){saveProf(d);return}pick={f:d.get('f'),n:d.get('n')};
-  tab='quiz';start(pick.f?QS.filter(q=>q.f===pick.f):QS,+pick.n,pick.f||'全科目ランダム')});
+  tab='quiz';const P=POOL(),yl=YR<3?`${YR}年・`:'';start(pick.f?P.filter(q=>q.f===pick.f):P,+pick.n,yl+(pick.f||'全科目ランダム'))});
 
 fetch('topics.json').then(r=>r.ok?r.json():[]).catch(()=>[]).then(t=>{for(const x of t)TOP[x.id]=x;return fetch('quiz.json')}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{QA=d;QS=d.filter(q=>!q.x);SUBJ=[...new Set(QS.map(q=>q.f))];mDaily();draw()})
   .catch(()=>{m.innerHTML='<div class="card"><p>問題を読み込めませんでした。通信状態を確認して、もう一度開いてください。</p></div>'});
