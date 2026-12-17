@@ -23,12 +23,19 @@ create table if not exists public.quiz_rank (
   nick       text        not null check (char_length(nick) between 1 and 10),
   no         int         not null check (no between 1 and 99),
   grade      text        not null check (grade in ('1年','2年','3年')),
-  c          int         not null check (c between 0 and 50),   -- 正解数
-  t          int         not null default 50 check (t = 50),    -- 問題数
+  c          int         not null,                          -- 正解数（0〜問題数。下の quiz_rank_c_check）
+  t          int         not null default 30 check (t in (30, 50)), -- 問題数（2026-12から30問。前の50問の記録も残す）
   ms         int         not null check (ms between 0 and 750000), -- 回答にかかった時間の合計（ミリ秒。50問×15秒まで）
   created_at timestamptz not null default now()
 );
 create index if not exists quiz_rank_ym on public.quiz_rank (ym, created_at);
+
+-- 2026-12-18 ランキングを30問にした。すでに台帳がある場合は、この5行で決まりを変える（何度流しても同じ結果）
+alter table public.quiz_rank drop constraint if exists quiz_rank_t_check;
+alter table public.quiz_rank add  constraint quiz_rank_t_check check (t in (30, 50));
+alter table public.quiz_rank alter column t set default 30;
+alter table public.quiz_rank drop constraint if exists quiz_rank_c_check;
+alter table public.quiz_rank add  constraint quiz_rank_c_check check (c between 0 and t);
 
 -- 足すときに、合言葉から本人のしるしを作り、合言葉を消し、月と時刻を台帳の側で決める
 create or replace function public.quiz_rank_before_insert() returns trigger
