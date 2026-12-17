@@ -245,7 +245,7 @@ const POOL=()=>QS.filter(q=>inYr(q,YR));
 const MOCK=[['人体（歯・口腔を除く）の構造と機能',7],['歯・口腔の構造と機能',8],['疾病の成り立ち及び回復過程の促進',15],['歯・口腔の健康と予防に関わる人間と社会の仕組み',30],['歯科衛生士概論',7],['臨床歯科医学',57],['歯科予防処置論',30],['歯科保健指導論',36],['歯科診療補助論',30]];
 const MOCKPASS=60;
 function mockStart(half){const list=MOCK.flatMap(([f,n])=>shuffle(QS.filter(q=>q.f===f)).slice(0,half?Math.round(n/2):n));
-  tab='quiz';start(list,list.length,half?'模擬国試（半分・'+list.length+'問）':'模擬国試（'+list.length+'問）');z.list=list.map(mix);z.mock=true;draw()}
+  tab='quiz';start(list,list.length,half?'模擬国試（半分・'+list.length+'問）':'模擬国試（'+list.length+'問）');z.list=list.map(mix);z.mock=true;z.half=!!half;draw()}
 function setup(){
   const recs=load(),wrong=wrongIds(),PL=POOL();
   const best=f=>{const r=recs.filter(x=>x.label===f);return r.length?Math.max(...r.map(x=>x.p)):null};
@@ -258,7 +258,7 @@ function setup(){
   ${(()=>{const due=rvDue();return due.length?`<div class="card rv"><h2 style="font-size:20px">📅 今日の復習 <span class="num">${due.length}問</span></h2><p class="muted">前に間違えた問題・自信がなかった問題を、翌日・3日後・1週間後にもう一度出します。3回続けて正解すると卒業です。</p><div class="actions"><button type="button" data-a="review">今日の復習をする</button></div></div>`:''})()}
   ${Object.keys(TOP).length?`<div class="card"><h2 style="font-size:20px">💡 ポイント集（試作）</h2><p class="muted">まちがえやすいところを、表と一緒にまとめました。トピックごとに問題をまとめて解けます。</p><div class="actions"><button type="button" data-a="fcpick">🃏 暗記カードで覚える</button></div>${Object.values(TOP).map(t=>topicCard(t.id,false)+`<div class="actions"><button type="button" class="ghost" data-a="tstart" data-t="${esc(t.id)}">「${esc(t.title)}」の問題をまとめて解く（${topicQs(t.id).length}問）</button></div>`).join('')}</div>`:''}
   <div class="card"><h2 style="font-size:20px">🧮 計算問題の練習</h2><p class="muted">数字が毎回変わるので、何回でも練習できます（1回10問）。</p><div class="calcs">${Object.entries(CALC).map(([k,v])=>`<button type="button" class="ghost" data-a="calc" data-k="${k}">${esc(v.t)}</button>`).join('')}<button type="button" data-a="calc" data-k="mix">まぜて10問</button></div></div>
-  <div class="card"><h2 style="font-size:20px">📝 模擬国試${YR===3?'':'<span class="badge" style="margin-left:6px">3年生向け</span>'}</h2><p class="muted">本番と同じ<b>220問</b>を、本番と同じ科目の配分（過去問 第30〜32回から数えた平均）で、科目の順に出します。全範囲から出ます。時間は計りません。<b>6割以上で合格ライン</b>（例年の合格基準の目安）です。</p><div class="actions"><button type="button" data-a="mock">模擬国試（220問）</button><button type="button" class="ghost" data-a="mockh">半分の110問で</button></div></div>
+  <div class="card"><h2 style="font-size:20px">📝 模擬国試${YR===3?'':'<span class="badge" style="margin-left:6px">3年生向け</span>'}</h2><p class="muted">本番と同じ<b>220問</b>を、本番と同じ科目の配分（過去問 第30〜32回から数えた平均）で、科目の順に出します。全範囲から出ます。時間は計りません。<b>6割以上で合格ライン</b>（例年の合格基準の目安）です。</p><div class="actions"><button type="button" data-a="mock">模擬国試（220問）</button><button type="button" class="ghost" data-a="mockh">半分（約110問）で</button></div></div>
   <div class="card rkin"><h2 style="font-size:20px">🏆 今月のランキングに挑戦</h2>
   <p class="muted"><b>学年ごと</b>のランキングです。その学年までの範囲から、ランダムに<b>${RN}問</b>。1問<b>10秒</b>（「2つ選べ」の問題と図の問題は<b>15秒</b>）です。その月のいちばん良い記録で順位が決まり、1位にはもも丸の壁紙のプレゼントがあります。</p>
   <div class="actions"><button type="button" data-a="rstart">ランキングに挑戦する</button><button type="button" class="ghost" data-a="tab" data-t="rank">ランキングを見る</button></div></div>
@@ -561,7 +561,7 @@ const A={
   pause(){if(z.ans){z.i++;z.sel=[];z.ans=false;if(z.i>=z.list.length){finish(false);draw();scrollTo(0,0);return}}z.pause=true;draw();scrollTo(0,0)},
   resume(){z.pause=false;z.done=false;z.partial=false;draw();scrollTo(0,0)},
   score(){finish(true);draw();scrollTo(0,0)},
-  retry(){if(z.calc){const k=z.calc;start(calcSet(k,10),10,z.label);z.calc=k;return}start(z.pool,z.n,z.label,z.rank)},
+  retry(){if(z.mock){mockStart(z.half);return}if(z.calc){const k=z.calc;start(calcSet(k,10),10,z.label);z.calc=k;return}start(z.pool,z.n,z.label,z.rank)},
   redo(){const wq=z.res.filter(r=>!r.ok).map(r=>QA.find(q=>q.id===r.id)||z.list.find(q=>q.id===r.id));start(wq,wq.length,'間違えた問題の解き直し')},
   wrong(){const ids=wrongIds(),pool=QA.filter(q=>ids.includes(q.id));start(pool,pool.length,'前に間違えた問題')},
   quit(){clearInterval(tick);z=null;draw();scrollTo(0,0)},
