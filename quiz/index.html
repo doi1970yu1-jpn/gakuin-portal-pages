@@ -567,7 +567,7 @@ const RA={
   wpclose(){const b=document.getElementById('wp');if(b){if(b.dataset.url)URL.revokeObjectURL(b.dataset.url);b.remove()}},
   pclose(){const b=document.getElementById('party');if(b)b.remove()}
 };
-document.addEventListener('change',e=>{if(e.target.dataset.change==='yr'){const f=document.querySelector('#setup select');if(f)pick.f=f.value;const n=document.querySelector('#setup input[name=n]:checked');if(n)pick.n=n.value;YR=+e.target.value;try{localStorage.setItem(YKEY,YR)}catch(_){}draw();return}if(e.target.dataset.change==='rkm'){RK.m=e.target.value;RK.rows=null;RK.err=false;draw()}});
+document.addEventListener('change',e=>{if(e.target.dataset.change==='yr'){const f=document.querySelector('#setup select');if(f)pick.f=f.value;const n=document.querySelector('#setup input[name=n]:checked');if(n)pick.n=n.value;YR=+e.target.value;SR.f='';try{localStorage.setItem(YKEY,YR)}catch(_){}draw();return}if(e.target.dataset.change==='rkm'){RK.m=e.target.value;RK.rows=null;RK.err=false;draw()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){RA.wpclose();RA.pclose()}});
 
 // 暗記カード：トピックの表の1行を1枚にする。表＝問い、裏＝答え
