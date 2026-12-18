@@ -621,7 +621,7 @@ const A={
 };
 Object.assign(A,CA,SA,{mock(){mockStart(false)},mockh(){mockStart(true)},mclose(el){el.closest('.mlv').remove();draw()}});
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&!el.disabled&&A[el.dataset.a])A[el.dataset.a](el)});
-m.addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.target);if(e.target.id==='prof'){saveProf(d);return}pick={f:d.get('f')||pick.f,n:d.get('n')};
+m.addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.target);if(e.target.id==='prof'){saveProf(d);return}pick={f:d.has('f')?d.get('f'):pick.f,n:d.get('n')};
   tab='quiz';const P=POOL(),yl=YR<3?`${YR}年・`:'';
   if(SR.on){const L=srPool();if(!L.length)return;start(L,+pick.n,yl+'🔍「'+SR.w.trim()+'」'+(SR.and?'＋'+SR.and:'')+(SR.f?'・'+SR.f:''));return}
   start(pick.f?P.filter(q=>q.f===pick.f):P,+pick.n,yl+(pick.f||'全科目ランダム'))});
