@@ -1,0 +1,77 @@
+# 安全の点検（プルリクエストのたびに自動で動く）
+# 1. 鍵の見張り：入れてはいけない鍵・パスワードが入っていないか（gitleaks）。
+#    Supabase の鍵は、公開用の anon の鍵だけかを中身で確かめる（.github/scripts/kagi-check.py）。
+# 2. ページの点検：このリポジトリのページを、GitHub の中の一時的なサーバーに置いて、
+#    OWASP ZAP の軽い点検（ベースライン）をかける。公開中のサイトや、Google・Supabase には点検をかけない。
+# 点検の結果は、Actions の画面の「Summary」と、添付のファイル（zap-houkoku）で見られる。
+# 承認・取り込み・書きかえはしない。読むだけ。
+name: 安全の点検
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kagi:
+    name: 鍵の見張り
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 入れてはいけない鍵がないか（今のファイル）
+        run: |
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest \
+            dir /repo --config /repo/.gitleaks.toml --no-banner --redact
+
+      - name: 入れてはいけない鍵がないか（このプルリクエストで足したコミット）
+        if: github.event_name == 'pull_request'
+        run: |
+          docker run --rm -v "$PWD:/repo" \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+            zricethezav/gitleaks:latest git /repo --config /repo/.gitleaks.toml --no-banner --redact \
+            --log-opts="${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+
+      - name: Supabase の鍵が anon だけか
+        run: python3 .github/scripts/kagi-check.py
+
+  page:
+    name: ページの点検（ZAP）
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ページを一時的なサーバーに置く
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/http.log 2>&1 &
+          sleep 2
+          curl -sf -o /dev/null http://127.0.0.1:8000/
+
+      - name: ZAP の軽い点検
+        run: |
+          mkdir -p zap && cp .zap/rules.tsv zap/ && chmod -R 777 zap
+          # -I：注意（WARN）では止めず、結果を出すだけにする。止めるのは「失敗（FAIL）」のときだけ
+          # -c rules.tsv：点検用の一時的なサーバーだけの話を、結果から外す（.zap/rules.tsv）
+          # -z "-silent"：ZAP が自分の更新を確かめに外へつなぐのを止める
+          docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" zaproxy/zap-stable \
+            zap-baseline.py -t http://127.0.0.1:8000/ -m 1 -T 15 -I -c rules.tsv -z "-silent" \
+            -r houkoku.html -w houkoku.md -J houkoku.json
+
+      - name: 結果を Summary に書く
+        if: always()
+        run: |
+          if [ -f zap/houkoku.md ]; then
+            { echo "## ページの点検（ZAP）の結果"; echo; cat zap/houkoku.md; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: 点検の結果を添付する
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-houkoku
+          path: zap/

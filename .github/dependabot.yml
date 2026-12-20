@@ -1,0 +1,8 @@
+# 自動の仕組み（GitHub Actions）で使っている道具に新しい版が出たら、
+# 月に1回、更新のプルリクエストを出してもらう。取り込むかは土居先生が決める。
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
