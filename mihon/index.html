@@ -20,7 +20,7 @@ button:disabled{opacity:.6}:focus-visible{outline:3px solid #7fb9d0;outline-offs
 const $=i=>document.getElementById(i),say=t=>$('msg').textContent=t;let html='',bin;
 $('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;
 try{
- if(!bin){say('読み込んでいます（約5MB）。少しお待ちください。');const r=await fetch('mihon.bin');if(!r.ok)throw Error('net');bin=await r.arrayBuffer()}
+ if(!bin){say('読み込んでいます（約7MB）。少しお待ちください。');const r=await fetch('mihon.bin');if(!r.ok)throw Error('net');bin=await r.arrayBuffer()}
  say('開いています。');
  const key=$('k').value.normalize('NFKC').toLowerCase().replace(/[^a-z0-9]/g,'');
  const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(key),'PBKDF2',false,['deriveKey']);
