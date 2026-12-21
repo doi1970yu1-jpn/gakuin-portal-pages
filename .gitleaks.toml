@@ -1,0 +1,21 @@
+# 鍵の見張り（gitleaks）の設定。.github/workflows/anzen-tenken.yml から使う。
+# ふつうの見張りの決まりに、次を足し引きする。
+title = "gakuin-portal-pages"
+
+[extend]
+useDefault = true
+# Supabase の鍵（JWT の形）は、.github/scripts/kagi-check.py が中身を読んで
+# 「公開用の anon の鍵か」を確かめるので、ここでは見ない。
+disabledRules = ["jwt"]
+
+# Supabase の新しい形の secret の鍵（入れてはいけない）
+[[rules]]
+id = "supabase-secret-key"
+description = "Supabase の secret の鍵"
+regex = '''sb_secret_[A-Za-z0-9_-]{20,}'''
+keywords = ["sb_secret_"]
+
+[[allowlists]]
+description = "国試クイズの、ブラウザに記録を残す場所の名前（鍵ではない）"
+regexTarget = "match"
+regexes = ['''KEY\s*=\s*'dh-quiz-[a-z0-9-]+'''']
