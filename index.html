@@ -232,6 +232,15 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 #mmshow .say{position:absolute;left:50%;top:22vh;transform:translateX(-50%);background:#fff;color:#1b2434;border:3px solid #1b2434;border-radius:20px;padding:12px 18px;font-size:clamp(18px,5vw,28px);font-weight:900;text-align:center;width:max-content;max-width:88vw;line-height:1.4;opacity:0;animation:mmSay .5s cubic-bezier(.2,1.4,.4,1) 2.4s both}
 #mmshow .pc{position:absolute;top:-8vh;font-size:clamp(20px,5vw,34px);animation:mmFall linear both}
 #mmshow .hint{position:absolute;left:0;right:0;bottom:3vh;text-align:center;font-size:13px;color:#3f6212;font-weight:700}
+#mmshow.bd .mmj{animation:mmBreak 2.6s linear 1.5s both}
+#mmshow.bd .floor{position:absolute;left:50%;bottom:11vh;width:min(60vw,380px);height:4vh;margin-left:calc(min(60vw,380px) / -2);border-radius:50%;background:repeating-linear-gradient(90deg,#1e293b 0 14px,#334155 14px 28px);opacity:0;animation:mmShowUp .3s 1.3s forwards}@keyframes mmShowUp{to{opacity:.85}}
+#mmshow.bd .lt{position:absolute;top:0;width:28vw;height:80vh;opacity:0;background:linear-gradient(180deg,rgb(255 255 255 / .55),transparent);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);mix-blend-mode:screen;animation:mmLt 1.2s ease-in-out 1.4s infinite alternate}
+#mmshow.bd .lt.l1{left:8vw;transform-origin:top;--r:-18deg}#mmshow.bd .lt.l2{right:8vw;--r:18deg;animation-delay:1.8s}
+@keyframes mmLt{from{opacity:.2;transform:rotate(calc(var(--r) * -1))}to{opacity:.9;transform:rotate(var(--r))}}
+@keyframes mmBreak{0%{opacity:1;transform:translateY(0) rotate(0)}12%{transform:translateY(-6vh) rotate(-20deg)}22%{transform:translateY(0) rotate(180deg)}
+ 34%{transform:translateY(2vh) rotate(180deg) scaleX(-1)}46%{transform:translateY(2vh) rotate(540deg) scaleX(-1)}58%{transform:translateY(2vh) rotate(900deg)}
+ 66%{transform:translateX(-8vw) rotate(1080deg)}74%{transform:translateX(8vw) rotate(1260deg)}82%{transform:translateY(-10vh) rotate(1440deg)}
+ 90%{transform:translateY(0) rotate(1440deg) scale(1.08)}100%{opacity:1;transform:translateY(0) rotate(1440deg) scale(1)}}
 @keyframes mmIn{from{opacity:0}}@keyframes mmOut{to{opacity:0}}
 @keyframes mmSun{to{transform:rotate(40deg)}}
 @keyframes mmRun{from{transform:translateX(-70vw)}80%{transform:translateX(4vw)}to{transform:none}}
@@ -710,17 +719,18 @@ function funHop(text){funMake('hop','mm-jump',text,2900)}
 
 // ===== かくれたおまけ：もも丸か左上の学院のマークを5回つづけて押すと、もも丸となかまのアニメーションが5秒ほど流れる =====
 let MMTAP={n:0,t:0};
+const MMSAYBD=['もも丸、ブレイクダンス！','ヘッドスピン、決まった！','イエーイ！見てくれた？','目がまわった〜'];
 const MMSAY=['きょうも、いっしょにがんばろう！','いつも、ありがとう！','もも丸とゆかいななかまたち、参上！','いい一日になりますように！','見つけてくれて、ありがとう！'];
 function mmTap(){const t=Date.now();MMTAP.n=t-MMTAP.t<1600?MMTAP.n+1:1;MMTAP.t=t;if(MMTAP.n>=5){MMTAP.n=0;mmShow()}}
-function mmShow(){if(document.getElementById('mmshow'))return;document.querySelectorAll('#fun .fm').forEach(x=>x.remove());
-  const d=document.createElement('div');d.id='mmshow';d.setAttribute('role','img');d.setAttribute('aria-label','もも丸となかまたちのアニメーション');
+function mmShow(force){if(document.getElementById('mmshow'))return;document.querySelectorAll('#fun .fm').forEach(x=>x.remove());
+  const bd=force==='bd'?true:force==='std'?false:Math.random()<.5;const d=document.createElement('div');d.id='mmshow';if(bd)d.className='bd';d.setAttribute('role','img');d.setAttribute('aria-label','もも丸となかまたちのアニメーション');
   const pcs=Array.from({length:18},(_,i)=>`<span class="pc" style="left:${Math.round(Math.random()*96)}%;animation-duration:${(2.2+Math.random()*2).toFixed(2)}s;animation-delay:${(2.3+Math.random()*1.6).toFixed(2)}s">${['🍑','🌸','✨','🍑','🦷'][i%5]}</span>`).join('');
   d.innerHTML=`<div class="sun"></div><div class="gr"></div>${pcs}
    <div class="ch kiji"><img src="img/fun/kiji.png" alt=""></div><div class="ch saru"><img src="img/fun/saru.png" alt=""></div><div class="ch dog"><img src="img/fun/dog.png" alt=""></div>
    <div class="ch mm"><img src="img/fun/mm-run.png" alt=""></div><div class="ch mmj"><img src="img/fun/mm-jump.png" alt=""></div>
-   <div class="say">${esc(pickOne(MMSAY))}</div><p class="hint">押すと、もとの画面にもどります</p>`;
+   ${bd?'<div class="lt l1"></div><div class="lt l2"></div><div class="floor"></div>':''}<div class="say">${esc(pickOne(bd?MMSAYBD:MMSAY))}</div><p class="hint">押すと、もとの画面にもどります</p>`;
   document.body.append(d);
-  const mm=d.querySelector('.mm');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(()=>{if(mm)mm.style.opacity='0'},2300);
+  const mm=d.querySelector('.mm');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(()=>{if(mm)mm.style.opacity='0'},bd?1500:2300);
   const end=()=>{d.remove();document.removeEventListener('keydown',key)};const key=e=>{if(e.key==='Escape')end()};
   d.addEventListener('click',end);document.addEventListener('keydown',key);setTimeout(end,5300)}
 document.addEventListener('click',e=>{if((e.target.closest('#fun .fm')&&!e.target.closest('[data-funoff]'))||e.target.closest('header .brand'))mmTap()},true);
