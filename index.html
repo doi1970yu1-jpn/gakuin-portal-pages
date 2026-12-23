@@ -625,12 +625,48 @@ const FUN={off:(()=>{try{return localStorage.getItem('gp-fun-off')==='1'}catch(e
   say:{hi:['おはようございます！今日もよろしくお願いします','おつかれさまです！','いい一日になりますように','わからないときは「何をしますか？」から選んでね'],
     poke:['歯みがき、してますか？','もも、すきです','がんばりすぎないでね','きょうも笑顔で！','押してくれてうれしいです']}};
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+// 六曜：旧暦の月の始まり（新月の日・日本時間）と月の番号の表から出す。表は天文の計算で作り、2025〜2028年の旧正月・閏月が暦と合うことを確かめた（2026年元日＝大安）。
+const QM=['25012901','25022802','25032903','25042804','25052705','25062506','25072506','25082307','25092208','25102109','25112010','25122011','26011912','26021701','26031902','26041703','26051704','26061505','26071406','26081307','26091108','26101109','26110910','26120911','27010812','27020701','27030802','27040703','27050604','27060505','27070406','27080207','27090108','27093009','27102910','27112811','27122812','28012701','28022502','28032603','28042504','28052405','28062305','28072206','28082007','28091908','28101809','28111610','28121611','29011512'];
+function rokuyo(d){const ymd=String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+  let hit=null;for(const x of QM){if(x.slice(0,6)<=ymd)hit=x;else break}if(!hit||hit===QM[QM.length-1])return '';
+  const s=new Date(2000+Number(hit.slice(0,2)),Number(hit.slice(2,4))-1,Number(hit.slice(4,6)));const day=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-s)/864e5)+1;
+  return ['大安','赤口','先勝','友引','先負','仏滅'][(Number(hit.slice(6))+day)%6]}
+function funToday(){const d=new Date(),m=d.getMonth()+1,dd=d.getDate(),w=d.getDay(),h=d.getHours(),md=m*100+dd,L=[];
+  const rk=rokuyo(d);
+  if(rk==='大安')L.push('今日は大安ですね！いいことありそう');
+  if(rk==='仏滅')L.push('今日は仏滅…でも、気にしない気にしない！');
+  if(rk==='友引')L.push('今日は友引。お友だちと仲よくね');
+  if(w===3)L.push('今日は水曜日。パンの移動販売が来る日だったかな？');
+  if(w===4)L.push('今日はキッチンカーが来る日かなあ？');
+  if(w===5)L.push('今週もあと少し！');
+  if(w===1)L.push('月曜日。今週もよろしくお願いします');
+  if(h>=11&&h<14)L.push('お昼ごはん、何にしますか？');
+  if(h>=18)L.push('遅くまでおつかれさまです。早めに休んでね');
+  if(md>=1224&&md<=1225)L.push('メリークリスマス！');
+  if(md>=1226&&md<=1230)L.push('今年もあと少しですね');
+  if(md===1231)L.push('大みそか！一年おつかれさまでした');
+  if(md>=101&&md<=107)L.push('あけましておめでとうございます！');
+  if(md>=201&&md<=203)L.push('もうすぐ節分。鬼は外〜！');
+  if(md===214)L.push('バレンタインデーですね');
+  if(md>=220&&md<=305)L.push('国試まであと少し。3年生、ファイト！');
+  if(md===303)L.push('ひなまつりですね');
+  if(md>=401&&md<=410)L.push('新学期！新しい1年生、よろしくね');
+  if(md>=429&&md<=506)L.push('ゴールデンウィーク、どこか行きますか？');
+  if(md>=604&&md<=610)L.push('歯と口の健康週間です！');
+  if(md===707)L.push('七夕。願いごと、決まりましたか？');
+  if(md>=720&&md<=731)L.push('もうすぐ夏休みですね');
+  if(md>=801&&md<=812)L.push('お盆休みの予定、決まりましたか？');
+  if(md>=813&&md<=816)L.push('お盆ですね。ゆっくりできていますか？');
+  if(md===1031)L.push('ハッピーハロウィン！');
+  if(md===1108)L.push('11月8日は「いい歯の日」！');
+  return L}
+function funLine(){const t=funToday();return t.length&&Math.random()<.65?pickOne(t):pickOne(FUN.say.poke)}
 function funMake(cls,img,text,ms){if(FUN.off||!me)return null;const L=document.getElementById('fun');if(!L)return null;
   const d=document.createElement('div');d.className='fm '+cls;d.innerHTML=`${text?`<div class="bub">${esc(text)}<button type="button" data-funoff>もう出さない</button></div>`:''}<img src="img/fun/${img}.png" alt="">`;
   d.addEventListener('click',e=>{if(e.target.closest('[data-funoff]')){FUN.off=true;try{localStorage.setItem('gp-fun-off','1')}catch(_){}d.remove();toast('このブラウザでは、もも丸たちはもう出てきません');return}
-    const b=d.querySelector('.bub');if(b){b.firstChild.textContent=pickOne(FUN.say.poke)}else{d.insertAdjacentHTML('afterbegin',`<div class="bub">${esc(pickOne(FUN.say.poke))}</div>`)}});
+    const b=d.querySelector('.bub');if(b){b.firstChild.textContent=funLine()}else{d.insertAdjacentHTML('afterbegin',`<div class="bub">${esc(funLine())}</div>`)}});
   L.append(d);if(ms)setTimeout(()=>d.remove(),ms);return d}
-function funWalk(){const t=FUN.say.hi[new Date().getHours()<11?0:1+Math.floor(Math.random()*3)];
+function funWalk(){const td=funToday();const t=td.length&&Math.random()<.5?pickOne(td):FUN.say.hi[new Date().getHours()<11?0:1+Math.floor(Math.random()*3)];
   const d=funMake('walk','mm-walk','',0);if(!d)return;
   setTimeout(()=>{if(!d.isConnected)return;d.querySelector('img').src='img/fun/mm-book.png';d.insertAdjacentHTML('afterbegin',`<div class="bub">${esc(t)}<button type="button" data-funoff>もう出さない</button></div>`)},2650);
   setTimeout(()=>{if(!d.isConnected)return;d.querySelector('.bub')?.remove();d.querySelector('img').src='img/fun/mm-run.png';d.classList.add('leave')},8200);
@@ -638,7 +674,7 @@ function funWalk(){const t=FUN.say.hi[new Date().getHours()<11?0:1+Math.floor(Ma
 function funFly(){funMake('fly','kiji','',5600)}
 function funPeek(img,text){funMake('peek',img,text,4300)}
 function funHop(text){funMake('hop','mm-jump',text,2900)}
-window.gpFun={walk:funWalk,fly:funFly,peek:funPeek,hop:funHop};
+window.gpFun={walk:funWalk,fly:funFly,peek:funPeek,hop:funHop,rokuyo,today:funToday};
 function funHome(){if(FUN.off)return;let seen=false;try{seen=sessionStorage.getItem('gp-fun-hi')==='1';sessionStorage.setItem('gp-fun-hi','1')}catch(e){}
   if(!seen){setTimeout(funWalk,600);if(Math.random()<.5)setTimeout(funFly,11000)}else if(Math.random()<.15)setTimeout(funFly,1200)}
 
