@@ -634,7 +634,6 @@ function rokuyo(d){const ymd=String(d.getFullYear()).slice(2)+String(d.getMonth(
 function funToday(){const d=new Date(),m=d.getMonth()+1,dd=d.getDate(),w=d.getDay(),h=d.getHours(),md=m*100+dd,L=[];
   const rk=rokuyo(d);
   if(rk==='大安')L.push('今日は大安ですね！いいことありそう');
-  if(rk==='仏滅')L.push('今日は仏滅…でも、気にしない気にしない！');
   if(rk==='友引')L.push('今日は友引。お友だちと仲よくね');
   if(w===3)L.push('今日は水曜日。パンの移動販売が来る日だったかな？');
   if(w===4)L.push('今日はキッチンカーが来る日かなあ？');
