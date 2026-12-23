@@ -197,6 +197,30 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .navg .gl button{display:flex;align-items:center;gap:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:700;font-size:15px;min-height:54px;text-align:left;padding:8px 12px;line-height:1.3}
 .navg .gl button svg{width:20px;height:20px;color:var(--pri)}
 .navg .gl button[aria-current=page]{border:2px solid var(--pri);color:var(--pri)}
+#fun{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+#fun .fm{position:absolute;pointer-events:auto;cursor:pointer;user-select:none;-webkit-user-select:none}
+#fun .fm img{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 6px rgb(0 0 0 / .18))}
+#fun .bub{position:absolute;bottom:100%;right:10%;margin-bottom:6px;background:#fff;color:#1b2434;border:2px solid #1b2434;border-radius:14px;padding:8px 12px;font-size:15px;font-weight:700;line-height:1.45;width:max-content;max-width:min(240px,60vw);box-shadow:0 4px 10px rgb(0 0 0 / .15)}
+#fun .bub:after{content:'';position:absolute;top:100%;right:28px;border:8px solid transparent;border-top-color:#1b2434}
+#fun .bub button{display:block;margin:6px 0 0;min-height:30px;padding:0 10px;font-size:12px;border-radius:8px;background:#eef2f8;color:#3a4a66;border:0}
+.fm.peek .bub,.fm.hop .bub{left:0;right:auto}.fm.peek .bub:after,.fm.hop .bub:after{right:auto;left:28px}
+.fm.walk{right:12px;bottom:86px;width:clamp(96px,22vw,140px);animation:fwalk 2.6s ease-out both}
+.fm.walk img{animation:fbob .32s ease-in-out 8 alternate}
+.fm.leave{animation:fleave 1.6s ease-in forwards}
+.fm.fly{top:14%;left:0;width:clamp(90px,18vw,130px);animation:ffly 5.5s linear forwards}
+.fm.fly img{animation:fflap .25s ease-in-out infinite alternate}
+.fm.peek{left:12px;bottom:76px;width:clamp(90px,20vw,130px);animation:fpeek 4.2s ease-in-out forwards}
+.fm.hop{left:50%;bottom:90px;width:clamp(110px,26vw,160px);margin-left:calc(clamp(110px,26vw,160px) / -2);animation:fhop 2.8s ease-out forwards}
+@keyframes fwalk{from{transform:translateX(110vw)}to{transform:none}}
+@keyframes fbob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-8px) rotate(3deg)}}
+@keyframes fleave{to{transform:translateX(120vw)}}
+@keyframes ffly{0%{transform:translate(-30vw,0)}25%{transform:translate(25vw,-30px)}50%{transform:translate(55vw,20px)}75%{transform:translate(85vw,-20px)}100%{transform:translate(130vw,10px)}}
+@keyframes fflap{from{transform:rotate(-6deg) scaleY(1)}to{transform:rotate(4deg) scaleY(.92)}}
+@keyframes fpeek{0%{transform:translateY(160%)}18%,80%{transform:translateY(0)}100%{transform:translateY(160%)}}
+@keyframes fhop{0%{transform:translateY(140%) scale(.7);opacity:0}25%{transform:translateY(-30px) scale(1.05);opacity:1}40%{transform:translateY(0) scale(1)}55%{transform:translateY(-18px)}70%,85%{transform:translateY(0);opacity:1}100%{transform:translateY(0);opacity:0}}
+@media (min-width:1000px){.fm.walk{bottom:24px;right:28px}.fm.peek{bottom:20px;left:270px}.fm.hop{bottom:40px}}
+@media (prefers-reduced-motion:reduce){#fun .fm,#fun .fm img{animation:none!important}}
+@media print{#fun{display:none}}
 .wz .wzq{font-size:clamp(20px,5vw,24px);font-weight:800;margin:2px 0 12px}.wzcrumb{font-size:14px;color:var(--mut);margin:0 0 4px}
 .wzgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.wzgrid.wz3{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
 .wzbtn{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px;margin:0;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-align:left;font-size:17px;cursor:pointer}
@@ -600,6 +624,64 @@ const MENU=[
 ];
 const RL={student:'学生',parent:'保証人',teacher:'教員',admin:'専任・事務'};
 
+// ===== 遊び心：もも丸となかまが、ときどき画面に出てくる =====
+// 開いたときにもも丸が歩いてくる・キジが飛んでいく・報告や確定のあとに、なかまがほめに来る。
+// 押すと、ひとこと。動きを少なくする設定（端末の「視差効果を減らす」など）では動かない。「もう出さない」で止められる。
+const FUN={off:(()=>{try{return localStorage.getItem('gp-fun-off')==='1'}catch(e){return false}})(),busy:false,
+  say:{hi:['おはようございます！今日もよろしくお願いします','おつかれさまです！','いい一日になりますように','わからないときは「何をしますか？」から選んでね'],
+    poke:['歯みがき、してますか？','もも、すきです','がんばりすぎないでね','きょうも笑顔で！','押してくれてうれしいです']}};
+const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+// 六曜：旧暦の月の始まり（新月の日・日本時間）と月の番号の表から出す。表は天文の計算で作り、2025〜2028年の旧正月・閏月が暦と合うことを確かめた（2026年元日＝大安）。
+const QM=['25012901','25022802','25032903','25042804','25052705','25062506','25072506','25082307','25092208','25102109','25112010','25122011','26011912','26021701','26031902','26041703','26051704','26061505','26071406','26081307','26091108','26101109','26110910','26120911','27010812','27020701','27030802','27040703','27050604','27060505','27070406','27080207','27090108','27093009','27102910','27112811','27122812','28012701','28022502','28032603','28042504','28052405','28062305','28072206','28082007','28091908','28101809','28111610','28121611','29011512'];
+function rokuyo(d){const ymd=String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+  let hit=null;for(const x of QM){if(x.slice(0,6)<=ymd)hit=x;else break}if(!hit||hit===QM[QM.length-1])return '';
+  const s=new Date(2000+Number(hit.slice(0,2)),Number(hit.slice(2,4))-1,Number(hit.slice(4,6)));const day=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-s)/864e5)+1;
+  return ['大安','赤口','先勝','友引','先負','仏滅'][(Number(hit.slice(6))+day)%6]}
+function funToday(){const d=new Date(),m=d.getMonth()+1,dd=d.getDate(),w=d.getDay(),h=d.getHours(),md=m*100+dd,L=[];
+  const rk=rokuyo(d);
+  if(rk==='大安')L.push('今日は大安ですね！いいことありそう');
+  if(rk==='友引')L.push('今日は友引。お友だちと仲よくね');
+  if(w===3)L.push('今日は水曜日。パンの移動販売が来る日だったかな？');
+  if(w===4)L.push('今日はキッチンカーが来る日かなあ？');
+  if(w===5)L.push('今週もあと少し！');
+  if(w===1)L.push('月曜日。今週もよろしくお願いします');
+  if(h>=11&&h<14)L.push('お昼ごはん、何にしますか？');
+  if(h>=18)L.push('遅くまでおつかれさまです。早めに休んでね');
+  if(md>=1224&&md<=1225)L.push('メリークリスマス！');
+  if(md>=1226&&md<=1230)L.push('今年もあと少しですね');
+  if(md===1231)L.push('大みそか！一年おつかれさまでした');
+  if(md>=101&&md<=107)L.push('あけましておめでとうございます！');
+  if(md>=201&&md<=203)L.push('もうすぐ節分。鬼は外〜！');
+  if(md===214)L.push('バレンタインデーですね');
+  if(md>=220&&md<=305)L.push('国試まであと少し。3年生、ファイト！');
+  if(md===303)L.push('ひなまつりですね');
+  if(md>=401&&md<=410)L.push('新学期！新しい1年生、よろしくね');
+  if(md>=429&&md<=506)L.push('ゴールデンウィーク、どこか行きますか？');
+  if(md>=604&&md<=610)L.push('歯と口の健康週間です！');
+  if(md===707)L.push('七夕。願いごと、決まりましたか？');
+  if(md>=720&&md<=731)L.push('もうすぐ夏休みですね');
+  if(md>=801&&md<=812)L.push('お盆休みの予定、決まりましたか？');
+  if(md>=813&&md<=816)L.push('お盆ですね。ゆっくりできていますか？');
+  if(md===1031)L.push('ハッピーハロウィン！');
+  if(md===1108)L.push('11月8日は「いい歯の日」！');
+  return L}
+function funLine(){const t=funToday();return t.length&&Math.random()<.65?pickOne(t):pickOne(FUN.say.poke)}
+function funMake(cls,img,text,ms){if(FUN.off||!me)return null;const L=document.getElementById('fun');if(!L)return null;
+  const d=document.createElement('div');d.className='fm '+cls;d.innerHTML=`${text?`<div class="bub">${esc(text)}<button type="button" data-funoff>もう出さない</button></div>`:''}<img src="img/fun/${img}.png" alt="">`;
+  d.addEventListener('click',e=>{if(e.target.closest('[data-funoff]')){FUN.off=true;try{localStorage.setItem('gp-fun-off','1')}catch(_){}d.remove();toast('このブラウザでは、もも丸たちはもう出てきません');return}
+    const b=d.querySelector('.bub');if(b){b.firstChild.textContent=funLine()}else{d.insertAdjacentHTML('afterbegin',`<div class="bub">${esc(funLine())}</div>`)}});
+  L.append(d);if(ms)setTimeout(()=>d.remove(),ms);return d}
+function funWalk(){const td=funToday();const t=td.length&&Math.random()<.5?pickOne(td):FUN.say.hi[new Date().getHours()<11?0:1+Math.floor(Math.random()*3)];
+  const d=funMake('walk','mm-walk','',0);if(!d)return;
+  setTimeout(()=>{if(!d.isConnected)return;d.querySelector('img').src='img/fun/mm-book.png';d.insertAdjacentHTML('afterbegin',`<div class="bub">${esc(t)}<button type="button" data-funoff>もう出さない</button></div>`)},2650);
+  setTimeout(()=>{if(!d.isConnected)return;d.querySelector('.bub')?.remove();d.querySelector('img').src='img/fun/mm-run.png';d.classList.add('leave')},8200);
+  setTimeout(()=>d.remove(),10000)}
+function funFly(){funMake('fly','kiji','',5600)}
+function funPeek(img,text){funMake('peek',img,text,4300)}
+function funHop(text){funMake('hop','mm-jump',text,2900)}
+window.gpFun={walk:funWalk,fly:funFly,peek:funPeek,hop:funHop,rokuyo,today:funToday};
+function funHome(){if(FUN.off)return;let seen=false;try{seen=sessionStorage.getItem('gp-fun-hi')==='1';sessionStorage.setItem('gp-fun-hi','1')}catch(e){}
+  if(!seen){setTimeout(funWalk,600);if(Math.random()<.5)setTimeout(funFly,11000)}else if(Math.random()<.15)setTimeout(funFly,1200)}
 // ===== 教職員のホーム：「何をしますか？」から順に選ぶ =====
 // 1回の画面で聞くのは1つだけ。選んでいくと、入れるところだけの画面が開く。
 const WZ={
@@ -1178,7 +1260,7 @@ const ACT={
   async gencode(el){const c=el.dataset.c;await DB.set('attCodes',`${c}_${today}`,{courseId:c,date:today,code:String(1000+Math.floor(Math.random()*9000))});toast('コードを発行しました');render()},
   async finalize(el){const f=el.closest('form');const n=[...f.querySelectorAll('input.score')].filter(i=>i.value!=='').length;
     const a=await askOK({title:'成績を確定して公開します',lead:'確定すると学生に公開され、この画面では直せなくなります。そのあと、学院長か副学院長の認証で「最終決定」になります。',items:[`点数が入っている人：<b>${n}名</b>`],btn:'確定して公開'});if(!a)return;
-    await saveGrades(f,true);toast('成績を確定し、学生に公開しました');render()},
+    await saveGrades(f,true);toast('成績を確定し、学生に公開しました');render();funHop('成績の確定、おつかれさまでした！')},
   async seed(){const d=seed();delete d.attCodes;const jobs=[];for(const [col,rows] of Object.entries(d))for(const {id,...o} of rows)jobs.push(DB.set(col,id,o));await Promise.all(jobs);toast('サンプルデータを投入しました');render()},
   async reset(){if(SHARED){if(!confirm('みんなで共有しているデータを、すべて初期状態に戻します。ほかの人が入れた内容も消えます。よろしいですか？'))return;try{await sbFetch('docs?col=not.is.null',{method:'DELETE',headers:sbH()})}catch(e){console.error(e);toast('戻せませんでした。通信を確かめてください');return}S=seed();save();await sbPushAll();sbSig='';toast('みんなのデータを初期状態に戻しました');render();return}S=seed();save();toast('デモデータを初期状態に戻しました');render()},
   back(){st.hist=st.hist||[];const v=st.hist.pop();st.view=v||NAV[me.role][0][0];st.backing=true;render()},
@@ -1397,7 +1479,7 @@ Object.assign(ACT,{
   async abscheck(el){await DB.update('attReports',el.dataset.r,{checked:true,checkedBy:me.name,checkedAt:today});toast('確認済みにしました。内容がよければ「最終確定する」を押してください');render()},
   async absfinal(el){const r=await DB.get('attReports',el.dataset.r);if(!r)return;
     const a=await askOK({title:'出欠を最終確定します',lead:`<b>${esc(r.date)} ${esc(r.courseName)}</b>（${esc(r.by)}が報告）`,items:r.items.length?r.items.map(it=>`${esc(it.name)}：<b>${esc(it.status)}</b>${it.memo?`（${esc(it.memo)}）`:''}`):['欠席・遅刻・早退はありません（全員出席）'],btn:'最終確定する'}).catch(()=>null);
-    if(!a)return;await DB.update('attReports',r.id,{final:true,finalBy:me.name,finalAt:today,reopen:null});toast('最終確定しました。直すときは学院長か副学院長の許可が要ります');render()},
+    if(!a)return;await DB.update('attReports',r.id,{final:true,finalBy:me.name,finalAt:today,reopen:null});toast('最終確定しました。直すときは学院長か副学院長の許可が要ります');render();funFly()},
   async absreopen(el){const r=await DB.get('attReports',el.dataset.r);if(!r)return;
     const a=await askOK({title:'最終確定した出欠を直します',lead:`<b>${esc(r.date)} ${esc(r.courseName)}</b>`,need:true,reason:true,btn:'許可して直せるようにする',ph:'例：欠席を遅刻に訂正（本人の申し出・確認済み）'});
     if(!a)return;await logAppr('出欠の訂正',`${r.date} ${r.courseName}`,a);await DB.update('attReports',r.id,{final:false,reopen:{approver:a.approver,why:a.why,at:today}});
@@ -1533,7 +1615,7 @@ document.addEventListener('change',async e=>{const el=e.target.closest('[data-ch
     else{st[k]=el.value;if(k==='cbg')st.only='';if(['cbg','course','g'].includes(k))st.wcrumb=null;render()}}catch(err){toast(err.message,true)}});
 document.addEventListener('submit',async e=>{const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();
   const d=Object.fromEntries(new FormData(f));const b=f.querySelector('button:not([type=button])');if(b)b.disabled=true;
-  try{const m=await FORM[f.dataset.form](f,d);if(m){toast(m);render()}}catch(err){toast(err.message,true);if(b)b.disabled=false}});
+  try{const m=await FORM[f.dataset.form](f,d);if(m){toast(m);render();const k=f.dataset.form;if(k==='absent')funPeek('dog','報告ありがとうございます！');else if(k==='grades')funPeek('saru','保存、おつかれさまでした')}}catch(err){toast(err.message,true);if(b)b.disabled=false}});
 
 
 // ===== メニューの分類（パソコンの左メニューと、スマホの「メニュー」） =====
@@ -1589,7 +1671,7 @@ async function render(){if(st.vault&&(st.view!=='sfiles'||st.vault.sid!==(st.fs|
   const [hv,hl]=NAV[me.role][0];const wc=st.wcrumb&&st.wcrumb.view===st.view?`<div class="wzbar"><span>${esc(st.wcrumb.label)}</span><button class="ghost" data-act="wzagain">選び直す</button></div>`:'';
   if(st.wcrumb&&st.wcrumb.view!==st.view)st.wcrumb=null;
   const bk=wc+(st.view!==hv?`<div class="pagehead"><h2>${esc(navLabel(st.view))}</h2><div class="backbar"><button class="ghost" data-act="back">← 戻る</button><button class="ghost" data-act="view" data-v="${hv}">${esc(hl)}へ</button></div></div>`:'');
-  try{m.innerHTML=bk+(SAMPLES[st.view]?sampleView(st.view):await V[st.view]());if(st.view!==st.last){st.hist=st.hist||[];if(st.last&&!st.backing&&st.hist.at(-1)!==st.last)st.hist.push(st.last);if(st.hist.length>30)st.hist.shift();st.backing=false;st.last=st.view;scrollTo(0,0)}}catch(e){m.innerHTML=`<div class="card"><p class="warn">読み込めませんでした</p><p class="muted">${esc(e.message)}</p></div>`}
+  try{m.innerHTML=bk+(SAMPLES[st.view]?sampleView(st.view):await V[st.view]());if(st.view!==st.last){st.hist=st.hist||[];if(st.last&&!st.backing&&st.hist.at(-1)!==st.last)st.hist.push(st.last);if(st.hist.length>30)st.hist.shift();st.backing=false;st.last=st.view;scrollTo(0,0);if(st.view===NAV[me.role][0][0])funHome()}}catch(e){m.innerHTML=`<div class="card"><p class="warn">読み込めませんでした</p><p class="muted">${esc(e.message)}</p></div>`}
 }
 
 async function boot(){
@@ -1606,5 +1688,6 @@ async function boot(){
 boot();
 }
 </script>
+<div id="fun" aria-hidden="true"></div>
 </body>
 </html>
