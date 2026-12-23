@@ -581,22 +581,33 @@ document.addEventListener('change',e=>{if(e.target.dataset.change==='yr'){const 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){RA.wpclose();RA.pclose()}});
 
 // 暗記カード：トピックの表の1行を1枚にする。表＝問い、裏＝答え
+// 同じ見出しの行が2つ以上あるときは、2列目を問いにする（「上皮」が4枚並んで答えが決まらない、を防ぐ）
+// 図のカード：図の問題のうち、選択肢がなくても答えられるもの（FCNG に当たる問い方は除く）。mode：''＝両方、't'＝文字だけ、'f'＝図だけ
+const FCNG=/正しい|組合せ|組み合わせ|ついて|考えられ|起こりやす|入りやす|多いのは|2つ選べ|でない|適切|目的/;
+const fcFig=q=>q.img&&q.t?.length&&q.a.length===1&&!FCNG.test(q.q);
 let FC=null;
-function fcCards(id){return (id?[TOP[id]]:Object.values(TOP)).flatMap(t=>t.rows.map(r=>({tt:t.title,front:r[0],ask:t.cols.slice(1).filter(Boolean).join('・'),back:r.slice(1).map((v,i)=>[t.cols[i+1]||'',v])})))}
+function fcText(t){const n={};for(const r of t.rows)n[r[0]]=(n[r[0]]||0)+1;
+  return t.rows.map(r=>{const k=n[r[0]]>1&&r.length>2?1:0;return {tt:t.title,sub:k?r[0]:'',front:r[k],ask:t.cols.slice(k+1).filter(Boolean).join('・')+'は？',back:r.slice(k+1).map((v,i)=>[t.cols[k+1+i]||'',v])}})}
+function fcFigs(id){return QS.filter(q=>fcFig(q)&&(id?q.t.includes(id):true)).map(q=>{const a=q.a[0],w=(q.w?.[a]||'').replace(/^正解。/,''),c=q.c[a];
+  return {tt:TOP[id||q.t.find(x=>TOP[x])]?.title||SHORT[q.f]||q.f,q,front:q.q.replace(/1つ選べ。$/,''),ask:'',back:[['答え',/^[①-④A-D]$/.test(c)&&w?`${c}　${w}`:c],['解説',q.e]]}})}
+function fcCards(id,mode){return [...(mode==='f'?[]:(id?[TOP[id]]:Object.values(TOP)).flatMap(fcText)),...(mode==='t'?[]:fcFigs(id))]}
 function fcView(){
-  if(FC.pick)return `<div class="card"><h2 style="font-size:20px">🃏 暗記カード</h2><p class="muted">ポイント集の表を、1行ずつカードにしました。表を見て答えを思い出し、めくって確かめます。</p>
-  <label>トピック<select id="fct"><option value="">すべてのトピック（${fcCards('').length}枚）</option>${Object.values(TOP).map(t=>`<option value="${esc(t.id)}">${esc(t.title)}（${t.rows.length}枚）</option>`).join('')}</select></label>
-  <div class="actions"><button data-a="fcgo">はじめる</button><button class="ghost" data-a="fcquit">もどる</button></div></div>`;
+  if(FC.pick){const id=FC.id||'',m=FC.mode||'',cnt=k=>{const a=fcCards(k,'t').length,b=fcCards(k,'f').length;return `${a}枚${b?`＋図${b}枚`:''}`};
+  return `<div class="card"><h2 style="font-size:20px">🃏 暗記カード</h2><p class="muted">ポイント集の表の1行と、図の問題を、1枚ずつカードにしました。表を見て答えを思い出し、めくって確かめます。</p>
+  ${FC.msg?`<p role="alert" style="color:var(--ng,#c0392b);font-weight:700">${esc(FC.msg)}</p>`:''}
+  <label>トピック<select id="fct"><option value="">すべてのトピック（${cnt('')}）</option>${Object.values(TOP).map(t=>`<option value="${esc(t.id)}" ${t.id===id?'selected':''}>${esc(t.title)}（${cnt(t.id)}）</option>`).join('')}</select></label>
+  <label>カードの種類<select id="fcm">${[['','文字と図'],['t','文字だけ'],['f','図だけ']].map(([v,l])=>`<option value="${v}" ${v===m?'selected':''}>${l}</option>`).join('')}</select></label>
+  <div class="actions"><button data-a="fcgo">はじめる</button><button class="ghost" data-a="fcquit">もどる</button></div></div>`}
   const c=FC.list[0],n=FC.total;
   if(!c)return `<div class="card res"><h2 style="font-size:22px">全部覚えました！</h2><p class="num">${n}枚・めくった回数 ${FC.turn}回</p><div class="actions"><button data-a="fcgo2">もう一度最初から</button><button class="ghost" data-a="fcquit">最初の画面へ</button></div></div>`;
   return `<div class="card"><div class="qtop"><span class="badge">${esc(c.tt)}</span><span class="muted num">覚えた ${n-FC.list.length} / ${n}枚</span></div><div class="prog"><i style="width:${pct(n-FC.list.length,n)}%"></i></div>
-  <button class="fc ${FC.flip?'back':''}" data-a="fcflip" aria-label="${FC.flip?'カードの裏':'カードの表。押すとめくる'}"><span class="ff">${esc(c.front)}</span>${FC.flip?`<dl>${c.back.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:`<span class="fa">${esc(c.ask)}は？</span><span class="muted fh">押してめくる</span>`}</button>
+  ${c.q?fig(c.q):''}<button class="fc ${c.q?'pic':''} ${FC.flip?'back':''}" data-a="fcflip" aria-label="${FC.flip?'カードの裏':'カードの表。押すとめくる'}"><span class="ff">${c.sub?`<small>${esc(c.sub)}</small>`:''}${esc(c.front)}</span>${FC.flip?`<dl>${c.back.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:`${c.ask?`<span class="fa">${esc(c.ask)}</span>`:''}<span class="muted fh">押してめくる</span>`}</button>
   ${FC.flip?`<div class="actions"><button class="ghost" data-a="fcagain">もう一度（あとで出す）</button><button data-a="fcok">覚えた</button></div>`:''}
   <div class="fcx"><button data-a="fcquit">やめる</button></div></div>`}
 const FA={
   fcpick(){FC={pick:true};draw();scrollTo(0,0)},
-  fcgo(){const id=(document.getElementById('fct')||{}).value||'';const l=shuffle(fcCards(id));FC={id,list:l,total:l.length,flip:false,turn:0};draw();scrollTo(0,0)},
-  fcgo2(){const l=shuffle(fcCards(FC.id));FC={id:FC.id,list:l,total:l.length,flip:false,turn:0};draw()},
+  fcgo(){const id=(document.getElementById('fct')||{}).value||'',mode=(document.getElementById('fcm')||{}).value||'';const l=shuffle(fcCards(id,mode));if(!l.length){FC={pick:true,id,mode,msg:'このトピックには、まだ図のカードがありません。'};draw();return}FC={id,mode,list:l,total:l.length,flip:false,turn:0};draw();scrollTo(0,0)},
+  fcgo2(){const l=shuffle(fcCards(FC.id,FC.mode));FC={id:FC.id,mode:FC.mode,list:l,total:l.length,flip:false,turn:0};draw()},
   fcflip(){if(!FC.flip){FC.flip=true;FC.turn++;draw()}},
   fcok(){FC.list.shift();FC.flip=false;draw()},
   fcagain(){const c=FC.list.shift();FC.list.splice(Math.min(FC.list.length,3+Math.floor(Math.random()*3)),0,c);FC.flip=false;draw()},
@@ -716,6 +727,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;flex:1 1 180
 .fcx{margin-top:26px;padding-top:14px;border-top:1px dashed var(--line);text-align:center}.fcx button{min-height:44px;font-size:15px;font-weight:400;background:transparent;color:var(--mut);border:0;text-decoration:underline}
 .fc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;min-height:240px;margin:14px 0 0;padding:22px 18px;border-radius:16px;border:2px solid var(--pri);background:var(--pri2);color:var(--ink);font-weight:400;text-align:center}
 .fc .ff{font-size:26px;font-weight:700;line-height:1.35}.fc .fa{font-size:17px;color:var(--pri);font-weight:700}.fc .fh{font-size:14px}
+.fc .ff small{display:block;font-size:15px;font-weight:400;color:var(--mut);margin-bottom:4px}.fc.pic{min-height:110px}.fc.pic .ff{font-size:18px;line-height:1.55}.fc.pic dd{line-height:1.7}.fc.pic dl div:first-child dd{font-size:21px;font-weight:700}
 .fc.back{background:var(--card);align-items:stretch;text-align:left}.fc.back .ff{text-align:center}
 .fc dl{margin:0;display:grid;gap:8px}.fc dl div{border-top:1px solid var(--line);padding-top:8px}.fc dt{font-size:13px;color:var(--mut);font-weight:700}.fc dd{margin:0;font-size:17px}
 .tgrp{border-top:1px solid var(--line,#ddd);padding:2px 0}.tgrp>summary{cursor:pointer;padding:10px 2px;display:flex;gap:10px;align-items:baseline;font-size:17px}.tgrp[open]>summary{margin-bottom:6px}
