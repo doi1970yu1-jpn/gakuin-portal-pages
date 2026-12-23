@@ -197,6 +197,12 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .navg .gl button{display:flex;align-items:center;gap:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:700;font-size:15px;min-height:54px;text-align:left;padding:8px 12px;line-height:1.3}
 .navg .gl button svg{width:20px;height:20px;color:var(--pri)}
 .navg .gl button[aria-current=page]{border:2px solid var(--pri);color:var(--pri)}
+.wz .wzq{font-size:clamp(20px,5vw,24px);font-weight:800;margin:2px 0 12px}.wzcrumb{font-size:14px;color:var(--mut);margin:0 0 4px}
+.wzgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.wzgrid.wz3{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+.wzbtn{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px;margin:0;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-align:left;font-size:17px;cursor:pointer}
+.wzbtn:hover{border-color:var(--pri)}.wzbtn b{display:block;font-size:17px}.wzbtn small{display:block;font-size:13px;color:var(--mut);font-weight:400;margin-top:2px}.wzgrid.wz3 .wzbtn{justify-content:center;text-align:center}
+.wzbtn.wzall{border-style:dashed}.wzic{font-size:26px;line-height:1}.wzlast{width:100%;min-height:48px;margin:0 0 10px;border-radius:12px;font-size:15px}
+.wzfind{display:block;margin:0 0 10px}.wzbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;background:light-dark(#eef4ff,#1b2638);border-radius:12px;padding:8px 12px;margin:4px 0 8px;font-weight:700}.wzbar button{min-height:36px;padding:0 12px;font-size:14px}
 .pagehead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:6px 0 14px}
 .pagehead h2{font-size:clamp(20px,4.6vw,24px);margin:0}
 .pagehead .backbar{margin:0}
@@ -389,7 +395,7 @@ const DEMO_USERS={student:{uid:'S004',role:'student',name:'井上 結衣',studen
 const NAV={parent:[['home','ホーム'],['record','出欠'],['pmsg','学院とのやりとり'],['timetable','時間割・行事'],['syllabus','シラバス'],['guide','学院案内'],['mailset','メール通知']],
   student:[['home','ホーム'],['menu','すべての機能'],['timetable','時間割'],['record','出欠・成績'],['request','届け出'],['vaccine','予防接種'],['syllabus','シラバス'],['jobs','求人検索'],['eval','授業評価'],['voice','意見箱'],['consult','相談窓口'],['smsg','学院とのやりとり'],['todo','やることリスト'],['guide','学院案内'],['mailset','メール通知']],
   teacher:[['home','掲示板'],['todoAdmin','課題・持ち物'],['menu','すべての機能'],['guide','学院案内'],['timetable','時間割'],['absent','欠席・遅刻の報告'],['roster','出欠一覧'],['grades','成績入力'],['classbook','担当学年の成績・出欠'],['requestAdmin','届け出'],['syllabus','シラバス'],['evalres','授業評価の結果']],
-  admin:[['home','掲示板'],['shutsuganAdmin','WEB出願'],['kengakuAdmin','見学の申込'],['contactAdmin','資料請求・問い合わせ'],['hpNewsAdmin','HPのお知らせ'],['yearend','年度替わり・人事'],['notice','学院からの連絡'],['pmsgAdmin','保証人・学生との連絡'],['todoAdmin','課題・持ち物'],['gradebook','成績一覧'],['sfiles','学生の記録・保管庫'],['mailset','メール通知'],['menu','すべての機能'],['guide','学院案内'],['students','学籍管理'],['absentCheck','出欠の確認'],['absent','欠席・遅刻の報告'],['alerts','欠席の警告'],['eligible','受験資格・進級'],['requestAdmin','届け出'],['vaccineAdmin','予防接種'],['voiceAdmin','意見箱の管理'],['consultAdmin','相談の受付'],['timetable','時間割']]};
+  admin:[['home','掲示板'],['shutsuganAdmin','WEB出願'],['kengakuAdmin','見学の申込'],['contactAdmin','資料請求・問い合わせ'],['hpNewsAdmin','HPのお知らせ'],['yearend','年度替わり・人事'],['notice','学院からの連絡'],['pmsgAdmin','保証人・学生との連絡'],['todoAdmin','課題・持ち物'],['gradebook','成績一覧'],['sfiles','学生の記録・保管庫'],['mailset','メール通知'],['menu','すべての機能'],['guide','学院案内'],['students','学籍管理'],['absentCheck','出欠の確認'],['absent','欠席・遅刻の報告'],['alerts','欠席の警告'],['eligible','受験資格・進級'],['classbook','学年ごとの成績・出欠'],['requestAdmin','届け出'],['vaccineAdmin','予防接種'],['voiceAdmin','意見箱の管理'],['consultAdmin','相談の受付'],['timetable','時間割']]};
 // どの立場でも開ける画面（見本の画面は SAMPLES 側で別に許可）
 const OPEN=['menu','timetable','syllabus','jobs','guide','mailset'];
 
@@ -594,12 +600,59 @@ const MENU=[
 ];
 const RL={student:'学生',parent:'保証人',teacher:'教員',admin:'専任・事務'};
 
+// ===== 教職員のホーム：「何をしますか？」から順に選ぶ =====
+// 1回の画面で聞くのは1つだけ。選んでいくと、入れるところだけの画面が開く。
+const WZ={
+  teacher:[
+    {k:'gIn',ic:'✏️',t:'成績をつける',s:'テストや授業の点数を入れる',steps:['course'],go:'grades'},
+    {k:'gSee',ic:'📊',t:'成績を見る',s:'学年ごと・1人ずつ',steps:['grade','who'],go:'classbook',sec:'grade'},
+    {k:'aSee',ic:'📅',t:'出欠を見る',s:'学年ごと・1人ずつ',steps:['grade','who'],go:'classbook',sec:'att'},
+    {k:'aRep',ic:'🙋',t:'欠席・遅刻を報告する',s:'授業のあとに',steps:['course'],go:'absent'},
+    {k:'roster',ic:'📋',t:'授業ごとの出欠を見る',s:'担当の授業の出欠一覧',steps:['course'],go:'roster'},
+    {k:'req',ic:'📮',t:'学生の届け出を見る',s:'欠席届・公欠など',steps:[],go:'requestAdmin'}],
+  admin:[
+    {k:'aFix',ic:'✅',t:'出欠を確かめて確定する',s:'先生の報告を確認',steps:[],go:'absentCheck'},
+    {k:'gSee',ic:'📊',t:'成績を見る',s:'学年ごと・1人ずつ',steps:['grade','who'],go:'classbook',sec:'grade'},
+    {k:'aSee',ic:'📅',t:'出欠を見る',s:'学年ごと・1人ずつ',steps:['grade','who'],go:'classbook',sec:'att'},
+    {k:'stu',ic:'🔎',t:'学生をさがす・学籍を見る',s:'名簿・住所・状態',steps:['grade'],go:'students'},
+    {k:'msg',ic:'✉️',t:'保証人・学生に連絡する',s:'お知らせ・個別の連絡',steps:[],go:'pmsgAdmin'},
+    {k:'req',ic:'📮',t:'届け出を見る',s:'欠席届・公欠など',steps:[],go:'requestAdmin'},
+    {k:'app',ic:'📝',t:'WEB出願を見る',s:'受験生の出願',steps:[],go:'shutsuganAdmin'},
+    {k:'gFin',ic:'🎓',t:'成績を最終決定する',s:'学院長・副学院長の認証',steps:[],go:'gradebook'}]};
+const WZQ={course:'どの授業ですか？',grade:'何年生ですか？',who:'だれですか？'};
+let WZLAST=null;try{WZLAST=JSON.parse(localStorage.getItem('gp-wz-last')||'null')}catch(e){}
+async function wzOpts(step,z){
+  if(step==='course'){const cs=me.role==='admin'?await DB.list('courses'):await myCourses();return cs.map(c=>({v:c.id,t:c.name,s:c.teacher?c.teacher+'先生':''}))}
+  if(step==='grade'){const gs=me.role==='admin'?[1,2,3]:(me.grades||[]).map(Number);const all=z.task.go==='students'?[{v:'',t:'全学年',s:''}]:[];return [...gs.map(g=>({v:String(g),t:g+'年生',s:''})),...all]}
+  if(step==='who'){const g=Number(z.picks[z.picks.length-1].v);const ss=(await DB.list('students')).filter(s=>s.status==='在籍'&&Number(s.grade)===g).sort((a,b)=>a.id.localeCompare(b.id));
+    return [{v:'',t:`${g}年生の全員を一覧で`,s:`${ss.length}名`,all:true},...ss.map(s=>({v:s.id,t:s.name,s:s.id}))]}
+  return []}
+async function wzBlock(){const list=WZ[me.role];if(!list)return '';const z=st.wz;
+  const crumb=z?[z.task.t,...z.picks.map(p=>p.t)].join(' ＞ '):'';
+  let body;
+  if(!z){body=`<p class="wzq">何をしますか？</p>${WZLAST&&WZLAST.role===me.role?`<button class="wzlast" data-act="wzlast">↻ この前の続き：${esc(WZLAST.label)}</button>`:''}
+    <div class="wzgrid">${list.map(x=>`<button class="wzbtn" data-act="wzt" data-k="${x.k}"><span class="wzic" aria-hidden="true">${x.ic}</span><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span></button>`).join('')}</div>`}
+  else{const step=z.task.steps[z.picks.length];const os=await wzOpts(step,z);
+    const many=step==='who'&&os.length>9;
+    body=`<p class="wzcrumb">${esc(crumb)}</p><p class="wzq">${WZQ[step]}</p>
+    ${many?`<label class="wzfind">名前の一部で探す<input data-wzfind type="search" placeholder="例：山" autocomplete="off"></label>`:''}
+    <div class="wzgrid ${step==='grade'?'wz3':''}">${os.map((o,i)=>`<button class="wzbtn ${o.all?'wzall':''}" data-act="wzp" data-i="${i}" data-n="${esc(o.t)}"><span><b>${esc(o.t)}</b>${o.s?`<small>${esc(o.s)}</small>`:''}</span></button>`).join('')||'<p class="muted">選べるものがありません</p>'}</div>
+    <div class="actions"><button class="ghost" data-act="wzback">← ひとつ戻る</button><button class="ghost" data-act="wzreset">最初から</button></div>`;
+    st.wzos=os}
+  return `<section class="card wz" aria-label="やりたいことから選ぶ">${body}<p class="muted" style="font-size:13px;margin:12px 0 0">慣れている方は、メニューの「すべての機能」からも開けます。</p></section>`}
+function wzGo(z){const t=z.task;st.course=null;st.only='';st.cbsec=t.sec||'';
+  for(let i=0;i<z.picks.length;i++){const step=t.steps[i],v=z.picks[i].v;if(step==='course')st.course=v;if(step==='grade'){st.cbg=v;st.g=v}if(step==='who')st.only=v}
+  const label=[t.t,...z.picks.map(p=>p.t)].join(' ＞ ');st.wcrumb={view:t.go,label};
+  WZLAST={role:me.role,label,k:t.k,picks:z.picks};try{localStorage.setItem('gp-wz-last',JSON.stringify(WZLAST))}catch(e){}
+  st.wz=null;st.view=t.go;render()}
+
 // ===== 画面 =====
 const V={
   async home(){const ps=(await DB.list('posts')).sort(byDate);const hi=me.role==='student'?`こんにちは、${esc(me.name)}さん`:me.role==='parent'?`こんにちは。${esc(me.childName)}さんの保証人の方`:me.role==='teacher'?`おつかれさまです、${esc(me.name)}`:`おつかれさまです、${esc(me.name)}さん`;
     const sub=me.role==='student'?'今日の授業と、学院からのお知らせをまとめています。':me.role==='parent'?'出席率と、学院からの連絡を確認できます。':'掲示板と、学生・保証人からの連絡をまとめています。';
     const welcome=`<div class="card welcome"><img src="img/momomaru.png" alt="もも丸"><div><h2>${hi}</h2><p class="muted">${sub}</p></div></div>`;const top=(me.role==='student'||me.role==='parent'?await absBlock(me.studentId):'')+(me.role==='student'?await stuTop():me.role==='parent'?await parentTop():me.role==='admin'?await absWait()+await appWait()+await kenWait()+await qWait()+adminTop():'');
-    return `${welcome}${top}${me.role==='teacher'||me.role==='admin'?`<details class="card"><summary>お知らせを投稿する</summary><form data-form="post"><label>件名<input name="title" required></label><label>本文<textarea name="body" rows="3" required></textarea></label><button>投稿する</button></form></details>`:''}
+    const wz=me.role==='teacher'||me.role==='admin'?await wzBlock():'';
+    return `${welcome}${wz}${top}${me.role==='teacher'||me.role==='admin'?`<details class="card"><summary>お知らせを投稿する</summary><form data-form="post"><label>件名<input name="title" required></label><label>本文<textarea name="body" rows="3" required></textarea></label><button>投稿する</button></form></details>`:''}
     ${ps.map(p=>`<article class="card"><div class="meta">${esc(p.date)}・${esc(p.author)}</div><h3>${esc(p.title)}</h3><p>${esc(p.body)}</p></article>`).join('')||empty('お知らせはありません')}`},
 
   async attend(){const cs=await DB.list('courses');
@@ -859,22 +912,26 @@ V.todoAdmin=async()=>{const [ts,ss,ck]=await Promise.all([DB.list('todos'),DB.li
 
 // ===== 成績一覧（事務）=====
 // 教員：担当の学年（me.grades）の学生の、全科目の成績（先生が確定したもの）と出欠。見るだけ
-V.classbook=async()=>{const gs=(me.grades||[]).map(Number);if(!gs.length)return empty('担当の学年が登録されていません');
+V.classbook=async()=>{const gs=me.role==='admin'?[1,2,3]:(me.grades||[]).map(Number);if(!gs.length)return empty('担当の学年が登録されていません');
   const g=gs.includes(Number(st.cbg))?Number(st.cbg):gs[0];
   const [ss,cs,gr,att]=await Promise.all([DB.list('students'),DB.list('courses'),DB.list('grades'),DB.list('attendance')]);
-  const sts=ss.filter(s=>s.status==='在籍'&&Number(s.grade)===g).sort((a,b)=>a.id.localeCompare(b.id));
+  const sts=ss.filter(s=>s.status==='在籍'&&Number(s.grade)===g&&(!st.only||s.id===st.only)).sort((a,b)=>a.id.localeCompare(b.id));
+  const one=st.only?ss.find(s=>s.id===st.only):null;
+  const onlyBar=one?`<div class="card" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between"><b>${esc(one.name)}さんだけを表示しています</b><button class="ghost" style="min-height:38px" data-act="cbonly">${g}年生の全員を見る</button></div>`:'';
   const sel=gs.length>1?`<label class="inline">学年<select data-change="cbg">${gs.map(x=>`<option value="${x}" ${x===g?'selected':''}>${x}年生</option>`).join('')}</select></label>`:`<span class="badge">${g}年生</span>`;
   const gRows=sts.map(s=>{const sc=cs.map(c=>{const x=gr.find(r=>r.studentId===s.id&&r.courseId===c.id&&r.final);return x?Number(x.score):null});const got=sc.filter(v=>v!==null);
     return `<tr><td class="num">${esc(s.id)}</td><td>${esc(s.name)}</td>${sc.map(v=>`<td class="num ${v!==null&&v<60?'warn':''}">${v===null?'<span class="muted">—</span>':v+' '+gradeLetter(v)}</td>`).join('')}<td class="num"><b>${got.length?Math.round(got.reduce((a,b)=>a+b,0)/got.length):'—'}</b></td></tr>`}).join('');
   const aRows=sts.map(s=>{const mine=att.filter(a=>a.studentId===s.id);const all=rateOf(mine);
     return `<tr><td class="num">${esc(s.id)}</td><td>${esc(s.name)}</td>${cs.map(c=>{const x=rateOf(mine.filter(a=>a.courseId===c.id));return `<td class="num ${x.t&&x.r<=75?'warn':''}">${x.t?`${x.r}%<br><span class="muted" style="font-size:12px">${x.p}/${x.t}回</span>`:'<span class="muted">—</span>'}</td>`}).join('')}<td class="num ${all.t&&all.r<=75?'warn':''}"><b>${all.t?all.r+'%':'—'}</b></td></tr>`}).join('');
   const none=`<tr><td colspan="${cs.length+3}" class="muted">在籍の学生がいません</td></tr>`;
-  return `<div class="card"><div class="head"><h3>担当学年の成績</h3>${sel}</div>
-   <p class="muted" style="font-size:14px">担当の学年の学生について、<b>ほかの先生の科目も含めて</b>見られます（見るだけ。点数を直せるのは各科目の担当の先生です）。担当の先生が確定した成績だけを表示します（—は未確定）。60点未満は朱色です。点数は試作用の架空のデータです。</p>
-   <div class="scroll"><table><thead><tr><th>学籍番号</th><th>氏名</th>${cs.map(c=>`<th>${esc(c.name)}</th>`).join('')}<th>平均</th></tr></thead><tbody>${gRows||none}</tbody></table></div></div>
-  <div class="card"><h3>担当学年の出欠（科目ごとの出席率）</h3>
+  const T1=me.role==='admin'?'学年の成績':'担当学年の成績',T2=me.role==='admin'?'学年の出欠（科目ごとの出席率）':'担当学年の出欠（科目ごとの出席率）';
+  const gCard=`<div class="card"><div class="head"><h3>${T1}</h3>${sel}</div>
+   <p class="muted" style="font-size:14px">${me.role==='admin'?'その学年の学生について':'担当の学年の学生について'}、<b>ほかの先生の科目も含めて</b>見られます（見るだけ。点数を直せるのは各科目の担当の先生です）。担当の先生が確定した成績だけを表示します（—は未確定）。60点未満は朱色です。点数は試作用の架空のデータです。</p>
+   <div class="scroll"><table><thead><tr><th>学籍番号</th><th>氏名</th>${cs.map(c=>`<th>${esc(c.name)}</th>`).join('')}<th>平均</th></tr></thead><tbody>${gRows||none}</tbody></table></div></div>`;
+  const aCard=`<div class="card"><div class="head"><h3>${T2}</h3>${st.cbsec==='att'?sel:''}</div>
    <p class="muted" style="font-size:14px">出席率75%以下（欠席4分の1以上）は朱色です。遅刻・早退は3回で欠席1回として数えます。</p>
-   <div class="scroll"><table><thead><tr><th>学籍番号</th><th>氏名</th>${cs.map(c=>`<th>${esc(c.name)}</th>`).join('')}<th>全体</th></tr></thead><tbody>${aRows||none}</tbody></table></div></div>`};
+   <div class="scroll"><table><thead><tr><th>学籍番号</th><th>氏名</th>${cs.map(c=>`<th>${esc(c.name)}</th>`).join('')}<th>全体</th></tr></thead><tbody>${aRows||none}</tbody></table></div></div>`;
+  return onlyBar+(st.cbsec==='att'?aCard+gCard.replace(sel,''):gCard+aCard)};
 V.gradebook=async()=>{const [ss,cs,gr,att]=await Promise.all([DB.list('students'),DB.list('courses'),DB.list('grades'),DB.list('attendance')]);const g=st.gbg||'';
   const rows=ss.filter(s=>s.status==='在籍'&&(!g||String(s.grade)===g)).sort((a,b)=>a.id.localeCompare(b.id)).map(s=>{
     const sc=cs.map(c=>{const x=gr.find(r=>r.studentId===s.id&&r.courseId===c.id&&r.final);return x?Number(x.score):null});const got=sc.filter(v=>v!==null);
@@ -1106,7 +1163,16 @@ const FORM={
 };
 const ACT={
   role(el){me=DEMO_USERS[el.dataset.r];st.view='home';st.course=null;render()},
-  view(el){st.view=el.dataset.v;render()},
+  view(el){st.view=el.dataset.v;st.wcrumb=null;if(el.dataset.v==='classbook'){st.only='';st.cbsec=''}render()},
+  wzt(el){const t=(WZ[me.role]||[]).find(x=>x.k===el.dataset.k);if(!t)return;const z={task:t,picks:[]};if(!t.steps.length)return wzGo(z);st.wz=z;render()},
+  wzp(el){const z=st.wz;if(!z)return;const o=(st.wzos||[])[Number(el.dataset.i)];if(!o)return;z.picks.push({v:o.v,t:o.all?'全員':o.t});
+    if(z.task.steps[z.picks.length-1]==='who'&&o.all)z.picks[z.picks.length-1].v='';
+    if(z.picks.length>=z.task.steps.length)return wzGo(z);render()},
+  wzback(){const z=st.wz;if(!z)return;if(z.picks.length)z.picks.pop();else st.wz=null;render()},
+  wzreset(){st.wz=null;render()},
+  wzlast(){if(!WZLAST)return;const t=(WZ[me.role]||[]).find(x=>x.k===WZLAST.k);if(!t)return;wzGo({task:t,picks:WZLAST.picks||[]})},
+  wzagain(){const c=st.wcrumb;st.wcrumb=null;const t=c&&(WZ[me.role]||[]).find(x=>x.go===c.view);st.wz=null;st.view=NAV[me.role][0][0];render()},
+  cbonly(){st.only='';const c=st.wcrumb;if(c)c.label=c.label.replace(/ ＞ [^＞]+$/,' ＞ 全員');render()},
   async hpNewsHide(el){const n=await DB.get('hp_news',el.dataset.id);if(!n)return;await DB.update('hp_news',n.id,{hidden:!n.hidden});toast(n.hidden?'もう一度載せました':'ホームページから下ろしました');render()},
   async hpNewsSeed(){if((await DB.list('hp_news')).length)return render();const a=await (await fetch('hp/news.json')).json();for(const n of a)await DB.set('hp_news',n.id,n);toast('見本のお知らせを取り込みました');render()},
   async gencode(el){const c=el.dataset.c;await DB.set('attCodes',`${c}_${today}`,{courseId:c,date:today,code:String(1000+Math.floor(Math.random()*9000))});toast('コードを発行しました');render()},
@@ -1452,6 +1518,7 @@ Object.assign(ACT,{pmaud(el){st.pmAud=el.dataset.a;render()},async mailoff(){awa
 document.addEventListener('toggle',e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||!d.matches('details.nitem')||!d.open||!me)return;const nid=d.dataset.nid;
   DB.set('noticeReads',me.uid+'_'+nid,{uid:me.uid,nid}).catch(()=>{});d.classList.remove('unread');d.querySelector('.dot')?.remove()},true);
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-act]');if(!el)return;try{await ACT[el.dataset.act](el)}catch(err){toast(err.message,true)}});
+document.addEventListener('input',e=>{const i=e.target.closest('input[data-wzfind]');if(!i)return;const q=i.value.trim();document.querySelectorAll('.wz .wzbtn[data-act=wzp]').forEach(b=>{b.hidden=!!q&&!b.classList.contains('wzall')&&!b.dataset.n.includes(q)})});
 document.addEventListener('change',e=>{const r=e.target.closest('input[data-absmemo]');if(!r)return;const m=r.form?.elements[r.dataset.absmemo];if(!m)return;m.value='';m.placeholder=ABSHINT[r.value]||'';m.disabled=r.value==='出席'});
 document.addEventListener('change',async e=>{const el=e.target.closest('[data-change]');if(!el)return;const k=el.dataset.change;
   try{if(k==='status'){const s=await DB.get('students',el.dataset.id);const big=['退学','卒業'];
@@ -1463,7 +1530,7 @@ document.addEventListener('change',async e=>{const el=e.target.closest('[data-ch
     else if(k==='vacnote'){const id=el.dataset.s+'_other',{id:_b,...cur}=await DB.get('vaccines',id)||{status:'未'};
       await DB.set('vaccines',id,{...cur,studentId:el.dataset.s,vkey:'other',note:el.value});toast('メモを保存しました')}
     else if(k==='abs'){await absFix(el.dataset.r,Number(el.dataset.i),el.value)}
-    else{st[k]=el.value;render()}}catch(err){toast(err.message,true)}});
+    else{st[k]=el.value;if(k==='cbg')st.only='';if(['cbg','course','g'].includes(k))st.wcrumb=null;render()}}catch(err){toast(err.message,true)}});
 document.addEventListener('submit',async e=>{const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();
   const d=Object.fromEntries(new FormData(f));const b=f.querySelector('button:not([type=button])');if(b)b.disabled=true;
   try{const m=await FORM[f.dataset.form](f,d);if(m){toast(m);render()}}catch(err){toast(err.message,true);if(b)b.disabled=false}});
@@ -1475,7 +1542,7 @@ const NAVG={
   parent:[['毎日見る',['home','record','pmsg','timetable']],['調べる',['syllabus','guide']],['設定',['mailset']]],
   student:[['毎日見る',['home','timetable','todo','record']],['手続き・連絡',['request','smsg','vaccine','eval']],['相談',['voice','consult']],['調べる',['syllabus','jobs','guide']],['そのほか',['menu','mailset']]],
   teacher:[['毎日使う',['home','timetable','absent','roster']],['授業',['grades','todoAdmin','syllabus','evalres']],['学生',['classbook','requestAdmin']],['そのほか',['menu','guide']]],
-  admin:[['毎日使う',['home','absentCheck','requestAdmin','pmsgAdmin','notice']],['受験生・ホームページ',['shutsuganAdmin','kengakuAdmin','contactAdmin','hpNewsAdmin']],['学生の管理',['students','absent','alerts','eligible','gradebook','vaccineAdmin','sfiles']],['学生の声',['voiceAdmin','consultAdmin']],['授業',['todoAdmin','timetable']],['年度・設定',['yearend','mailset','menu','guide']]]};
+  admin:[['毎日使う',['home','absentCheck','requestAdmin','pmsgAdmin','notice']],['受験生・ホームページ',['shutsuganAdmin','kengakuAdmin','contactAdmin','hpNewsAdmin']],['学生の管理',['students','classbook','absent','alerts','eligible','gradebook','vaccineAdmin','sfiles']],['学生の声',['voiceAdmin','consultAdmin']],['授業',['todoAdmin','timetable']],['年度・設定',['yearend','mailset','menu','guide']]]};
 const TABS={parent:['home','record','pmsg','timetable'],student:['home','timetable','record','smsg'],teacher:['home','timetable','absent','grades'],admin:['home','absentCheck','pmsgAdmin','shutsuganAdmin']};
 const SHORT={pmsg:'やりとり',smsg:'やりとり',pmsgAdmin:'連絡',absent:'欠席報告',record:'出欠・成績',timetable:'時間割',shutsuganAdmin:'WEB出願',absentCheck:'出欠確認'};
 const IP={home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',cal:'M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5',chart:'M5 20V11 M12 20V4 M19 20v-7',chat:'M4 5h16v11H10l-5 4v-4H4z',check:'M4 12l5 5L20 6',pen:'M4 20l4-1 11-11-3-3L5 16z M14 7l3 3',doc:'M6 3h9l4 4v14H6z M14 3v5h5 M9 13h7 M9 17h5',list:'M9 6h11 M9 12h11 M9 18h11 M4.5 6h.01 M4.5 12h.01 M4.5 18h.01',grid:'M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z',book:'M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z M5 16a4 4 0 0 1 4-4h10',bell:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 20a2 2 0 0 0 4 0',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0',mail:'M3 6h18v12H3z M3 7l9 6 9-6',info:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 11v5 M12 8h.01',heart:'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z',globe:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18',shield:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z M9 12l2 2 4-4',folder:'M3 6h7l2 2h9v11H3z',warn:'M12 4l9 16H3z M12 10v4 M12 17h.01',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',job:'M4 8h16v11H4z M9 8V5h6v3',arrow:'M5 12h14 M13 6l6 6-6 6'};
@@ -1519,7 +1586,9 @@ async function render(){if(st.vault&&(st.view!=='sfiles'||st.vault.sid!==(st.fs|
   if(!me){m.innerHTML=`<form class="card login" data-form="login"><h3>ログイン</h3><label>メールアドレス<input type="email" name="email" required autocomplete="username"></label><label>パスワード<input type="password" name="pw" required autocomplete="current-password"></label><button>ログイン</button></form>`;return}
   const free=OPEN.includes(st.view)||SAMPLES[st.view];
   if(!free&&!NAV[me.role].some(([v])=>v===st.view))st.view=NAV[me.role][0][0];
-  const [hv,hl]=NAV[me.role][0];const bk=st.view!==hv?`<div class="pagehead"><h2>${esc(navLabel(st.view))}</h2><div class="backbar"><button class="ghost" data-act="back">← 戻る</button><button class="ghost" data-act="view" data-v="${hv}">${esc(hl)}へ</button></div></div>`:'';
+  const [hv,hl]=NAV[me.role][0];const wc=st.wcrumb&&st.wcrumb.view===st.view?`<div class="wzbar"><span>${esc(st.wcrumb.label)}</span><button class="ghost" data-act="wzagain">選び直す</button></div>`:'';
+  if(st.wcrumb&&st.wcrumb.view!==st.view)st.wcrumb=null;
+  const bk=wc+(st.view!==hv?`<div class="pagehead"><h2>${esc(navLabel(st.view))}</h2><div class="backbar"><button class="ghost" data-act="back">← 戻る</button><button class="ghost" data-act="view" data-v="${hv}">${esc(hl)}へ</button></div></div>`:'');
   try{m.innerHTML=bk+(SAMPLES[st.view]?sampleView(st.view):await V[st.view]());if(st.view!==st.last){st.hist=st.hist||[];if(st.last&&!st.backing&&st.hist.at(-1)!==st.last)st.hist.push(st.last);if(st.hist.length>30)st.hist.shift();st.backing=false;st.last=st.view;scrollTo(0,0)}}catch(e){m.innerHTML=`<div class="card"><p class="warn">読み込めませんでした</p><p class="muted">${esc(e.message)}</p></div>`}
 }
 
