@@ -723,7 +723,7 @@ function funWalk(){const td=funToday();const t=td.length&&Math.random()<.5?pickO
   setTimeout(()=>{if(!d.isConnected)return;d.querySelector('img').src='img/fun/mm-book.png';d.insertAdjacentHTML('afterbegin',`<div class="bub">${esc(t)}<button type="button" data-funoff>もう出さない</button></div>`)},2650);
   setTimeout(()=>{if(!d.isConnected)return;d.querySelector('.bub')?.remove();d.querySelector('img').src='img/fun/mm-run.png';d.classList.add('leave')},8200);
   setTimeout(()=>d.remove(),10000)}
-function funFly(){funMake('fly','kiji','',5600)}
+function funFly(){if(!me||me.role!=='student')return;funMake('fly','kiji','',5600)}
 function funPeek(img,text){funMake('peek',img,text,4300)}
 function funHop(text){funMake('hop','mm-jump',text,2900)}
 
@@ -736,7 +736,7 @@ function mmShow(force){if(document.getElementById('mmshow'))return;document.quer
   const bd=force==='bd'?true:force==='std'?false:Math.random()<.5;const d=document.createElement('div');d.id='mmshow';if(bd)d.className='bd';d.setAttribute('role','img');d.setAttribute('aria-label','もも丸となかまたちのアニメーション');
   const pcs=Array.from({length:18},(_,i)=>`<span class="pc" style="left:${Math.round(Math.random()*96)}%;animation-duration:${(2.2+Math.random()*2).toFixed(2)}s;animation-delay:${(2.3+Math.random()*1.6).toFixed(2)}s">${['🍑','🌸','✨','🍑','🦷'][i%5]}</span>`).join('');
   d.innerHTML=`<div class="sun"></div><div class="gr"></div>${pcs}
-   <div class="ch kiji"><img src="img/fun/kiji.png" alt=""></div><div class="ch saru"><img src="img/fun/saru.png" alt=""></div><div class="ch dog"><img src="img/fun/dog.png" alt=""></div>
+   ${me&&me.role==='student'?'<div class="ch kiji"><img src="img/fun/kiji.png" alt=""></div>':''}<div class="ch saru"><img src="img/fun/saru.png" alt=""></div><div class="ch dog"><img src="img/fun/dog.png" alt=""></div>
    <div class="ch mm"><img src="img/fun/mm-run.png" alt=""></div><div class="ch mmj"><img src="img/fun/mm-jump.png" alt=""></div>
    ${bd?'<div class="lt l1"></div><div class="lt l2"></div><div class="floor"></div>':''}<div class="say">${esc(pickOne(bd?MMSAYBD:MMSAY))}</div><p class="hint">押すと、もとの画面にもどります</p>`;
   document.body.append(d);
