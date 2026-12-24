@@ -29,7 +29,7 @@ input:not([type=radio]):not([type=checkbox]),select,textarea{width:100%;min-heig
 <body>
 <style>
 header{background:linear-gradient(120deg,light-dark(#1557c4,#0d2554),light-dark(#2f86f0,#173d80));color:#fff;padding:16px max(5vw,16px) 0}
-.brand{display:flex;align-items:center;gap:12px;touch-action:manipulation}
+.brand{display:flex;align-items:center;gap:12px;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .pals{display:flex;flex:none}
 .pals img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:50%;padding:5px;box-shadow:0 0 0 3px rgb(255 255 255 / .35)}
 .pals img+img{margin-left:-10px;padding:8px}
@@ -734,7 +734,7 @@ function funFly(say){if(!kijiDay())return;const f=funMake('fly','kiji','',5600);
 function funPeek(img,text){funMake('peek',img,text,4300)}
 function funHop(text){funMake('hop','mm-jump',text,2900)}
 
-// ===== かくれたおまけ：もも丸か左上の学院のマークを2回つづけて押すと、もも丸となかまの場面が5秒ほど流れる。場面は毎回ランダム（同じものが2回つづかない） =====
+// ===== かくれたおまけ：もも丸か左上の学院のマークを2回つづけて（1.5秒以内）押すと、もも丸となかまの場面が5秒ほど流れる。場面は毎回ランダム（同じものが2回つづかない） =====
 let MMTAP={n:0,t:0},MMLAST='';
 const MMSAYBD=['もも丸、ブレイクダンス！','ヘッドスピン、決まった！','イエーイ！見てくれた？','目がまわった〜'];
 const MMSAY=['きょうも、いっしょにがんばろう！','いつも、ありがとう！','もも丸とゆかいななかまたち、参上！','いい一日になりますように！','見つけてくれて、ありがとう！'];
@@ -748,7 +748,7 @@ const MMSOLO={
   swing:{img:'mm-swing',say:[['ホームラン！','……じゃなくて、歯ブラシです'],['えいっ！','歯垢、かっとばした！']]},
   kiji:{img:'kiji',say:[['レアキャラのキジです','今日は、いいことありますよ']],day:true}
 };
-function mmTap(){const t=Date.now();MMTAP.n=t-MMTAP.t<800?MMTAP.n+1:1;MMTAP.t=t;if(MMTAP.n>=2){MMTAP.n=0;mmShow()}}
+function mmTap(){const t=Date.now();MMTAP.n=t-MMTAP.t<1500?MMTAP.n+1:1;MMTAP.t=t;if(MMTAP.n>=2){MMTAP.n=0;mmShow()}}
 function mmPick(){const ks=['std','bd',...Object.keys(MMSOLO).filter(k=>!MMSOLO[k].day||kijiDay())].filter(k=>k!==MMLAST);return pickOne(ks)}
 function mmShow(force){if(document.getElementById('mmshow'))return;document.querySelectorAll('#fun .fm').forEach(x=>x.remove());
   const kind=force&&(force==='std'||force==='bd'||MMSOLO[force])?force:mmPick();MMLAST=kind;
