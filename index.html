@@ -398,23 +398,26 @@ function seed(){
     favs:[],vaccines:seedVac(students),attReports:seedAbs(students,attendance),eligibility:seedElig(students,grades)};
 }
 // ===== 職員の掲示板（専任・事務と先生のあいだの連絡）。名前はすべて架空 =====
-const STAFF=[{uid:'A01',name:'専任教員・事務',admin:true},{uid:'T01',name:'佐藤 先生',grades:[2]},{uid:'T02',name:'中村 先生',grades:[3]},{uid:'T03',name:'小林 先生',grades:[1]},{uid:'T05',name:'森本 先生',grades:[1,2]},{uid:'T06',name:'藤井 先生',grades:[3]}];
+const STAFF=[{uid:'P01',name:'学院長',head:true},{uid:'A01',name:'専任教員・事務',admin:true,office:true},{uid:'J01',name:'事務 岡田',office:true},{uid:'T01',name:'佐藤 先生',grades:[2]},{uid:'T02',name:'中村 先生',grades:[3]},{uid:'T03',name:'小林 先生',grades:[1]},{uid:'T05',name:'森本 先生',grades:[1,2]},{uid:'T06',name:'藤井 先生',grades:[3]}];
 const SMSG_MAIL=[['T02','nakamura@example.jp'],['T03','kobayashi@example.jp'],['T05','morimoto@example.jp']]; // 見本：メール通知を登録している先生（架空のアドレス）
 const staffName=u=>(STAFF.find(x=>x.uid===u)||{}).name||u;
 // 宛先 → 受け取る人の uid。送った時点の顔ぶれを、メッセージに残す。
-function smsgRcpt(to,g,u){return to==='everyone'?STAFF.map(x=>x.uid):to==='all'?STAFF.filter(x=>!x.admin).map(x=>x.uid):to==='grade'?STAFF.filter(x=>(x.grades||[]).includes(Number(g))).map(x=>x.uid):to==='admin'?STAFF.filter(x=>x.admin).map(x=>x.uid):[u]}
-const smsgTo=(to,g,u)=>to==='everyone'?'全員（先生と専任・事務）':to==='all'?'全部の先生（一斉配信）':to==='grade'?`${g}年の先生（一斉配信）`:to==='admin'?'専任・事務':staffName(u);
+// 宛先のえらびかた（だれからでも同じ）
+const SMOPTS=[['everyone','全職員'],['grade1','1年の専任・学年団'],['grade2','2年の専任・学年団'],['grade3','3年の専任・学年団'],['head','学院長'],['office','事務']];
+function smsgRcpt(to,g,u){return to==='everyone'?STAFF.map(x=>x.uid):to==='head'?STAFF.filter(x=>x.head).map(x=>x.uid):to==='office'?STAFF.filter(x=>x.office).map(x=>x.uid):to==='all'?STAFF.filter(x=>x.grades).map(x=>x.uid):to==='grade'?STAFF.filter(x=>(x.grades||[]).includes(Number(g))).map(x=>x.uid):to==='admin'?STAFF.filter(x=>x.admin).map(x=>x.uid):[u]}
+const smsgTo=(to,g,u)=>to==='everyone'?'全職員':to==='head'?'学院長':to==='office'?'事務':to==='all'?'全部の先生（一斉配信）':to==='grade'?`${g}年の専任・学年団`:to==='admin'?'専任・事務':staffName(u);
 function seedSmsg(){const m=(id,from,to,g,u,at,title,body)=>({id,from,fromName:staffName(from),to,grade:g||null,toLabel:smsgTo(to,g,u),rcpt:smsgRcpt(to,g,u),at,title,body});
-  return [m('SM1','A01','all',0,'','2026-12-22T07:10:00Z','年末年始の校舎の閉め方について','12月28日（月）〜1月4日（月）は校舎を閉めます。最後に帰る先生は、各教室の暖房と実習室のコンプレッサーの電源を切り、職員室のかぎを事務室のキーボックスに戻してください。'),
+  return [m('SM1','J01','everyone',0,'','2026-12-22T07:10:00Z','年末年始の校舎の閉め方について','12月28日（月）〜1月4日（月）は校舎を閉めます。最後に帰る先生は、各教室の暖房と実習室のコンプレッサーの電源を切り、職員室のかぎを事務室のキーボックスに戻してください。'),
     m('SM2','A01','grade',2,'','2026-12-23T00:05:00Z','2年生 臨床実習の巡回日程（1月）','1月の臨床実習先への巡回日程を、職員室の共有フォルダに入れました。担当の日に都合が悪い先生は、12月25日（金）までに事務へお知らせください。'),
-    m('SM3','T02','admin',0,'','2026-12-23T04:40:00Z','実習室の消毒用アルコールの補充','相互実習室の消毒用アルコールが、残り2本になっています。冬休み中の自主練習で使うので、補充をお願いします。'),
-    m('SM4','T03','admin',0,'','2026-12-23T23:30:00Z','1年生 口腔解剖学の小テストの点数を入れました','12月16日の小テストの点数を、成績入力に入れました。欠席した2名は、1月に追試をします。'),
+    m('SM3','T02','office',0,'','2026-12-23T04:40:00Z','実習室の消毒用アルコールの補充','相互実習室の消毒用アルコールが、残り2本になっています。冬休み中の自主練習で使うので、補充をお願いします。'),
+    m('SM4','T03','office',0,'','2026-12-23T23:30:00Z','1年生 口腔解剖学の小テストの点数を入れました','12月16日の小テストの点数を、成績入力に入れました。欠席した2名は、1月に追試をします。'),
     m('SM5','A01','person',0,'T01','2026-12-24T01:15:00Z','保証人の方からの電話の件','2年 井上さんの保証人の方から、1月の実習の集合時間について電話がありました。今日中に折り返しをお願いします。'),
-    m('SM6','T01','admin',0,'','2026-12-21T06:20:00Z','冬休みの課題の印刷をお願いします','2年生の冬休みの課題（A4で3枚）を、42部印刷してください。原稿は事務室の印刷トレイに置いています。'),
+    m('SM6','T01','office',0,'','2026-12-21T06:20:00Z','冬休みの課題の印刷をお願いします','2年生の冬休みの課題（A4で3枚）を、42部印刷してください。原稿は事務室の印刷トレイに置いています。'),
+    m('SM8','P01','everyone',0,'','2026-12-24T00:00:00Z','1月の職員会議について','1月6日（水）16時から、2階の会議室で職員会議をします。来年度の時間割と、臨床実習の受け入れ先について話し合います。資料は前の日までに共有フォルダに入れます。'),
     m('SM7','A01','grade',3,'','2026-12-18T02:00:00Z','国家試験の願書の確認','3年生の国家試験の願書を、1月8日（金）までに担任の先生が確認してください。写真のサイズに注意してください。')]}
 function seedSmsgReads(){const r=(uid,mid,at)=>({id:uid+'_'+mid,uid,mid,at});
   return [r('T02','SM1','2026-12-22T07:30:00Z'),r('T03','SM1','2026-12-22T08:02:00Z'),r('T06','SM1','2026-12-23T00:12:00Z'),r('T05','SM2','2026-12-23T01:20:00Z'),
-    r('A01','SM6','2026-12-21T07:02:00Z'),r('T02','SM7','2026-12-18T03:10:00Z'),r('T06','SM7','2026-12-18T05:45:00Z')]}
+    r('A01','SM6','2026-12-21T07:02:00Z'),r('J01','SM6','2026-12-21T06:40:00Z'),r('J01','SM3','2026-12-23T05:00:00Z'),r('T02','SM7','2026-12-18T03:10:00Z'),r('T06','SM7','2026-12-18T05:45:00Z')]}
 const jpTime=iso=>{const d=new Date(iso);return `${d.getMonth()+1}月${d.getDate()}日（${'日月火水木金土'[d.getDay()]}）${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
 
 // ===== 予防接種（すべて架空の見本）=====
@@ -431,6 +434,7 @@ const vacBadge=s=>`<span class="badge ${s==='済'?'ok':s==='未'?'warn':''}">${e
 const KEY='gakuin-demo-v1';let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S)S=seed();
+if(Array.isArray(S.smsgs)&&!S.smsgs.some(m=>m.id==='SM8'))S.smsgs.push(seedSmsg().find(m=>m.id==='SM8')); // 後から足した見本（学院長から全職員へ）
 if(!('smsgs' in S)){S.mailSettings=S.mailSettings||[];SMSG_MAIL.forEach(([uid,email])=>{if(!S.mailSettings.some(r=>r.id===uid))S.mailSettings.push({id:uid,uid,role:'teacher',name:staffName(uid),email,kinds:['staffmsg']})})} // 職員の掲示板の見本：メール通知を登録している先生（架空のアドレス）
 {const d0=seed();for(const k in d0)if(!(k in S))S[k]=d0[k];for(const m of S.pmsgs||[])if(!m.threadId)m.threadId=m.id==='M3'?'M2':m.id;if(Array.isArray(S.pmsgs)&&!S.pmsgs.some(m=>m.id==='M4'))S.pmsgs.push(seed().pmsgs[0])} // 以前の保存データに、後から増えた台帳を足す
 if(Array.isArray(S.posts))seed().posts.filter(p=>['P00','P0'].includes(p.id)&&!S.posts.some(q=>q.id===p.id)).forEach(p=>S.posts.push(p)); // 後から足したお知らせを、以前の保存データにも足す
@@ -814,7 +818,7 @@ const WZ={
     {k:'aRep',ic:'🙋',t:'欠席・遅刻を報告する',s:'授業のあとに',steps:['course'],go:'absent'},
     {k:'roster',ic:'📋',t:'授業ごとの出欠を見る',s:'担当の授業の出欠一覧',steps:['course'],go:'roster'},
     {k:'req',ic:'📮',t:'学生の届け出を見る',s:'欠席届・公欠など',steps:[],go:'requestAdmin'},
-    {k:'cont',ic:'📌',t:'掲示板・学生に連絡',s:'掲示板に投稿／学生に課題・準備物',steps:p=>p[0]&&p[0].v==='stu'?['cwhat','grade','tcat']:me.role==='admin'?['cwhat','sbto']:['cwhat'],go:'home'}],
+    {k:'cont',ic:'📌',t:'掲示板・学生に連絡',s:'掲示板に投稿／学生に課題・準備物',steps:p=>p[0]&&p[0].v==='stu'?['cwhat','grade','tcat']:['cwhat','sbto'],go:'home'}],
   admin:[
     {k:'aFix',ic:'✅',t:'出欠を確かめて確定する',s:'先生の報告を確認',steps:[],go:'absentCheck'},
     {k:'gSee',ic:'📊',t:'成績を見る',s:'学年ごと・1人ずつ',steps:['grade','who'],go:'classbook',sec:'grade'},
@@ -824,7 +828,7 @@ const WZ={
     {k:'req',ic:'📮',t:'届け出を見る',s:'欠席届・公欠など',steps:[],go:'requestAdmin'},
     {k:'app',ic:'📝',t:'WEB出願を見る',s:'受験生の出願',steps:[],go:'shutsuganAdmin'},
     {k:'gFin',ic:'🎓',t:'成績を最終決定する',s:'学院長・副学院長の認証',steps:[],go:'gradebook'},
-    {k:'cont',ic:'📌',t:'掲示板・学生に連絡',s:'掲示板に投稿／学生に課題・準備物',steps:p=>p[0]&&p[0].v==='stu'?['cwhat','grade','tcat']:me.role==='admin'?['cwhat','sbto']:['cwhat'],go:'home'}]};
+    {k:'cont',ic:'📌',t:'掲示板・学生に連絡',s:'掲示板に投稿／学生に課題・準備物',steps:p=>p[0]&&p[0].v==='stu'?['cwhat','grade','tcat']:['cwhat','sbto'],go:'home'}]};
 const WZQ={course:'どの授業ですか？',grade:'何年生ですか？',who:'だれですか？',sbto:'だれに投稿しますか？',cwhat:'どちらに連絡しますか？',tcat:'何を知らせますか？'};
 const wzSteps=z=>typeof z.task.steps==='function'?z.task.steps(z.picks):z.task.steps;
 let WZLAST=null;try{WZLAST=JSON.parse(localStorage.getItem('gp-wz-last')||'null')}catch(e){}
@@ -833,8 +837,8 @@ async function wzOpts(step,z){
   if(step==='grade'){const gs=me.role==='admin'||z.task.k==='cont'?[1,2,3]:(me.grades||[]).map(Number);const all=z.task.go==='students'?[{v:'',t:'全学年',s:''}]:z.task.k==='cont'?[{v:'',t:'全学年',s:'学生全員'}]:[];return [...gs.map(g=>({v:String(g),t:g+'年生',s:''})),...all]}
   if(step==='who'){const g=Number(z.picks[z.picks.length-1].v);const ss=(await DB.list('students')).filter(s=>s.status==='在籍'&&Number(s.grade)===g).sort((a,b)=>a.id.localeCompare(b.id));
     return [{v:'',t:`${g}年生の全員を一覧で`,s:`${ss.length}名`,all:true},...ss.map(s=>({v:s.id,t:s.name,s:s.id}))]}
-  if(step==='sbto')return [{v:'everyone',t:'全員',s:'先生と専任・事務'},{v:'all',t:'全部の先生',s:'一斉配信'},{v:'grade1',t:'1年の先生',s:'一斉配信'},{v:'grade2',t:'2年の先生',s:'一斉配信'},{v:'grade3',t:'3年の先生',s:'一斉配信'}];
-  if(step==='cwhat')return [{v:'board',t:'職員の掲示板に投稿する',s:me.role==='admin'?'先生・専任・事務へ':'先生と専任・事務の全員へ'},{v:'stu',t:'学生に連絡する',s:'課題・授業の準備物・提出物など'}];
+  if(step==='sbto')return SMOPTS.map(([v,t])=>({v,t,s:v==='everyone'?'学院長・専任・先生・事務の全員':v.startsWith('grade')?'その学年の専任・担任・担当の先生':''}));
+  if(step==='cwhat')return [{v:'board',t:'職員の掲示板に投稿する',s:'全職員・学年団・学院長・事務へ'},{v:'stu',t:'学生に連絡する',s:'課題・授業の準備物・提出物など'}];
   if(step==='tcat')return TCATS.map(x=>({v:x,t:x,s:TCATD[x]||''}));
   return []}
 async function wzBlock(){const list=WZ[me.role];if(!list)return '';const z=st.wz;
@@ -856,7 +860,7 @@ function wzGo(z){const t=z.task;st.course=null;st.only='';st.cbsec=t.sec||'';
   WZLAST={role:me.role,label,k:t.k,picks:z.picks};try{localStorage.setItem('gp-wz-last',JSON.stringify(WZLAST))}catch(e){}
   st.wz=null;st.view=t.go;
   if(t.k==='cont'){const pk=z.picks;st.wcrumb=null;const sel=pk[0]&&pk[0].v==='stu'?'form[data-form=todo]':'.scompose';
-    if(sel==='.scompose'){st.sbPreset=me.role==='admin'?(pk[1]||{}).v||'everyone':'everyone';st.view='home'}
+    if(sel==='.scompose'){st.sbPreset=(pk[1]||{}).v||'everyone';st.view='home'}
     else{st.todoPre={scope:pk[1]&&pk[1].v?'grade':'all',grade:(pk[1]||{}).v||'',cat:(pk[2]||{}).v||''};st.view='todoAdmin';st.wcrumb={view:'todoAdmin',label}}
     render().then(()=>{const c=document.querySelector(sel);if(c){c.scrollIntoView({behavior:'smooth',block:'start'});c.querySelector('input[name=title]')?.focus({preventScroll:true})}});return}
   render()}
@@ -1270,13 +1274,12 @@ async function smsgBoard(){const [all,reads,hides]=await Promise.all([DB.list('s
         <p>${esc(m.body)}</p><div class="rd">${(m.rcpt||[]).map(u=>rd.has(u)?`<span>✅ ${esc(staffName(u))}（${esc(jpTime(rd.get(u)))}に既読）</span>`:`<span>⬜ ${esc(staffName(u))}（未読）</span>`).join('')}</div>
         <div class="actions"><button class="ghost" data-act="smsgdel" data-m="${esc(m.id)}">送信を取り消す（全員の掲示板から消す）</button></div></details>`};
   const list=tab==='in'?inbox:sent;const pre=st.sbPreset||'';st.sbPreset='';
-  const opts=me.role==='admin'?[['everyone','全員（先生と専任・事務）'],['all','全部の先生に一斉配信'],['grade1','1年の先生に一斉配信'],['grade2','2年の先生に一斉配信'],['grade3','3年の先生に一斉配信'],...STAFF.filter(x=>!x.admin).map(x=>['p_'+x.uid,x.name+'（1人だけ）'])]
-    :[['everyone','全員（先生と専任・事務）'],['admin','専任・事務'],...STAFF.filter(x=>!x.admin&&x.uid!==me.uid).map(x=>['p_'+x.uid,x.name])];
+  const opts=SMOPTS;
   return `<section class="card sboard" id="sboard" aria-label="職員の掲示板"><h3>📌 職員の掲示板 ${un?`<span class="badge warn">未読 ${un}件</span>`:''}</h3>
-    <p class="muted" style="font-size:14px;margin:0">専任・事務と先生のあいだの連絡です。学生・保証人には見えません。開くと「既読」になり、送った人に伝わります。</p>
+    <p class="muted" style="font-size:14px;margin:0">職員どうしの連絡です（全職員・学年団・学院長・事務）。学生・保証人には見えません。開くと「既読」になり、送った人に伝わります。</p>
     <div class="tabs" role="tablist"><button class="${tab==='in'?'':'ghost'}" data-act="sbtab" data-t="in" role="tab" aria-selected="${tab==='in'}">届いた連絡（${inbox.length}）</button><button class="${tab==='sent'?'':'ghost'}" data-act="sbtab" data-t="sent" role="tab" aria-selected="${tab==='sent'}">送った連絡（${sent.length}）</button></div>
     ${list.map(item).join('')||`<p class="muted">${tab==='in'?'届いた連絡はありません':'送った連絡はありません'}</p>`}
-    <details class="scompose" style="margin-top:12px" ${pre?'open':''}><summary><b>掲示板に投稿する・個別に連絡する</b></summary><form data-form="staffmsg" style="margin-top:10px">
+    <details class="scompose" style="margin-top:12px" ${pre?'open':''}><summary><b>掲示板に投稿する</b></summary><form data-form="staffmsg" style="margin-top:10px">
       <label>宛先<select name="to">${opts.map(([v,l])=>`<option value="${esc(v)}" ${v===pre?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
       <label>件名<input name="title" required maxlength="80"></label><label>本文<textarea name="body" rows="4" required></textarea></label>
       <label class="chk"><input type="checkbox" name="mail" checked> メールでも知らせる（メール通知を登録している人だけ。メールに本文は書きません）</label>
@@ -1392,9 +1395,8 @@ async function saveGrades(f,final){const cid=f.dataset.c;
   if(final)await DB.update('courses',cid,{gradesFinal:true})}
 
 const FORM={
-  async staffmsg(f,d){const v=d.to||'';const to=v==='all'||v==='admin'||v==='everyone'?v:v.startsWith('grade')?'grade':'person';const g=to==='grade'?Number(v.slice(5)):null,u=to==='person'?v.slice(2):'';
-    if(me.role!=='admin'&&(to==='all'||to==='grade'))throw new Error('一斉配信は、専任・事務からだけできます');
-    const rcpt=smsgRcpt(to,g,u).filter(x=>x!==me.uid);if(!rcpt.length)throw new Error('宛先の先生がいません');
+  async staffmsg(f,d){const v=d.to||'';const to=['all','admin','everyone','head','office'].includes(v)?v:v.startsWith('grade')?'grade':'person';const g=to==='grade'?Number(v.slice(5)):null,u=to==='person'?v.slice(2):'';
+    const rcpt=smsgRcpt(to,g,u).filter(x=>x!==me.uid);if(!rcpt.length)throw new Error('この宛先には、自分のほかにだれもいません');
     const o={from:me.uid,fromName:me.name,to,grade:g,toLabel:smsgTo(to,g,u),rcpt,at:new Date().toISOString(),title:d.title.trim(),body:d.body.trim()};
     const id=await DB.add('smsgs',o);let n=0;if(d.mail)n=await notify(rcpt.map(x=>[x,staffName(x)]),'staffmsg','職員の掲示板','【学院ポータル】職員の掲示板に新しい連絡があります');
     if(n)await DB.update('smsgs',id,{mails:n});st.sbTab='sent';return `掲示板に送りました（${rcpt.length}人）${mailNote(n)}`},
