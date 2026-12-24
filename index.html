@@ -814,8 +814,7 @@ const WZ={
     {k:'aRep',ic:'🙋',t:'欠席・遅刻を報告する',s:'授業のあとに',steps:['course'],go:'absent'},
     {k:'roster',ic:'📋',t:'授業ごとの出欠を見る',s:'担当の授業の出欠一覧',steps:['course'],go:'roster'},
     {k:'req',ic:'📮',t:'学生の届け出を見る',s:'欠席届・公欠など',steps:[],go:'requestAdmin'},
-    {k:'sbPost',ic:'📌',t:'掲示板に投稿する',s:'先生と専任・事務の全員に',steps:[],go:'home',sb:'everyone'},
-    {k:'sbOne',ic:'💬',t:'個別に連絡する',s:'専任・事務、ほかの先生1人に',steps:['sbwho'],go:'home',sb:true}],
+    {k:'cont',ic:'📌',t:'掲示板・学生に連絡',s:'掲示板に投稿／学生に課題・準備物',steps:p=>p[0]&&p[0].v==='stu'?['cwhat','grade','tcat']:me.role==='admin'?['cwhat','sbto']:['cwhat'],go:'home'}],
   admin:[
     {k:'aFix',ic:'✅',t:'出欠を確かめて確定する',s:'先生の報告を確認',steps:[],go:'absentCheck'},
     {k:'gSee',ic:'📊',t:'成績を見る',s:'学年ごと・1人ずつ',steps:['grade','who'],go:'classbook',sec:'grade'},
@@ -825,24 +824,25 @@ const WZ={
     {k:'req',ic:'📮',t:'届け出を見る',s:'欠席届・公欠など',steps:[],go:'requestAdmin'},
     {k:'app',ic:'📝',t:'WEB出願を見る',s:'受験生の出願',steps:[],go:'shutsuganAdmin'},
     {k:'gFin',ic:'🎓',t:'成績を最終決定する',s:'学院長・副学院長の認証',steps:[],go:'gradebook'},
-    {k:'sbPost',ic:'📌',t:'掲示板に投稿する',s:'全員・全部の先生・学年の先生に',steps:['sbto'],go:'home',sb:true},
-    {k:'sbOne',ic:'💬',t:'先生に個別に連絡する',s:'先生1人だけに',steps:['sbwho'],go:'home',sb:true}]};
-const WZQ={course:'どの授業ですか？',grade:'何年生ですか？',who:'だれですか？',sbto:'だれに投稿しますか？',sbwho:'だれに連絡しますか？'};
+    {k:'cont',ic:'📌',t:'掲示板・学生に連絡',s:'掲示板に投稿／学生に課題・準備物',steps:p=>p[0]&&p[0].v==='stu'?['cwhat','grade','tcat']:me.role==='admin'?['cwhat','sbto']:['cwhat'],go:'home'}]};
+const WZQ={course:'どの授業ですか？',grade:'何年生ですか？',who:'だれですか？',sbto:'だれに投稿しますか？',cwhat:'どちらに連絡しますか？',tcat:'何を知らせますか？'};
+const wzSteps=z=>typeof z.task.steps==='function'?z.task.steps(z.picks):z.task.steps;
 let WZLAST=null;try{WZLAST=JSON.parse(localStorage.getItem('gp-wz-last')||'null')}catch(e){}
 async function wzOpts(step,z){
   if(step==='course'){const cs=me.role==='admin'?await DB.list('courses'):await myCourses();return cs.map(c=>({v:c.id,t:c.name,s:c.teacher?c.teacher+'先生':''}))}
-  if(step==='grade'){const gs=me.role==='admin'?[1,2,3]:(me.grades||[]).map(Number);const all=z.task.go==='students'?[{v:'',t:'全学年',s:''}]:[];return [...gs.map(g=>({v:String(g),t:g+'年生',s:''})),...all]}
+  if(step==='grade'){const gs=me.role==='admin'||z.task.k==='cont'?[1,2,3]:(me.grades||[]).map(Number);const all=z.task.go==='students'?[{v:'',t:'全学年',s:''}]:z.task.k==='cont'?[{v:'',t:'全学年',s:'学生全員'}]:[];return [...gs.map(g=>({v:String(g),t:g+'年生',s:''})),...all]}
   if(step==='who'){const g=Number(z.picks[z.picks.length-1].v);const ss=(await DB.list('students')).filter(s=>s.status==='在籍'&&Number(s.grade)===g).sort((a,b)=>a.id.localeCompare(b.id));
     return [{v:'',t:`${g}年生の全員を一覧で`,s:`${ss.length}名`,all:true},...ss.map(s=>({v:s.id,t:s.name,s:s.id}))]}
   if(step==='sbto')return [{v:'everyone',t:'全員',s:'先生と専任・事務'},{v:'all',t:'全部の先生',s:'一斉配信'},{v:'grade1',t:'1年の先生',s:'一斉配信'},{v:'grade2',t:'2年の先生',s:'一斉配信'},{v:'grade3',t:'3年の先生',s:'一斉配信'}];
-  if(step==='sbwho')return [...(me.role==='admin'?[]:[{v:'admin',t:'専任・事務',s:''}]),...STAFF.filter(x=>!x.admin&&x.uid!==me.uid).map(x=>({v:'p_'+x.uid,t:x.name,s:(x.grades||[]).map(g=>g+'年').join('・')}))];
+  if(step==='cwhat')return [{v:'board',t:'職員の掲示板に投稿する',s:me.role==='admin'?'先生・専任・事務へ':'先生と専任・事務の全員へ'},{v:'stu',t:'学生に連絡する',s:'課題・授業の準備物・提出物など'}];
+  if(step==='tcat')return TCATS.map(x=>({v:x,t:x,s:TCATD[x]||''}));
   return []}
 async function wzBlock(){const list=WZ[me.role];if(!list)return '';const z=st.wz;
   const crumb=z?[z.task.t,...z.picks.map(p=>p.t)].join(' ＞ '):'';
   let body;
   if(!z){body=`<p class="wzq">何をしますか？</p>${WZLAST&&WZLAST.role===me.role?`<button class="wzlast" data-act="wzlast">↻ この前の続き：${esc(WZLAST.label)}</button>`:''}
     <div class="wzgrid">${list.map(x=>`<button class="wzbtn" data-act="wzt" data-k="${x.k}"><span class="wzic" aria-hidden="true">${x.ic}</span><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span></button>`).join('')}</div>`}
-  else{const step=z.task.steps[z.picks.length];const os=await wzOpts(step,z);
+  else{const step=wzSteps(z)[z.picks.length];const os=await wzOpts(step,z);
     const many=step==='who'&&os.length>9;
     body=`<p class="wzcrumb">${esc(crumb)}</p><p class="wzq">${WZQ[step]}</p>
     ${many?`<label class="wzfind">名前の一部で探す<input data-wzfind type="search" placeholder="例：山" autocomplete="off"></label>`:''}
@@ -851,11 +851,14 @@ async function wzBlock(){const list=WZ[me.role];if(!list)return '';const z=st.wz
     st.wzos=os}
   return `<section class="card wz" aria-label="やりたいことから選ぶ">${body}<p class="muted" style="font-size:13px;margin:12px 0 0">慣れている方は、メニューの「すべての機能」からも開けます。</p></section>`}
 function wzGo(z){const t=z.task;st.course=null;st.only='';st.cbsec=t.sec||'';
-  for(let i=0;i<z.picks.length;i++){const step=t.steps[i],v=z.picks[i].v;if(step==='course')st.course=v;if(step==='grade'){st.cbg=v;st.g=v}if(step==='who')st.only=v}
+  const stp=wzSteps(z);for(let i=0;i<z.picks.length;i++){const step=stp[i],v=z.picks[i].v;if(step==='course')st.course=v;if(step==='grade'){st.cbg=v;st.g=v}if(step==='who')st.only=v}
   const label=[t.t,...z.picks.map(p=>p.t)].join(' ＞ ');st.wcrumb={view:t.go,label};
   WZLAST={role:me.role,label,k:t.k,picks:z.picks};try{localStorage.setItem('gp-wz-last',JSON.stringify(WZLAST))}catch(e){}
   st.wz=null;st.view=t.go;
-  if(t.sb){st.sbPreset=t.sb===true?z.picks[z.picks.length-1].v:t.sb;st.wcrumb=null;render().then(()=>{const c=document.querySelector('.scompose');if(c){c.scrollIntoView({behavior:'smooth',block:'start'});c.querySelector('input[name=title]')?.focus({preventScroll:true})}});return}
+  if(t.k==='cont'){const pk=z.picks;st.wcrumb=null;const sel=pk[0]&&pk[0].v==='stu'?'form[data-form=todo]':'.scompose';
+    if(sel==='.scompose'){st.sbPreset=me.role==='admin'?(pk[1]||{}).v||'everyone':'everyone';st.view='home'}
+    else{st.todoPre={scope:pk[1]&&pk[1].v?'grade':'all',grade:(pk[1]||{}).v||'',cat:(pk[2]||{}).v||''};st.view='todoAdmin';st.wcrumb={view:'todoAdmin',label}}
+    render().then(()=>{const c=document.querySelector(sel);if(c){c.scrollIntoView({behavior:'smooth',block:'start'});c.querySelector('input[name=title]')?.focus({preventScroll:true})}});return}
   render()}
 
 // ===== 画面 =====
@@ -1096,30 +1099,34 @@ V.yearend=async()=>{const [ss,done,ps]=await Promise.all([DB.list('students'),DB
    <div class="card"><h3>先生・職員の交代の記録</h3>${hist('staff')}</div>`};
 
 // ===== やることリスト（実習の持ち物・提出物・宿題・長期休暇の課題）=====
-const TCATS=['実習の持ち物','提出物','宿題','長期休暇の課題','その他'];
+const TCATS=['授業の準備物','宿題・課題','提出物','実習の持ち物','長期休暇の課題','その他'];
+const TCATD={'授業の準備物':'○日の授業に持ってくるもの','宿題・課題':'授業の宿題・レポート','提出物':'書類・証明書など','実習の持ち物':'臨床実習・校内実習','長期休暇の課題':'夏休み・冬休み'};
+// ○日の授業（科目）の表示。授業の日・科目が入っていないときは空
+const lessonTxt=t=>t.lesson||t.course?`${t.lesson?Number(t.lesson.slice(5,7))+'/'+Number(t.lesson.slice(8))+'の授業':'授業'}${t.course?'（'+t.course+'）':''}`:'';
 const forStu=(t,s)=>t.scope==='all'||(t.scope==='grade'&&Number(t.grade)===Number(s.grade))||(t.scope==='person'&&t.studentId===s.id);
 async function myTodos(){const [ts,ck]=await Promise.all([DB.list('todos'),DB.list('todoChecks',{uid:me.uid})]);const me2={id:me.studentId,grade:myGrade()};
   return ts.filter(t=>forStu(t,me2)).map(t=>{const on=t.items.map((_,i)=>ck.some(c=>c.tid===t.id&&c.i===i&&c.on));return {...t,on,done:on.every(Boolean)}}).sort((a,b)=>Number(a.done)-Number(b.done)||String(a.due).localeCompare(String(b.due)))}
 const dueTxt=d=>{const days=Math.round((new Date(d+'T00:00')-new Date(today+'T00:00'))/864e5);return days<0?`<b class="warn">期限を${-days}日過ぎています</b>`:days===0?'<b class="warn">今日まで</b>':days<=3?`<b class="warn">あと${days}日</b>`:`あと${days}日`};
 V.todo=async()=>{const ts=await myTodos();
   return `<div class="card note"><h3>やることリスト</h3><p>先生や事務から届いた、実習の持ち物・提出物・宿題・長期休暇の課題です。済んだものにチェックを入れてください。チェックの状況は、送った先生・事務にも見えます。</p></div>
-  ${ts.map(t=>{const n=t.on.filter(Boolean).length;return `<article class="card todocard ${t.done?'done':''}"><div class="meta"><span class="badge">${esc(t.cat)}</span><span>期限 ${esc(t.due.slice(5).replace('-','/'))}・${t.done?'<b class="ok">完了</b>':dueTxt(t.due)}</span><span>${esc(t.from)}より</span></div><h3>${esc(t.title)}</h3>
+  ${ts.map(t=>{const n=t.on.filter(Boolean).length;return `<article class="card todocard ${t.done?'done':''}"><div class="meta"><span class="badge">${esc(t.cat)}</span>${lessonTxt(t)?`<span>${esc(lessonTxt(t))}</span>`:''}<span>期限 ${esc(t.due.slice(5).replace('-','/'))}・${t.done?'<b class="ok">完了</b>':dueTxt(t.due)}</span><span>${esc(t.from)}より</span></div><h3>${esc(t.title)}</h3>
     <div class="mrow"><div class="meter"><i style="width:${pct(n,t.items.length)}%"></i></div><span class="num">${n} / ${t.items.length}</span></div>
     ${t.items.map((x,i)=>`<label class="chk"><input type="checkbox" data-act="todochk" data-t="${esc(t.id)}" data-i="${i}" ${t.on[i]?'checked':''}> <span>${esc(x)}</span></label>`).join('')}
     ${t.memo?`<p class="muted" style="font-size:14px;margin-top:8px">${esc(t.memo)}</p>`:''}</article>`}).join('')||empty('いま、やることはありません')}`};
-V.todoAdmin=async()=>{const [ts,ss,ck]=await Promise.all([DB.list('todos'),DB.list('students'),DB.list('todoChecks')]);const act=ss.filter(s=>s.status==='在籍').sort((a,b)=>a.id.localeCompare(b.id));
+V.todoAdmin=async()=>{const [ts,ss,ck,cs]=await Promise.all([DB.list('todos'),DB.list('students'),DB.list('todoChecks'),me.role==='admin'?DB.list('courses'):myCourses()]);const pre=st.todoPre||{};st.todoPre=null;const act=ss.filter(s=>s.status==='在籍').sort((a,b)=>a.id.localeCompare(b.id));
   const sel=(name,opts,v)=>`<select name="${name}">${opts.map(([val,l])=>`<option value="${esc(val)}" ${String(val)===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
   const list=ts.sort((a,b)=>String(b.at).localeCompare(String(a.at))).map(t=>{const T=act.filter(s=>forStu(t,s));
     const doneBy=s=>t.items.every((_,i)=>ck.some(c=>c.uid===s.id&&c.tid===t.id&&c.i===i&&c.on));const fin=T.filter(doneBy),yet=T.filter(s=>!doneBy(s));
     const to=t.scope==='all'?'全員':t.scope==='grade'?esc(t.grade)+'年生':esc((ss.find(s=>s.id===t.studentId)||{}).name||t.studentId)+'さん';
-    return `<article class="card"><div class="meta"><span class="badge">${esc(t.cat)}</span><span>${to}あて・期限 ${esc(t.due)}・${esc(t.from)}</span></div><h3>${esc(t.title)}</h3>
+    return `<article class="card"><div class="meta"><span class="badge">${esc(t.cat)}</span><span>${to}あて・${lessonTxt(t)?esc(lessonTxt(t))+'・':''}期限 ${esc(t.due)}・${esc(t.from)}</span></div><h3>${esc(t.title)}</h3>
      <ul style="margin:4px 0 8px;padding-left:20px">${t.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
      <div class="mrow"><div class="meter"><i style="width:${pct(fin.length,T.length)}%"></i></div><span class="num">完了 ${fin.length} / ${T.length}名</span></div>
      ${yet.length?`<p class="muted" style="font-size:14px">まだの学生：${yet.map(s=>esc(s.grade+'年 '+s.name)).join('、')}</p>`:'<p class="ok" style="font-size:14px">全員が完了しました</p>'}</article>`}).join('');
   return `<div class="card note"><h3>課題・持ち物の配信</h3><p>実習の持ち物、提出物、宿題、夏休み・冬休みの課題などを、チェックリストにして学生に送ります。学生がチェックを入れると、ここで完了した人数と、まだの学生がわかります。</p></div>
   <form class="card" data-form="todo"><h3>リストを作って送る</h3>
-   <div class="grid2"><label>宛先${sel('scope',[['grade','学年'],['all','全員'],['person','個人']],'grade')}</label><label>学年（学年あてのとき）${sel('grade',[[1,'1年生'],[2,'2年生'],[3,'3年生']],2)}</label><label>学生（個人あてのとき）${sel('studentId',act.map(s=>[s.id,`${s.grade}年 ${s.name}`]),'S004')}</label></div>
-   <div class="grid2"><label>種類${sel('cat',TCATS.map(x=>[x,x]),'実習の持ち物')}</label><label>期限<input type="date" name="due" required value="${today}"></label></div>
+   <div class="grid2"><label>宛先${sel('scope',[['grade','学年'],['all','全員'],['person','個人']],pre.scope||'grade')}</label><label>学年（学年あてのとき）${sel('grade',[[1,'1年生'],[2,'2年生'],[3,'3年生']],pre.grade||2)}</label><label>学生（個人あてのとき）${sel('studentId',act.map(s=>[s.id,`${s.grade}年 ${s.name}`]),'S004')}</label></div>
+   <div class="grid2"><label>種類${sel('cat',TCATS.map(x=>[x,x]),pre.cat||'授業の準備物')}</label><label>期限<input type="date" name="due" required value="${today}"></label></div>
+   <div class="grid2"><label>何日の授業か（任意）<input type="date" name="lesson"></label><label>科目（任意）${sel('course',[['',''],...cs.map(c=>[c.name,c.name])],'')}</label></div>
    <label>件名<input name="title" required placeholder="例：夏休みの課題"></label>
    <label>やること（1行に1つ）<textarea name="items" rows="5" required placeholder="例：&#10;白衣（名札をつける）&#10;実習用シューズ"></textarea></label>
    <label>メモ（任意）<input name="memo" placeholder="例：前日に確認してください"></label><button>送る</button></form>
@@ -1417,10 +1424,10 @@ const FORM={
 const ACT={
   role(el){me=DEMO_USERS[el.dataset.r];st.view='home';st.course=null;render()},
   view(el){st.view=el.dataset.v;st.wcrumb=null;if(el.dataset.v==='classbook'){st.only='';st.cbsec=''}render()},
-  wzt(el){const t=(WZ[me.role]||[]).find(x=>x.k===el.dataset.k);if(!t)return;const z={task:t,picks:[]};if(!t.steps.length)return wzGo(z);st.wz=z;render()},
+  wzt(el){const t=(WZ[me.role]||[]).find(x=>x.k===el.dataset.k);if(!t)return;const z={task:t,picks:[]};if(!wzSteps(z).length)return wzGo(z);st.wz=z;render()},
   wzp(el){const z=st.wz;if(!z)return;const o=(st.wzos||[])[Number(el.dataset.i)];if(!o)return;z.picks.push({v:o.v,t:o.all?'全員':o.t});
-    if(z.task.steps[z.picks.length-1]==='who'&&o.all)z.picks[z.picks.length-1].v='';
-    if(z.picks.length>=z.task.steps.length)return wzGo(z);render()},
+    if(wzSteps(z)[z.picks.length-1]==='who'&&o.all)z.picks[z.picks.length-1].v='';
+    if(z.picks.length>=wzSteps(z).length)return wzGo(z);render()},
   wzback(){const z=st.wz;if(!z)return;if(z.picks.length)z.picks.pop();else st.wz=null;render()},
   wzreset(){st.wz=null;render()},
   wzlast(){if(!WZLAST)return;const t=(WZ[me.role]||[]).find(x=>x.k===WZLAST.k);if(!t)return;wzGo({task:t,picks:WZLAST.picks||[]})},
@@ -1482,7 +1489,7 @@ Object.assign(FORM,{
 });
 Object.assign(FORM,{
   async todo(f,d){const items=String(d.items).split(/\r?\n/).map(x=>x.replace(/^[・\-\s　]+/,'').trim()).filter(Boolean);if(!items.length)throw new Error('やることを1つ以上書いてください');
-    const o={scope:d.scope,cat:d.cat,title:d.title,due:d.due,items,memo:d.memo||'',from:me.name,date:today,at:new Date().toISOString()};if(d.scope==='grade')o.grade=Number(d.grade);if(d.scope==='person')o.studentId=d.studentId;
+    const o={scope:d.scope,cat:d.cat,title:d.title,due:d.due,items,memo:d.memo||'',from:me.name,date:today,at:new Date().toISOString()};if(d.lesson)o.lesson=d.lesson;if(d.course)o.course=d.course;if(d.scope==='grade')o.grade=Number(d.grade);if(d.scope==='person')o.studentId=d.studentId;
     await DB.add('todos',o);const ss=(await DB.list('students')).filter(s=>s.status==='在籍'&&forStu(o,{id:s.id,grade:s.grade}));
     const n=await notify(ss.map(s=>[s.id,s.name]),'todo','',`【学院ポータル】やることリストが届きました（${o.cat}）`);return `${ss.length}名に送りました`+mailNote(n)},
   async vaultopen(f,d){const s=await DB.get('students',f.dataset.s);if(!s)throw new Error('学生が見つかりません');
