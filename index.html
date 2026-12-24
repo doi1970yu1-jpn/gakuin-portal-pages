@@ -29,7 +29,7 @@ input:not([type=radio]):not([type=checkbox]),select,textarea{width:100%;min-heig
 <body>
 <style>
 header{background:linear-gradient(120deg,light-dark(#1557c4,#0d2554),light-dark(#2f86f0,#173d80));color:#fff;padding:16px max(5vw,16px) 0}
-.brand{display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;touch-action:manipulation}
 .pals{display:flex;flex:none}
 .pals img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:50%;padding:5px;box-shadow:0 0 0 3px rgb(255 255 255 / .35)}
 .pals img+img{margin-left:-10px;padding:8px}
@@ -260,8 +260,13 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 @keyframes mmSaru{from{transform:translateY(60vh)}70%{transform:translateY(-4vh)}to{transform:none}}
 @keyframes mmKiji{0%{transform:translate(-30vw,0)}30%{transform:translate(30vw,-4vh)}60%{transform:translate(70vw,3vh)}100%{transform:translate(120vw,-6vh)}}
 @keyframes mmFlap{to{transform:rotate(6deg) scaleY(.9)}}
-@keyframes mmSay{from{opacity:0;transform:translateX(-50%) scale(.6)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+@keyframes mmSay{from{opacity:0;transform:translateX(-50%) scale(.6)}to{opacity:1;transform:translateX(-50%) scale(1)}}@keyframes mmSay2{from{opacity:0;transform:translateX(-50%) scale(.6)}to{opacity:1;transform:translateX(-50%) scale(1)}}
 @keyframes mmFall{to{transform:translateY(120vh) rotate(360deg)}}
+#mmshow .solo{position:absolute;left:50%;bottom:8vh;width:min(94vw,560px,72vh);margin-left:calc(min(94vw,560px,72vh) / -2);animation:mmBig .9s cubic-bezier(.2,1.3,.4,1) .15s both}
+#mmshow .solo img{display:block;width:100%;height:auto;transform-origin:50% 100%;filter:drop-shadow(0 10px 14px rgb(0 0 0 / .2));animation:mmTilt 1.2s ease-in-out 1.1s 3 alternate}
+#mmshow.solo .say{top:12vh;animation-delay:.9s}#mmshow .say.sw{animation:mmSay2 .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes mmBig{from{transform:translateY(80vh) scale(.6)}to{transform:none}}
+@keyframes mmTilt{from{transform:rotate(-4deg)}to{transform:rotate(4deg) scale(1.02,.98)}}
 @media (prefers-reduced-motion:reduce){#mmshow,#mmshow *{animation:none!important;opacity:1!important}#mmshow .kiji,#mmshow .mmj,#mmshow .pc{display:none}}
 @media (prefers-reduced-motion:reduce){#fun .fm,#fun .fm img{animation:none!important}}
 @media print{#fun{display:none}}
@@ -729,20 +734,37 @@ function funFly(say){if(!kijiDay())return;const f=funMake('fly','kiji','',5600);
 function funPeek(img,text){funMake('peek',img,text,4300)}
 function funHop(text){funMake('hop','mm-jump',text,2900)}
 
-// ===== かくれたおまけ：もも丸か左上の学院のマークを5回つづけて押すと、もも丸となかまのアニメーションが5秒ほど流れる =====
-let MMTAP={n:0,t:0};
+// ===== かくれたおまけ：もも丸か左上の学院のマークを2回つづけて押すと、もも丸となかまの場面が5秒ほど流れる。場面は毎回ランダム（同じものが2回つづかない） =====
+let MMTAP={n:0,t:0},MMLAST='';
 const MMSAYBD=['もも丸、ブレイクダンス！','ヘッドスピン、決まった！','イエーイ！見てくれた？','目がまわった〜'];
 const MMSAY=['きょうも、いっしょにがんばろう！','いつも、ありがとう！','もも丸とゆかいななかまたち、参上！','いい一日になりますように！','見つけてくれて、ありがとう！'];
-function mmTap(){const t=Date.now();MMTAP.n=t-MMTAP.t<1600?MMTAP.n+1:1;MMTAP.t=t;if(MMTAP.n>=5){MMTAP.n=0;mmShow()}}
+// 1人だけ大きく出てしゃべる場面。say は［はじめのひとこと, つぎのひとこと］の組。
+const MMSOLO={
+  big:{img:'mm-walk',say:[['何か用？','……呼んだ？'],['呼んだ？','もも丸だよ〜'],['ん？','2回押したの、見てたよ'],['はーい！','なにかご用ですか〜？']]},
+  saru:{img:'saru',say:[['ぼく、サルに見える？','……よく岩って言われます'],['ぼく、サルに見える？','見えるよね。よかった'],['バナナより','もも派です']]},
+  dog:{img:'dog',say:[['ぼく、実はシェパードなんです','（ウソ）'],['ワン！','……今のは英語で「1」って意味です（ウソ）'],['しっぽ、ふりすぎて','ちょっと疲れた']]},
+  book:{img:'mm-book',say:[['いま国試の勉強中……','見に来てくれて、うれしい'],['あと1問だけ……','……もう1問だけ']]},
+  brush:{img:'mm-brush',say:[['歯みがき中だよ','シャカシャカ……'],['1本ずつ、ていねいに','歯ぐきもやさしくね']]},
+  swing:{img:'mm-swing',say:[['ホームラン！','……じゃなくて、歯ブラシです'],['えいっ！','歯垢、かっとばした！']]},
+  kiji:{img:'kiji',say:[['レアキャラのキジです','今日は、いいことありますよ']],day:true}
+};
+function mmTap(){const t=Date.now();MMTAP.n=t-MMTAP.t<800?MMTAP.n+1:1;MMTAP.t=t;if(MMTAP.n>=2){MMTAP.n=0;mmShow()}}
+function mmPick(){const ks=['std','bd',...Object.keys(MMSOLO).filter(k=>!MMSOLO[k].day||kijiDay())].filter(k=>k!==MMLAST);return pickOne(ks)}
 function mmShow(force){if(document.getElementById('mmshow'))return;document.querySelectorAll('#fun .fm').forEach(x=>x.remove());
-  const bd=force==='bd'?true:force==='std'?false:Math.random()<.5;const d=document.createElement('div');d.id='mmshow';if(bd)d.className='bd';d.setAttribute('role','img');d.setAttribute('aria-label','もも丸となかまたちのアニメーション');
-  const pcs=Array.from({length:18},(_,i)=>`<span class="pc" style="left:${Math.round(Math.random()*96)}%;animation-duration:${(2.2+Math.random()*2).toFixed(2)}s;animation-delay:${(2.3+Math.random()*1.6).toFixed(2)}s">${['🍑','🌸','✨','🍑','🦷'][i%5]}</span>`).join('');
-  d.innerHTML=`<div class="sun"></div><div class="gr"></div>${pcs}
+  const kind=force&&(force==='std'||force==='bd'||MMSOLO[force])?force:mmPick();MMLAST=kind;
+  const d=document.createElement('div');d.id='mmshow';d.setAttribute('role','img');d.setAttribute('aria-label','もも丸となかまたちのアニメーション');
+  const pcs=n=>Array.from({length:n},(_,i)=>`<span class="pc" style="left:${Math.round(Math.random()*96)}%;animation-duration:${(2.2+Math.random()*2).toFixed(2)}s;animation-delay:${(2.3+Math.random()*1.6).toFixed(2)}s">${['🍑','🌸','✨','🍑','🦷'][i%5]}</span>`).join('');
+  const hint='<p class="hint">押すと、もとの画面にもどります</p>';let two=null;
+  if(MMSOLO[kind]){const o=MMSOLO[kind];two=pickOne(o.say);d.className='solo';
+    d.innerHTML=`<div class="sun"></div><div class="gr"></div>${pcs(8)}<div class="solo"><img src="img/fun/${o.img}.png" alt=""></div><div class="say">${esc(two[0])}</div>${hint}`;}
+  else{const bd=kind==='bd';if(bd)d.className='bd';
+    d.innerHTML=`<div class="sun"></div><div class="gr"></div>${pcs(18)}
    <div class="ch saru"><img src="img/fun/saru.png" alt=""></div>${kijiDay()?'<div class="ch kiji"><img src="img/fun/kiji.png" alt=""></div>':''}<div class="ch dog"><img src="img/fun/dog.png" alt=""></div>
    <div class="ch mm"><img src="img/fun/mm-run.png" alt=""></div><div class="ch mmj"><img src="img/fun/mm-jump.png" alt=""></div>
-   ${bd?'<div class="lt l1"></div><div class="lt l2"></div><div class="floor"></div>':''}<div class="say">${esc(pickOne(bd?MMSAYBD:MMSAY))}</div><p class="hint">押すと、もとの画面にもどります</p>`;
+   ${bd?'<div class="lt l1"></div><div class="lt l2"></div><div class="floor"></div>':''}<div class="say">${esc(pickOne(bd?MMSAYBD:MMSAY))}</div>${hint}`;
+    const mm=d.querySelector('.mm');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(()=>{if(mm)mm.style.opacity='0'},bd?1500:2300);}
   document.body.append(d);
-  const mm=d.querySelector('.mm');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(()=>{if(mm)mm.style.opacity='0'},bd?1500:2300);
+  if(two)setTimeout(()=>{const b=d.querySelector('.say');if(b&&d.isConnected){b.textContent=two[1];b.classList.add('sw')}},2900);
   const end=()=>{d.remove();document.removeEventListener('keydown',key)};const key=e=>{if(e.key==='Escape')end()};
   d.addEventListener('click',end);document.addEventListener('keydown',key);setTimeout(end,5300)}
 document.addEventListener('click',e=>{if((e.target.closest('#fun .fm')&&!e.target.closest('[data-funoff]'))||e.target.closest('header .brand'))mmTap()},true);
