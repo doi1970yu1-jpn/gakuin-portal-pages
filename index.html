@@ -71,7 +71,8 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:700;font-size:15p
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 details.card summary{cursor:pointer;font-weight:700;display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:32px}
 details.card form{margin-top:16px}
-.rate{display:flex;gap:6px}.rate label{flex:1;margin:0}.rate input{position:absolute;opacity:0}
+.rate{display:flex;gap:6px}
+form[data-form=todo] .tfor{display:none}form[data-form=todo][data-scope=grade] .tfor[data-for=grade],form[data-form=todo][data-scope=person] .tfor[data-for=person],form[data-form=todo][data-scope=all] .tfor[data-for=all]{display:block}.rate label{flex:1;margin:0}.rate input{position:absolute;opacity:0}
 .rate span{display:block;text-align:center;padding:9px 0;border:1.5px solid var(--line);border-radius:10px;font-weight:700}
 .rate input:checked+span{background:var(--pri);border-color:var(--pri);color:light-dark(#fff,#062026)}
 .rate input:focus-visible+span{outline:3px solid var(--acc)}
@@ -1127,8 +1128,11 @@ V.todoAdmin=async()=>{const [ts,ss,ck,cs]=await Promise.all([DB.list('todos'),DB
      <div class="mrow"><div class="meter"><i style="width:${pct(fin.length,T.length)}%"></i></div><span class="num">完了 ${fin.length} / ${T.length}名</span></div>
      ${yet.length?`<p class="muted" style="font-size:14px">まだの学生：${yet.map(s=>esc(s.grade+'年 '+s.name)).join('、')}</p>`:'<p class="ok" style="font-size:14px">全員が完了しました</p>'}</article>`}).join('');
   return `<div class="card note"><h3>課題・持ち物の配信</h3><p>実習の持ち物、提出物、宿題、夏休み・冬休みの課題などを、チェックリストにして学生に送ります。学生がチェックを入れると、ここで完了した人数と、まだの学生がわかります。</p></div>
-  <form class="card" data-form="todo"><h3>リストを作って送る</h3>
-   <div class="grid2"><label>宛先${sel('scope',[['grade','学年'],['all','全員'],['person','個人']],pre.scope||'grade')}</label><label>学年（学年あてのとき）${sel('grade',[[1,'1年生'],[2,'2年生'],[3,'3年生']],pre.grade||2)}</label><label>学生（個人あてのとき）${sel('studentId',act.map(s=>[s.id,`${s.grade}年 ${s.name}`]),'S004')}</label></div>
+  <form class="card" data-form="todo" data-scope="${esc(pre.scope||'grade')}"><h3>リストを作って送る</h3>
+   <fieldset><legend>① だれに送りますか？</legend><div class="rate">${[['all','学生全員'],['grade','学年を選ぶ'],['person','1人を選ぶ']].map(([v,l])=>`<label><input type="radio" name="scope" value="${v}" ${(pre.scope||'grade')===v?'checked':''}><span>${l}</span></label>`).join('')}</div></fieldset>
+   <label class="tfor" data-for="grade">② 何年生ですか？${sel('grade',[[1,'1年生'],[2,'2年生'],[3,'3年生']],pre.grade||2)}</label>
+   <label class="tfor" data-for="person">② だれですか？${sel('studentId',act.map(s=>[s.id,`${s.grade}年 ${s.name}`]),'S004')}</label>
+   <p class="tfor muted" data-for="all" style="font-size:14px;margin:0 0 12px">在籍している学生全員（${act.length}名）に送ります。</p>
    <div class="grid2"><label>種類${sel('cat',TCATS.map(x=>[x,x]),pre.cat||'授業の準備物')}</label><label>期限<input type="date" name="due" required value="${today}"></label></div>
    <div class="grid2"><label>何日の授業か（任意）<input type="date" name="lesson"></label><label>科目（任意）${sel('course',[['',''],...cs.map(c=>[c.name,c.name])],'')}</label></div>
    <label>件名<input name="title" required placeholder="例：夏休みの課題"></label>
@@ -1792,6 +1796,7 @@ Object.assign(ACT,{pmaud(el){st.pmAud=el.dataset.a;render()},async mailoff(){awa
 document.addEventListener('toggle',e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||!d.matches('details.nitem')||!d.open||!me)return;const nid=d.dataset.nid;
   DB.set('noticeReads',me.uid+'_'+nid,{uid:me.uid,nid}).catch(()=>{});d.classList.remove('unread');d.querySelector('.dot')?.remove()},true);
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-act]');if(!el)return;try{await ACT[el.dataset.act](el)}catch(err){toast(err.message,true)}});
+document.addEventListener('change',e=>{const r=e.target.closest('form[data-form=todo] input[name=scope]');if(r)r.form.dataset.scope=r.value});
 document.addEventListener('input',e=>{const i=e.target.closest('input[data-wzfind]');if(!i)return;const q=i.value.trim();document.querySelectorAll('.wz .wzbtn[data-act=wzp]').forEach(b=>{b.hidden=!!q&&!b.classList.contains('wzall')&&!b.dataset.n.includes(q)})});
 document.addEventListener('change',e=>{const r=e.target.closest('input[data-absmemo]');if(!r)return;const m=r.form?.elements[r.dataset.absmemo];if(!m)return;m.value='';m.placeholder=ABSHINT[r.value]||'';m.disabled=r.value==='出席'});
 document.addEventListener('change',async e=>{const el=e.target.closest('[data-change]');if(!el)return;const k=el.dataset.change;
