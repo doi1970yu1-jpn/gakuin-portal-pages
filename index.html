@@ -838,7 +838,7 @@ async function wzOpts(step,z){
   if(step==='grade'){const gs=me.role==='admin'||z.task.k==='cont'?[1,2,3]:(me.grades||[]).map(Number);const all=z.task.go==='students'?[{v:'',t:'全学年',s:''}]:z.task.k==='cont'?[{v:'',t:'全学年',s:'学生全員'}]:[];return [...gs.map(g=>({v:String(g),t:g+'年生',s:''})),...all]}
   if(step==='who'){const g=Number(z.picks[z.picks.length-1].v);const ss=(await DB.list('students')).filter(s=>s.status==='在籍'&&Number(s.grade)===g).sort((a,b)=>a.id.localeCompare(b.id));
     return [{v:'',t:`${g}年生の全員を一覧で`,s:`${ss.length}名`,all:true},...ss.map(s=>({v:s.id,t:s.name,s:s.id}))]}
-  if(step==='sbto')return SMOPTS.map(([v,t])=>({v,t,s:v==='everyone'?'学院長・専任・先生・事務の全員':v.startsWith('grade')?'その学年の専任・担任・担当の先生':''}));
+  if(step==='sbto')return SMOPTS.map(([v,t])=>({v,t,s:v==='everyone'?'専任・学年団・事務の全員':v.startsWith('grade')?'その学年の専任・学年団':''}));
   if(step==='cwhat')return [{v:'board',t:'職員の掲示板に投稿する',s:'全職員・学年団・学院長・事務へ'},{v:'stu',t:'学生に連絡する',s:'課題・授業の準備物・提出物など'}];
   if(step==='tcat')return TCATS.map(x=>({v:x,t:x,s:TCATD[x]||''}));
   return []}
