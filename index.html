@@ -137,6 +137,7 @@ table.vac select.vs{min-width:96px;min-height:38px;padding:4px 8px;font-weight:7
 .safe{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .safe button:nth-child(n+2){background:var(--acc);color:#fff}
 .notices{border:2px solid var(--pri)}
+.snew{margin:8px 0 0}.snew button{min-height:40px;padding:4px 14px;border-radius:99px;border:0;background:light-dark(#fbe8e4,#3a1d17);color:var(--acc);font-weight:700;cursor:pointer}
 .sboard{border-top:6px solid #c08a4a;background:light-dark(#fffaf2,#1d1912)}
 .sboard>h3{display:flex;align-items:center;gap:8px;margin:0 0 4px}
 .sboard .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}.sboard .tabs button{min-height:38px;padding:4px 14px}
@@ -853,7 +854,9 @@ function wzGo(z){const t=z.task;st.course=null;st.only='';st.cbsec=t.sec||'';
 const V={
   async home(){const ps=(await DB.list('posts')).sort(byDate);const hi=me.role==='student'?`こんにちは、${esc(me.name)}さん`:me.role==='parent'?`こんにちは。${esc(me.childName)}さんの保証人の方`:me.role==='teacher'?`おつかれさまです、${esc(me.name)}`:`おつかれさまです、${esc(me.name)}さん`;
     const sub=me.role==='student'?'今日の授業と、学院からのお知らせをまとめています。':me.role==='parent'?'出席率と、学院からの連絡を確認できます。':'掲示板と、学生・保証人からの連絡をまとめています。';
-    const welcome=`<div class="card welcome"><img src="img/momomaru.png" alt="もも丸"><div><h2>${hi}</h2><p class="muted">${sub}</p></div></div>`;const top=(me.role==='student'||me.role==='parent'?await absBlock(me.studentId):'')+(me.role==='student'?await stuTop():me.role==='parent'?await parentTop():me.role==='admin'?await absWait()+await appWait()+await kenWait()+await qWait()+adminTop():'');
+    const nu=me.role==='teacher'||me.role==='admin'?await smsgUnread():0;
+    const nnew=nu?`<p class="snew"><button type="button" data-act="tosboard">📌 掲示板に新着が<b>${nu}件</b>あります</button></p>`:'';
+    const welcome=`<div class="card welcome"><img src="img/momomaru.png" alt="もも丸"><div><h2>${hi}</h2><p class="muted">${sub}</p>${nnew}</div></div>`;const top=(me.role==='student'||me.role==='parent'?await absBlock(me.studentId):'')+(me.role==='student'?await stuTop():me.role==='parent'?await parentTop():me.role==='admin'?await absWait()+await appWait()+await kenWait()+await qWait()+adminTop():'');
     const wz=me.role==='teacher'||me.role==='admin'?await wzBlock():'';
     const sb=me.role==='teacher'||me.role==='admin'?await smsgBoard():'';
     return `${welcome}${wz}${top}${sb}${me.role==='teacher'||me.role==='admin'?`<h3 class="sec">学院のお知らせ（学生・保証人も見られます）</h3><details class="card"><summary>お知らせを投稿する</summary><form data-form="post"><label>件名<input name="title" required></label><label>本文<textarea name="body" rows="3" required></textarea></label><button>投稿する</button></form></details>`:''}
@@ -1233,6 +1236,9 @@ V.sfiles=async()=>{const ss=(await DB.list('students')).sort((a,b)=>a.id.localeC
   return head+top+body};
 
 // ===== 職員の掲示板（画面）：届いた連絡／送った連絡。開くと既読になり、送った人には だれが いつ 読んだか が見える =====
+// 自分あての、まだ開いていない連絡の数（ホームのあいさつに出す）
+async function smsgUnread(){const [all,reads,hides]=await Promise.all([DB.list('smsgs'),DB.list('smsgReads',{uid:me.uid}),DB.list('smsgHide',{uid:me.uid})]);
+  const rd=new Set(reads.map(r=>r.mid)),hid=new Set(hides.map(h=>h.mid));return all.filter(m=>!m.deleted&&(m.rcpt||[]).includes(me.uid)&&!hid.has(m.id)&&!rd.has(m.id)).length}
 async function smsgBoard(){const [all,reads,hides]=await Promise.all([DB.list('smsgs'),DB.list('smsgReads'),DB.list('smsgHide',{uid:me.uid})]);
   const hid=new Set(hides.map(h=>h.mid)),live=all.filter(m=>!m.deleted).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
   const rdOf=m=>new Map(reads.filter(r=>r.mid===m.id).map(r=>[r.uid,r.at]));
@@ -1251,7 +1257,7 @@ async function smsgBoard(){const [all,reads,hides]=await Promise.all([DB.list('s
   const list=tab==='in'?inbox:sent;
   const opts=me.role==='admin'?[['all','全部の先生に一斉配信'],['grade1','1年の先生に一斉配信'],['grade2','2年の先生に一斉配信'],['grade3','3年の先生に一斉配信'],...STAFF.filter(x=>!x.admin).map(x=>['p_'+x.uid,x.name+'（1人だけ）'])]
     :[['admin','専任・事務'],...STAFF.filter(x=>!x.admin&&x.uid!==me.uid).map(x=>['p_'+x.uid,x.name])];
-  return `<section class="card sboard" aria-label="職員の掲示板"><h3>📌 職員の掲示板 ${un?`<span class="badge warn">未読 ${un}件</span>`:''}</h3>
+  return `<section class="card sboard" id="sboard" aria-label="職員の掲示板"><h3>📌 職員の掲示板 ${un?`<span class="badge warn">未読 ${un}件</span>`:''}</h3>
     <p class="muted" style="font-size:14px;margin:0">専任・事務と先生のあいだの連絡です。学生・保証人には見えません。開くと「既読」になり、送った人に伝わります。</p>
     <div class="tabs" role="tablist"><button class="${tab==='in'?'':'ghost'}" data-act="sbtab" data-t="in" role="tab" aria-selected="${tab==='in'}">届いた連絡（${inbox.length}）</button><button class="${tab==='sent'?'':'ghost'}" data-act="sbtab" data-t="sent" role="tab" aria-selected="${tab==='sent'}">送った連絡（${sent.length}）</button></div>
     ${list.map(item).join('')||`<p class="muted">${tab==='in'?'届いた連絡はありません':'送った連絡はありません'}</p>`}
@@ -1756,6 +1762,7 @@ V.timetable=async()=>{const cur=NOW.getMonth()+1;const mo=Number(st.tm)||([10,11
 // 職員の掲示板のボタンと、開いたら既読にする処理
 Object.assign(ACT,{
   sbtab(el){st.sbTab=el.dataset.t;render()},
+  async tosboard(){if(st.sbTab==='sent'){st.sbTab='in';await render()}document.getElementById('sboard')?.scrollIntoView({behavior:'smooth',block:'start'})},
   async smsghide(el){if(!confirm('この連絡を、自分の掲示板から消します。送った人や、ほかの先生の掲示板には残ります。よろしいですか？'))return;
     await DB.set('smsgHide',me.uid+'_'+el.dataset.m,{uid:me.uid,mid:el.dataset.m});toast('自分の掲示板から消しました');render()},
   async smsgdel(el){const m=await DB.get('smsgs',el.dataset.m);if(!m||m.from!==me.uid)throw new Error('自分が送った連絡だけ取り消せます');
