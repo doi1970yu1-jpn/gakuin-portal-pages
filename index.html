@@ -1147,7 +1147,22 @@ const arCan=()=>me.role==='admin'||!!me.head||!!me.vice;
 // ===== 管理人の画面（見本）=====
 // 本番：ポータル担当の先生と事務の責任者（1〜2人）だけが、開くたびに確認して入る。試作は、ログイン画面のいちばん下の小さな「管理人」から、ログインなしで見られる。
 // 見本のため、ここでの操作（止める・権限・点検中）は、この画面の中だけで、台帳には保存しない（st.sysX）。記録とバックアップの欄は、台帳を読むだけ。
-const SYSTABS=[['acct','1 アカウント'],['role','2 立場と権限'],['log','3 記録'],['backup','4 バックアップと保管'],['link','5 つながり'],['maint','6 点検・お知らせ']];
+const SYSTABS=[['acct','1 アカウント'],['role','2 立場と権限'],['log','3 記録'],['backup','4 バックアップと保管'],['link','5 つながり'],['maint','6 点検・お知らせ'],['kaishu','7 改修記録']];
+// 改修記録：docs/HANDOFF.md（作業のたびに上に1件ずつ足す記録）を読んで、1件1行で出す。別に書き写さないので、HANDOFF に足せばここにも出る
+let KAISHU=null;
+async function kaishuLoad(){if(KAISHU)return KAISHU;const r=await fetch('docs/HANDOFF.md',{cache:'no-store'});if(!r.ok)throw new Error('記録を読めませんでした');const md=await r.text();
+  KAISHU=md.split(/^## /m).slice(1).map(sec=>{const [h,...rest]=sec.split('\n');const m=h.match(/^(\d{4})-(\d{2})-(\d{2})(?:\s*以前)?\s*(?:（([^）]*)）)?\s*(.*)$/);if(!m)return null;
+    const who=m[4]||((m[5].match(/（([^）]*)）\s*$/)||[])[1]||'');const title=m[5].replace(/（[^）]*）\s*$/,'').trim();
+    const area=/国試クイズ|クイズ/.test(title)?'国試クイズ':/ホームページ|HP|\/hp\//.test(title)?'ホームページ':/WEB出願|見学|同窓/.test(title)?'出願・同窓生':/ポータル|掲示板|もも丸|キジ|時間割/.test(title)?'学院ポータル':'そのほか';
+    return {date:`${m[1]}-${m[2]}-${m[3]}`,who,title,area,body:rest.join('\n').trim()}}).filter(Boolean);return KAISHU}
+async function kaishuView(){let xs;try{xs=await kaishuLoad()}catch(e){return `<div class="card"><h3>7 改修記録</h3><p class="warn">${esc(e.message)}。通信を確かめて、もう一度開いてください。</p></div>`}
+  const a=st.ksA||'',q=(st.ksQ||'').trim();const areas=['学院ポータル','国試クイズ','ホームページ','出願・同窓生','そのほか'];
+  const ys=xs.filter(x=>(!a||x.area===a)&&(!q||(x.title+x.body).includes(q)));const days=[...new Set(ys.map(x=>x.date))];
+  const md=t=>esc(t).replace(/^\s*- /gm,'・').replace(/`([^`]+)`/g,'$1').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+  return `<div class="card"><h3>7 改修記録</h3><p class="muted" style="font-size:14px">ポータル・国試クイズ・ホームページなどを直した記録です（新しい順・全${xs.length}件）。もとの記録は、リポジトリの <b>docs/HANDOFF.md</b> にあり、直すたびに1件ずつ足しています。行を押すと、くわしい内容が出ます。</p>
+   <div class="grid2"><label>どこの改修<select data-act-change="ksA"><option value="">すべて</option>${areas.map(x=>`<option ${x===a?'selected':''}>${x}</option>`).join('')}</select></label><label>ことばでさがす<input data-act-input="ksQ" value="${esc(q)}" placeholder="例：再試験、掲示板"></label></div>
+   <p style="font-size:14px;margin:6px 0">${ys.length}件</p>
+   ${days.map(d=>{const [y,m,dd]=d.split('-').map(Number);const wd='日月火水木金土'[new Date(y,m-1,dd).getDay()];return `<h4 style="margin:14px 0 4px">${m}月${dd}日（${wd}）</h4>${ys.filter(x=>x.date===d).map(x=>`<details class="smsg"><summary><span class="stitle">${esc(x.title)}</span><span class="smeta">${esc(x.area)}${x.who?'・'+esc(x.who):''}</span></summary><div style="font-size:14px">${md(x.body)}</div></details>`).join('')}`}).join('')||'<p class="muted">あてはまる記録はありません。</p>'}</div>`}
 V.sysadmin=async()=>{const t=st.sysT||'acct';const X=st.sysX=st.sysX||{stop:{},lock:{S005:true},code:{},role:{},maint:false,msg:'ただいま点検中です。12時ごろに使えるようになります。'};
   const tabs=`<div class="systabs" role="tablist">${SYSTABS.map(([k,l])=>`<button class="${t===k?'':'ghost'}" data-act="systab" data-t="${k}" role="tab" aria-selected="${t===k}">${l}</button>`).join('')}</div>`;
   const head=`<div class="card note"><div class="head"><h3>🔧 管理人の画面（見本）</h3><button class="ghost" data-act="sysclose">ログイン画面にもどる</button></div>
@@ -1180,6 +1195,7 @@ V.sysadmin=async()=>{const t=st.sysT||'acct';const X=st.sysX=st.sysX||{stop:{},l
      ${row('公式LINE（リッチメニュー）',false,'教職員用・生徒用に分ける。卒業したら同窓生用に切りかえる（計画表）。鍵はリポジトリに入れず、外の場所に置く。')}
      ${row('GAS（Google Apps Script）',false,'メールの通知、共有ドライブへの控え、LINE の切りかえに使う予定。')}
      ${row('Google の共有ドライブ',false,'卒業生の記録の控え（B）を入れる場所。')}</tbody></table></div></div>`}
+  else if(t==='kaishu'){body=await kaishuView()}
   else{body=`<div class="card"><h3>6 点検・お知らせ</h3><p class="muted" style="font-size:14px">点検や不具合でポータルを止めるときに、全員の画面のいちばん上に出す表示です。</p>
      <label>表示する文<input value="${esc(X.msg)}" data-act-input="sysmsg"></label>
      <div class="actions"><button data-act="sysdo" data-k="maint">${X.maint?'「点検中」の表示をやめる':'「点検中」の表示を出す（見本）'}</button></div>
@@ -2047,6 +2063,7 @@ document.addEventListener('input',e=>{const x=e.target.closest('form[data-form=g
   const pp=f.querySelector(`select.pass[name="${sid}__p"]`);if(pp)pp.options[0].text=`（点数から：${i.value===''?'未入力':best>=60?'合格':'不合格'}）`});
 document.addEventListener('change',e=>{const x=e.target.closest('[data-act-change=sysrole]');if(x&&st.sysX){st.sysX.role[x.dataset.u]=x.value;toast(`${staffName(x.dataset.u)}：${x.value}にしました（見本）`)}});
 document.addEventListener('input',e=>{const x=e.target.closest('[data-act-input=sysmsg]');if(x&&st.sysX)st.sysX.msg=x.value});
+document.addEventListener('change',e=>{const a=e.target.closest('[data-act-change=ksA]');if(a){st.ksA=a.value;render()}const q=e.target.closest('[data-act-input=ksQ]');if(q){st.ksQ=q.value;render().then(()=>{const i=document.querySelector('[data-act-input=ksQ]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}})}});
 document.addEventListener('change',e=>{const r=e.target.closest('form[data-form=todo] input[name=scope]');if(r)r.form.dataset.scope=r.value;
   const kd=e.target.closest('form[data-form=staffmsg] input[name=kind]');if(kd)kd.form.dataset.kind=kd.value;
   const c=e.target.closest('form[data-form=staffmsg] input[name=to]');if(c){destFix(c.form);const f=c.form,ks=[...f.querySelectorAll('input[name=to]:checked')].map(x=>x.value),m=smsgMulti(ks),n=m.rcpt.filter(x=>x!==me.uid).length;
