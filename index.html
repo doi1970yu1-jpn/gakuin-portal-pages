@@ -391,7 +391,7 @@ function seed(){
     notices:[{id:'N1',scope:'all',type:'連絡',level:'重要',title:'警報が出たときの休校の決め方',body:'午前7時の時点で、岡山市に「暴風」「大雨」「大雪」などの警報が出ている場合は、午前の授業を休みとします。決まったことは、このページのいちばん上でお知らせします。',date:'2026-12-01',time:'9:00',at:'2026-12-01T00:00:00Z',from:'事務局'},
              {id:'N2',scope:'grade',grade:2,type:'連絡',level:'通常',title:'12/18 全国模試の教室',body:'2年生の全国模試は、501教室で行います。8:50までに着席してください。',date:'2026-12-09',time:'16:30',at:'2026-12-09T07:30:00Z',from:'事務局'},
              {id:'N3',scope:'person',studentId:'S004',type:'呼び出し',level:'重要',title:'事務室へお越しください',body:'奨学金の継続手続きの書類について、確認したいことがあります。12/11（金）までの昼休みに、事務室へ来てください。',date:'2026-12-10',time:'8:40',at:'2026-12-09T23:40:00Z',from:'事務局'}],
-    noticeReads:[],safetyAns:[],mailSettings:SMSG_MAIL.map(([uid,email])=>({id:uid,uid,role:'teacher',name:staffName(uid),email,kinds:['staffmsg']})),mailLog:[],todoChecks:[],yearSteps:[],
+    noticeReads:[],safetyAns:[],mailSettings:SMSG_MAIL.map(([uid,email])=>({id:uid,uid,role:'teacher',name:staffName(uid),email,kinds:['staffmsg']})),mailLog:[],todoChecks:[],yearSteps:[],gradArchives:[],archiveLog:[],
     personnel:[{id:'PS1',kind:'staff',type:'着任',name:'森本 先生',target:'口腔衛生学の担当',date:'2026-04-01',memo:'前任の先生の退任による',by:'事務局 岡田',at:'2026-03-25T01:00:00Z'},
                {id:'PS2',kind:'student',type:'休学',name:'3年 学生A',target:'',date:'2026-10-01',memo:'体調のため。2027年4月に復学の予定',by:'事務局 岡田',at:'2026-09-28T01:00:00Z'}],
     todos:[{id:'TD1',scope:'grade',grade:2,cat:'実習の持ち物',title:'臨床実習（12/15〜）の持ち物',due:'2026-12-14',items:['白衣（名札をつける）','実習用シューズ','実習ノート・筆記用具（黒のボールペン）','マスク・キャップの予備','健康観察表（記入して持参）'],memo:'忘れ物があると実習に入れないことがあります。前日に確認してください。',from:'担任 佐藤',date:'2026-12-09',at:'2026-12-09T03:00:00Z'},
@@ -524,7 +524,7 @@ const DEMO_USERS={student:{uid:'S004',role:'student',name:'井上 結衣',studen
 const NAV={parent:[['home','ホーム'],['record','出欠'],['pmsg','学院とのやりとり'],['timetable','時間割・行事'],['syllabus','シラバス'],['guide','学院案内'],['mailset','メール通知']],
   student:[['home','ホーム'],['menu','すべての機能'],['timetable','時間割'],['record','出欠・成績'],['request','届け出'],['vaccine','予防接種'],['syllabus','シラバス'],['jobs','求人検索'],['eval','授業評価'],['voice','意見箱'],['consult','相談窓口'],['smsg','学院とのやりとり'],['todo','やることリスト'],['guide','学院案内'],['mailset','メール通知']],
   teacher:[['home','掲示板'],['todoAdmin','課題・持ち物'],['menu','すべての機能'],['guide','学院案内'],['timetable','時間割'],['absent','欠席・遅刻の報告'],['roster','出欠一覧'],['grades','試験の結果・最終合格'],['stulist','学生ごとの試験・出欠'],['eligible','受験資格・進級の判定（専任）'],['classbook','1〜3年の成績・出欠'],['requestAdmin','届け出'],['syllabus','シラバス'],['evalres','授業評価の結果']],
-  admin:[['home','掲示板'],['shutsuganAdmin','WEB出願'],['kengakuAdmin','見学の申込'],['contactAdmin','資料請求・問い合わせ'],['hpNewsAdmin','HPのお知らせ'],['yearend','年度替わり・人事'],['notice','学院からの連絡'],['pmsgAdmin','保証人・学生との連絡'],['todoAdmin','課題・持ち物'],['gradebook','成績一覧'],['stulist','学生ごとの試験・出欠'],['sfiles','学生の記録・保管庫'],['mailset','メール通知'],['menu','すべての機能'],['guide','学院案内'],['students','学籍管理'],['absentCheck','出欠の確認'],['absent','欠席・遅刻の報告'],['alerts','欠席の警告'],['eligible','受験資格・進級'],['classbook','学年ごとの成績・出欠'],['requestAdmin','届け出'],['vaccineAdmin','予防接種'],['voiceAdmin','意見箱の管理'],['consultAdmin','相談の受付'],['timetable','時間割']]};
+  admin:[['home','掲示板'],['shutsuganAdmin','WEB出願'],['kengakuAdmin','見学の申込'],['contactAdmin','資料請求・問い合わせ'],['hpNewsAdmin','HPのお知らせ'],['yearend','年度替わり・人事'],['gradArchive','卒業生の記録の保管'],['notice','学院からの連絡'],['pmsgAdmin','保証人・学生との連絡'],['todoAdmin','課題・持ち物'],['gradebook','成績一覧'],['stulist','学生ごとの試験・出欠'],['sfiles','学生の記録・保管庫'],['mailset','メール通知'],['menu','すべての機能'],['guide','学院案内'],['students','学籍管理'],['absentCheck','出欠の確認'],['absent','欠席・遅刻の報告'],['alerts','欠席の警告'],['eligible','受験資格・進級'],['classbook','学年ごとの成績・出欠'],['requestAdmin','届け出'],['vaccineAdmin','予防接種'],['voiceAdmin','意見箱の管理'],['consultAdmin','相談の受付'],['timetable','時間割']]};
 // どの立場でも開ける画面（見本の画面は SAMPLES 側で別に許可）
 const OPEN=['menu','timetable','syllabus','jobs','guide','mailset'];
 
@@ -1107,12 +1107,51 @@ const adminTop=()=>`<div class="card flag"><div class="meta"><span class="badge 
   <button data-act="view" data-v="yearend">手続きを開く</button></div>`;
 const YSTEPS=[
   ['進級・卒業の判定を入れる','判定会議の結果（進級・卒業・留年）を入れます。修得単位と出席時数から、判定の案を自動で出します。'],
-  ['3年生を卒業にし、卒業生管理へ移す','卒業生は、本人の同意のうえで、連絡先と勤務先を卒業生管理に引き継ぎます。'],
+  ['3年生を卒業にし、卒業生管理へ移す','卒業生は、本人の同意のうえで、連絡先と勤務先を卒業生管理に引き継ぎます。あわせて、全成績・出欠などの記録を1人ずつまとめて保管します（A：Supabaseの非公開の保管場所、B：学院のGoogleの共有ドライブ）。'],
   ['1・2年生の学年を1つ上げる','留年・休学の人は、学年を上げずに残します。'],
   ['合格者を新入生として登録する','入試管理の合格者に、学籍番号を振って学籍に入れます。保証人のIDも、学籍番号で作ります。'],
   ['新しい年度の時間割と担任を決める','クラス担任・担当科目・時間割を、新しい年度に切り替えます。'],
   ['卒業・退学した人のログインを止める','学生と保証人の両方を止めます。記録は消さずに、決められた年数のあいだ残します。']];
 const YTYPES={student:['入学','退学','休学','復学','留年','転入','除籍'],staff:['着任','退任','担任の交代','担当科目の交代','役職の変更']};
+// ===== 卒業生の記録の保管（事務）=====
+// 卒業のとき、1人ずつ全成績・出欠・受験資格・入試の記録・前の学年の記録・賞罰を1つにまとめる（gradArchives）。
+// A：Supabase の非公開の保管場所（本番は事務・学院長・副学院長だけが読める RLS を付けてから）。B：年1回、学院の Google の共有ドライブに控えのファイルを入れる。
+// 試作は架空のデータだけ。本物の記録を入れるのは、見られる範囲の設定を整え、土居先生が確認してから。
+const GRAD_FY=2026;
+async function archiveGrads(){const [ss,cs,gr,att,el]=await Promise.all([DB.list('students'),DB.list('courses'),DB.list('grades'),DB.list('attendance'),DB.list('eligibility')]);
+  const gs=ss.filter(s=>s.status==='在籍'&&Number(s.grade)===3);const now=new Date().toISOString();
+  for(const s of gs){const cur=cs.map(c=>{const g=gr.find(r=>r.studentId===s.id&&r.courseId===c.id),E=eligOf(s.id,c.id,att,el);
+      return {course:c.name,teacher:c.teacher,p:E.x.p,t:E.x.t,elig:E.ok,why:E.why,score:g?g.score:'',retake:g?g.retake??'':'',pass:E.ok?passOf(g):'不合格'}});
+    await DB.set('gradArchives',`G${GRAD_FY}_${s.id}`,{fy:GRAD_FY,sid:s.id,name:s.name,admit:s.admit,at:now,by:me.name,
+      record:{nyushi:nyOf(s),shobatsu:sbOf(s),hist:histOf(s),cur,attAll:rateOf(att.filter(a=>a.studentId===s.id))},savedA:now,savedB:''})}
+  return gs.length}
+// 開けるのは、事務・学院長・副学院長（head・vice は、学院長・副学院長のログインを作ったときの印）
+const arCan=()=>me.role==='admin'||!!me.head||!!me.vice;
+V.gradArchive=async()=>{if(!arCan())return empty('この画面は、事務・学院長・副学院長だけが開けます');
+  const [xs,log]=await Promise.all([DB.list('gradArchives'),DB.list('archiveLog')]);const fys=[...new Set(xs.map(x=>x.fy))].sort((a,b)=>b-a);
+  const head=`<div class="card note"><h3>卒業生の記録の保管</h3><p style="margin:0 0 6px">卒業のときに、1人ずつ<b>全成績（本試験・再試験・最終合格）・出欠・受験資格・入試の記録・前の学年の記録・賞罰</b>をまとめ、2か所に保管します。</p>
+   <ul style="margin:0;padding-left:20px;font-size:15px"><li><b>A：Supabase の非公開の保管場所</b>（ふだん使う場所。見られるのは事務・学院長・副学院長だけ。毎日の自動バックアップ）</li>
+   <li><b>B：学院の Google の共有ドライブ</b>（年に1回、卒業年度ごとに控えのファイルを入れる。共有の相手は事務・学院長・副学院長だけ）</li></ul>
+   <p class="warn" style="font-size:14px;margin:8px 0 0">見本の画面です。記録はすべて架空です。本物の記録を入れるのは、見られる範囲の設定を整え、土居先生が確認してからです。保管の年数は、学院の決まりに合わせて決めます。</p></div>`;
+  if(!xs.length)return head+`<div class="card"><p>まだ保管した記録はありません。「年度替わり・人事」の「3年生を卒業にし、卒業生管理へ移す」を済みにすると、ここにまとめて保管されます。</p><button data-act="view" data-v="yearend">年度替わり・人事を開く</button></div>`;
+  const one=st.arOpen&&xs.find(x=>x.id===st.arOpen);
+  const detail=x=>{const r=x.record||{};const ny=r.nyushi||{};
+    return `<div class="card" id="ardetail"><div class="head"><h3>${esc(x.name)}さん（${esc(x.fy)}年度 卒業・学籍番号 ${esc(x.sid)}）</h3><button class="ghost" data-act="arclose">閉じる</button></div>
+     <p class="muted" style="font-size:14px">${esc(jpTime(x.at))}に${esc(x.by)}がまとめました。入学 ${esc(x.admit)}年度・入試：${esc(ny.type||'—')}（${esc(ny.school||'—')}）。全体の出席率 ${esc((r.attAll||{}).r??'—')}%。</p>
+     <h4>3年次の成績・出欠</h4><div class="scroll"><table class="stack"><thead><tr><th>科目</th><th>出席</th><th>受験資格</th><th>本試験</th><th>再試験</th><th>最終合格</th></tr></thead><tbody>
+     ${(r.cur||[]).map(c=>`<tr><td>${esc(c.course)}<div class="muted" style="font-size:12px">${esc(c.teacher)}</div></td><td class="num">${c.p} / ${c.t}回</td><td>${c.elig?'○':`<span class="warn">×</span> <span style="font-size:12px">${esc(c.why.join('・'))}</span>`}</td><td class="num">${c.score!==''?esc(c.score)+'点':'—'}</td><td class="num">${c.retake!==''?esc(c.retake)+'点':'—'}</td><td>${passTag(c.pass)}</td></tr>`).join('')}</tbody></table></div>
+     ${(r.hist||[]).map(h=>`<h4>${h.year}年次（${h.fy}年度）</h4><p style="font-size:14px;margin:0">${h.scores.map(([c,v])=>`${esc(c)} ${v}点`).join('・')}　出席率 ${h.att}%${h.clinic?`<br>臨床実習：${esc(h.clinic.where)}（${esc(h.clinic.term)}・評価 ${esc(h.clinic.eval)}）`:''}</p>`).join('')}
+     <h4>賞罰</h4><p style="font-size:14px;margin:0">${(r.shobatsu||[]).map(b=>`${esc(b.date)} ${esc(b.kind)}：${esc(b.body)}`).join('<br>')||'なし'}</p></div>`};
+  const groups=fys.map(fy=>{const ys=xs.filter(x=>x.fy===fy).sort((a,b)=>a.sid.localeCompare(b.sid));const a=ys.every(x=>x.savedA),bAt=ys.every(x=>x.savedB)?ys[0].savedB:'';
+    return `<div class="card"><h3>${fy}年度 卒業生（${ys.length}名）</h3>
+     <p style="margin:4px 0">${a?`<span class="ygood">A 保管済み</span> <span class="muted" style="font-size:13px">${esc(jpTime(ys[0].savedA))}・Supabase の非公開の保管場所</span>`:'<span class="ybad">A まだ</span>'}</p>
+     <p style="margin:4px 0">${bAt?`<span class="ygood">B 控え済み</span> <span class="muted" style="font-size:13px">${esc(jpTime(bAt))}・学院の Google の共有ドライブ</span>`:'<span class="ybad">B まだ</span> <span class="warn" style="font-size:13px">Google の共有ドライブに、控えをまだ入れていません</span>'}</p>
+     <div class="actions"><button ${bAt?'class="ghost"':''} data-act="arbackup" data-fy="${fy}">${bAt?'控えのファイルをもう一度作る':'Google の共有ドライブ用の控えを作る'}（見本）</button></div>
+     <p class="muted" style="font-size:13px;margin:0">ボタンを押すと、この年度の卒業生全員の記録を1つのファイル（graduates_年度_sample.json）にして、このパソコンに保存します。そのファイルを、学院の共有ドライブの「卒業生の記録」フォルダに入れてください（本番では、ここから直接入れる形にできます）。</p>
+     <div class="scroll"><table class="stack"><thead><tr><th>学籍番号</th><th>氏名</th><th>入学</th><th>まとめた日</th><th></th></tr></thead><tbody>${ys.map(x=>`<tr><td class="num">${esc(x.sid)}</td><td>${esc(x.name)}</td><td class="num">${esc(x.admit)}年度</td><td>${esc(jpTime(x.at))}</td><td><button class="ghost" style="min-height:34px;padding:0 10px;font-size:13px" data-act="aropen" data-id="${esc(x.id)}">開く</button></td></tr>`).join('')}</tbody></table></div></div>`}).join('');
+  const lg=log.sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,10);
+  return head+(one?detail(one):'')+groups+`<div class="card"><h3>開いた・控えを作った記録</h3>${lg.length?`<ul style="margin:0;padding-left:20px;font-size:14px">${lg.map(l=>`<li>${esc(jpTime(l.at))}　${esc(l.by)}：${esc(l.what)}</li>`).join('')}</ul>`:'<p class="muted">まだありません</p>'}</div>`};
+
 V.yearend=async()=>{const [ss,done,ps]=await Promise.all([DB.list('students'),DB.list('yearSteps'),DB.list('personnel')]);const tab=st.ye||'year';
   const act=ss.filter(s=>s.status==='在籍');const g=n=>act.filter(s=>Number(s.grade)===n).length;const out=ss.filter(s=>['卒業','退学'].includes(s.status)).length;
   const cnt=[`1年 ${g(1)}名・2年 ${g(2)}名・3年 ${g(3)}名（在籍）`,`3年生 ${g(3)}名`,`1年 ${g(1)}名・2年 ${g(2)}名`,'合格者 3名（架空）',`担任 3クラス・担当 ${(await DB.list('courses')).length}科目`,`卒業・退学 ${out+g(3)}名とその保証人`];
@@ -1597,10 +1636,22 @@ Object.assign(FORM,{
 });
 Object.assign(ACT,{
   yetab(el){st.ye=el.dataset.t;render()},
+  async aropen(el){if(!arCan())throw new Error('事務・学院長・副学院長だけが開けます');const x=await DB.get('gradArchives',el.dataset.id);if(!x)return;
+    const a=await askOK({title:'卒業生の記録を開きます',lead:`<b>${esc(x.name)}</b>さん（${esc(x.fy)}年度 卒業）。開いた人と日時を記録に残します。`,btn:'開く'});if(!a)return;
+    await DB.add('archiveLog',{at:new Date().toISOString(),by:me.name,what:`${x.name}さんの記録を開いた`});st.arOpen=x.id;await render();document.getElementById('ardetail')?.scrollIntoView({behavior:'smooth',block:'start'})},
+  arclose(){st.arOpen=null;render()},
+  async arbackup(el){if(!arCan())throw new Error('事務・学院長・副学院長だけが使えます');const fy=Number(el.dataset.fy);const xs=(await DB.list('gradArchives')).filter(x=>x.fy===fy);
+    const a=await askOK({title:`${fy}年度 卒業生の記録の控えを作ります`,lead:`${xs.length}名分の記録を1つのファイルにします。できたファイルは、学院の Google の共有ドライブ「卒業生の記録」フォルダに入れてください。`,items:['共有の相手は、事務・学院長・副学院長だけにする','ファイルをメールやLINEで送らない','見本のため、中身はすべて架空です'],btn:'控えを作る'});if(!a)return;
+    const blob=new Blob([JSON.stringify({kind:'卒業生の記録（見本・架空）',fy,made:new Date().toISOString(),by:me.name,students:xs.map(({id,...x})=>x)},null,2)],{type:'application/json'});
+    const u=URL.createObjectURL(blob),lk=document.createElement('a');lk.href=u;lk.download=`graduates_${fy}_sample.json`;document.body.append(lk);lk.click();lk.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+    const now=new Date().toISOString();for(const x of xs)await DB.update('gradArchives',x.id,{savedB:now});
+    await DB.add('archiveLog',{at:now,by:me.name,what:`${fy}年度 卒業生 ${xs.length}名の控えを作った（Google の共有ドライブ用）`});toast('控えのファイルを作りました。共有ドライブに入れてください');render()},
   async yestep(el){const n=Number(el.dataset.n);const [t]=YSTEPS[n-1];
     if(n===1){const a=await askOK({title:`「${t}」を進めます`,lead:'見本のため、実際の学籍は変わりません。',need:true,btn:'認証して進める'});if(!a)return;await logAppr('進級の決定','年度の切り替え：'+t,a)}
     else if(!confirm(`「${t}」を進めます。\n見本のため、実際の学籍は変わりません。よろしいですか？`))return;
-    const old=await DB.get('yearSteps','Y'+n);await DB.set('yearSteps','Y'+n,{done:true,date:today,by:me.name,fix:old&&old.fix?old.fix+'→ 直して、もう一度済みにしました':''});toast('済みにしました（見本）');render()},
+    const old=await DB.get('yearSteps','Y'+n);await DB.set('yearSteps','Y'+n,{done:true,date:today,by:me.name,fix:old&&old.fix?old.fix+'→ 直して、もう一度済みにしました':''});
+    if(n===2){const k=await archiveGrads();toast(`済みにしました（見本）。卒業生 ${k}名の記録をまとめて保管しました`);render();return}
+    toast('済みにしました（見本）');render()},
   async yefix(el){const n=Number(el.dataset.n);const [t]=YSTEPS[n-1];
     const a=await askOK({title:`「${t}」を修正します`,lead:'済みの手続きを「まだ」に戻して、直せるようにします。見本のため、実際の学籍は変わりません。',need:true,reason:true,ph:'例：判定会議のあとで、1名の進級が変わったため',btn:'許可を得て修正する'});if(!a)return;
     await logAppr('年度の切り替えの修正','年度の切り替え：'+t,a);
@@ -1924,11 +1975,11 @@ const NAVG={
   parent:[['毎日見る',['home','record','pmsg','timetable']],['調べる',['syllabus','guide']],['設定',['mailset']]],
   student:[['毎日見る',['home','timetable','todo','record']],['手続き・連絡',['request','smsg','vaccine','eval']],['相談',['voice','consult']],['調べる',['syllabus','jobs','guide']],['そのほか',['menu','mailset']]],
   teacher:[['毎日使う',['home','timetable','absent','roster']],['授業',['grades','todoAdmin','syllabus','evalres']],['学生',['stulist','classbook','eligible','requestAdmin']],['そのほか',['menu','guide']]],
-  admin:[['毎日使う',['home','absentCheck','requestAdmin','pmsgAdmin','notice']],['受験生・ホームページ',['shutsuganAdmin','kengakuAdmin','contactAdmin','hpNewsAdmin']],['学生の管理',['students','classbook','absent','alerts','eligible','gradebook','stulist','vaccineAdmin','sfiles']],['学生の声',['voiceAdmin','consultAdmin']],['授業',['todoAdmin','timetable']],['年度・設定',['yearend','mailset','menu','guide']]]};
+  admin:[['毎日使う',['home','absentCheck','requestAdmin','pmsgAdmin','notice']],['受験生・ホームページ',['shutsuganAdmin','kengakuAdmin','contactAdmin','hpNewsAdmin']],['学生の管理',['students','classbook','absent','alerts','eligible','gradebook','stulist','vaccineAdmin','sfiles']],['学生の声',['voiceAdmin','consultAdmin']],['授業',['todoAdmin','timetable']],['年度・設定',['yearend','gradArchive','mailset','menu','guide']]]};
 const TABS={parent:['home','record','pmsg','timetable'],student:['home','timetable','record','smsg'],teacher:['home','timetable','absent','grades'],admin:['home','absentCheck','pmsgAdmin','shutsuganAdmin']};
 const SHORT={pmsg:'やりとり',smsg:'やりとり',pmsgAdmin:'連絡',absent:'欠席報告',record:'出欠・成績',timetable:'時間割',shutsuganAdmin:'WEB出願',absentCheck:'出欠確認'};
 const IP={home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',cal:'M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5',chart:'M5 20V11 M12 20V4 M19 20v-7',chat:'M4 5h16v11H10l-5 4v-4H4z',check:'M4 12l5 5L20 6',pen:'M4 20l4-1 11-11-3-3L5 16z M14 7l3 3',doc:'M6 3h9l4 4v14H6z M14 3v5h5 M9 13h7 M9 17h5',list:'M9 6h11 M9 12h11 M9 18h11 M4.5 6h.01 M4.5 12h.01 M4.5 18h.01',grid:'M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z',book:'M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z M5 16a4 4 0 0 1 4-4h10',bell:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 20a2 2 0 0 0 4 0',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0',mail:'M3 6h18v12H3z M3 7l9 6 9-6',info:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 11v5 M12 8h.01',heart:'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z',globe:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18',shield:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z M9 12l2 2 4-4',folder:'M3 6h7l2 2h9v11H3z',warn:'M12 4l9 16H3z M12 10v4 M12 17h.01',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',job:'M4 8h16v11H4z M9 8V5h6v3',arrow:'M5 12h14 M13 6l6 6-6 6'};
-const IK={stulist:'list',classbook:'chart',home:'home',timetable:'cal',record:'chart',gradebook:'chart',evalres:'chart',pmsg:'chat',smsg:'chat',pmsgAdmin:'chat',absent:'check',absentCheck:'check',roster:'list',grades:'pen',shutsuganAdmin:'doc',kengakuAdmin:'doc',contactAdmin:'mail',hpNewsAdmin:'globe',request:'doc',requestAdmin:'doc',todo:'list',todoAdmin:'list',vaccine:'shield',vaccineAdmin:'shield',syllabus:'book',jobs:'job',eval:'star',voice:'heart',voiceAdmin:'heart',consult:'heart',consultAdmin:'heart',guide:'info',mailset:'mail',menu:'grid',notice:'bell',students:'user',alerts:'warn',eligible:'check',sfiles:'folder',yearend:'arrow'};
+const IK={gradArchive:'shield',stulist:'list',classbook:'chart',home:'home',timetable:'cal',record:'chart',gradebook:'chart',evalres:'chart',pmsg:'chat',smsg:'chat',pmsgAdmin:'chat',absent:'check',absentCheck:'check',roster:'list',grades:'pen',shutsuganAdmin:'doc',kengakuAdmin:'doc',contactAdmin:'mail',hpNewsAdmin:'globe',request:'doc',requestAdmin:'doc',todo:'list',todoAdmin:'list',vaccine:'shield',vaccineAdmin:'shield',syllabus:'book',jobs:'job',eval:'star',voice:'heart',voiceAdmin:'heart',consult:'heart',consultAdmin:'heart',guide:'info',mailset:'mail',menu:'grid',notice:'bell',students:'user',alerts:'warn',eligible:'check',sfiles:'folder',yearend:'arrow'};
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IP[IK[k]||k]||IP.grid}"/></svg>`;
 const LABEL={};for(const r in NAV)for(const [v,l] of NAV[r])LABEL[v]=LABEL[v]||l;
 function navLabel(v){return (me&&(NAV[me.role].find(([k])=>k===v)||[])[1])||LABEL[v]||(SAMPLES[v]&&SAMPLES[v].title)||''}
