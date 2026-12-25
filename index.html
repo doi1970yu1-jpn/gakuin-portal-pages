@@ -1125,7 +1125,9 @@ async function archiveGrads(){const [ss,cs,gr,att,el]=await Promise.all([DB.list
     await DB.set('gradArchives',`G${GRAD_FY}_${s.id}`,{fy:GRAD_FY,sid:s.id,name:s.name,admit:s.admit,at:now,by:me.name,
       record:{nyushi:nyOf(s),shobatsu:sbOf(s),hist:histOf(s),cur,attAll:rateOf(att.filter(a=>a.studentId===s.id))},savedA:now,savedB:''})}
   return gs.length}
-V.gradArchive=async()=>{if(me.role!=='admin')return empty('この画面は、事務だけが使います');
+// 開けるのは、事務・学院長・副学院長（head・vice は、学院長・副学院長のログインを作ったときの印）
+const arCan=()=>me.role==='admin'||!!me.head||!!me.vice;
+V.gradArchive=async()=>{if(!arCan())return empty('この画面は、事務・学院長・副学院長だけが開けます');
   const [xs,log]=await Promise.all([DB.list('gradArchives'),DB.list('archiveLog')]);const fys=[...new Set(xs.map(x=>x.fy))].sort((a,b)=>b-a);
   const head=`<div class="card note"><h3>卒業生の記録の保管</h3><p style="margin:0 0 6px">卒業のときに、1人ずつ<b>全成績（本試験・再試験・最終合格）・出欠・受験資格・入試の記録・前の学年の記録・賞罰</b>をまとめ、2か所に保管します。</p>
    <ul style="margin:0;padding-left:20px;font-size:15px"><li><b>A：Supabase の非公開の保管場所</b>（ふだん使う場所。見られるのは事務・学院長・副学院長だけ。毎日の自動バックアップ）</li>
@@ -1634,11 +1636,11 @@ Object.assign(FORM,{
 });
 Object.assign(ACT,{
   yetab(el){st.ye=el.dataset.t;render()},
-  async aropen(el){const x=await DB.get('gradArchives',el.dataset.id);if(!x)return;
+  async aropen(el){if(!arCan())throw new Error('事務・学院長・副学院長だけが開けます');const x=await DB.get('gradArchives',el.dataset.id);if(!x)return;
     const a=await askOK({title:'卒業生の記録を開きます',lead:`<b>${esc(x.name)}</b>さん（${esc(x.fy)}年度 卒業）。開いた人と日時を記録に残します。`,btn:'開く'});if(!a)return;
     await DB.add('archiveLog',{at:new Date().toISOString(),by:me.name,what:`${x.name}さんの記録を開いた`});st.arOpen=x.id;await render();document.getElementById('ardetail')?.scrollIntoView({behavior:'smooth',block:'start'})},
   arclose(){st.arOpen=null;render()},
-  async arbackup(el){const fy=Number(el.dataset.fy);const xs=(await DB.list('gradArchives')).filter(x=>x.fy===fy);
+  async arbackup(el){if(!arCan())throw new Error('事務・学院長・副学院長だけが使えます');const fy=Number(el.dataset.fy);const xs=(await DB.list('gradArchives')).filter(x=>x.fy===fy);
     const a=await askOK({title:`${fy}年度 卒業生の記録の控えを作ります`,lead:`${xs.length}名分の記録を1つのファイルにします。できたファイルは、学院の Google の共有ドライブ「卒業生の記録」フォルダに入れてください。`,items:['共有の相手は、事務・学院長・副学院長だけにする','ファイルをメールやLINEで送らない','見本のため、中身はすべて架空です'],btn:'控えを作る'});if(!a)return;
     const blob=new Blob([JSON.stringify({kind:'卒業生の記録（見本・架空）',fy,made:new Date().toISOString(),by:me.name,students:xs.map(({id,...x})=>x)},null,2)],{type:'application/json'});
     const u=URL.createObjectURL(blob),lk=document.createElement('a');lk.href=u;lk.download=`graduates_${fy}_sample.json`;document.body.append(lk);lk.click();lk.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
