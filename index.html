@@ -72,7 +72,9 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:700;font-size:15p
 details.card summary{cursor:pointer;font-weight:700;display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:32px}
 details.card form{margin-top:16px}
 .rate{display:flex;gap:6px}
-.rate.dests{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.dests span{padding:9px 8px!important;line-height:1.3}.dests small{display:block;font-size:11px;font-weight:400;opacity:.85}.dests input:checked+span b::before{content:'✓ '}.dests label.inc{opacity:.45}.rtk .rt{display:flex;align-items:center;gap:6px;margin:2px 0}.rtk .rt[hidden]{display:none}.rtk .rt small{min-width:6.5em;font-size:12px}.rtk .rt input{max-width:6em}form[data-kind=staff] .fornotice,form[data-kind=notice] .forstaff{display:none}.dests label.inc span::after{content:attr(data-inc);display:block;font-size:11px;font-weight:700}
+.rate.dests{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.dests span{padding:9px 8px!important;line-height:1.3}.dests small{display:block;font-size:11px;font-weight:400;opacity:.85}.dests input:checked+span b::before{content:'✓ '}.syslink{text-align:center;margin:28px 0 8px}.syslink button{background:none;border:0;min-height:0;padding:4px 8px;color:var(--mut,#8a94a6);font-size:12px;font-weight:400;opacity:.55;text-decoration:underline}
+.systabs{display:flex;flex-wrap:wrap;gap:6px}.systabs button{min-height:38px;padding:0 12px;font-size:14px}.sysok{color:var(--ok);font-weight:700}.sysng{color:light-dark(#c62828,#ff8a7a);font-weight:700}
+.dests label.inc{opacity:.45}.rtk .rt{display:flex;align-items:center;gap:6px;margin:2px 0}.rtk .rt[hidden]{display:none}.rtk .rt small{min-width:6.5em;font-size:12px}.rtk .rt input{max-width:6em}form[data-kind=staff] .fornotice,form[data-kind=notice] .forstaff{display:none}.dests label.inc span::after{content:attr(data-inc);display:block;font-size:11px;font-weight:700}
 form[data-form=todo] .tfor{display:none}form[data-form=todo][data-scope=grade] .tfor[data-for=grade],form[data-form=todo][data-scope=person] .tfor[data-for=person],form[data-form=todo][data-scope=all] .tfor[data-for=all]{display:block}.rate label{flex:1;margin:0}.rate input{position:absolute;opacity:0}
 .rate span{display:block;text-align:center;padding:9px 0;border:1.5px solid var(--line);border-radius:10px;font-weight:700}
 .rate input:checked+span{background:var(--pri);border-color:var(--pri);color:light-dark(#fff,#062026)}
@@ -1142,6 +1144,49 @@ async function archiveGrads(){const [ss,cs,gr,att,el]=await Promise.all([DB.list
   return gs.length}
 // 開けるのは、事務・学院長・副学院長（head・vice は、学院長・副学院長のログインを作ったときの印）
 const arCan=()=>me.role==='admin'||!!me.head||!!me.vice;
+// ===== 管理人の画面（見本）=====
+// 本番：ポータル担当の先生と事務の責任者（1〜2人）だけが、開くたびに確認して入る。試作は、ログイン画面のいちばん下の小さな「管理人」から、ログインなしで見られる。
+// 見本のため、ここでの操作（止める・権限・点検中）は、この画面の中だけで、台帳には保存しない（st.sysX）。記録とバックアップの欄は、台帳を読むだけ。
+const SYSTABS=[['acct','1 アカウント'],['role','2 立場と権限'],['log','3 記録'],['backup','4 バックアップと保管'],['link','5 つながり'],['maint','6 点検・お知らせ']];
+V.sysadmin=async()=>{const t=st.sysT||'acct';const X=st.sysX=st.sysX||{stop:{},lock:{S005:true},code:{},role:{},maint:false,msg:'ただいま点検中です。12時ごろに使えるようになります。'};
+  const tabs=`<div class="systabs" role="tablist">${SYSTABS.map(([k,l])=>`<button class="${t===k?'':'ghost'}" data-act="systab" data-t="${k}" role="tab" aria-selected="${t===k}">${l}</button>`).join('')}</div>`;
+  const head=`<div class="card note"><div class="head"><h3>🔧 管理人の画面（見本）</h3><button class="ghost" data-act="sysclose">ログイン画面にもどる</button></div>
+   <p class="warn" style="font-size:14px;margin:0">見本の画面です。本番では、ポータル担当の先生と事務の責任者（1〜2人）だけが、開くたびに確認をして入ります。今はログインなしで見られます。表示はすべて架空で、ここで押した操作は保存しません（この画面を閉じると元にもどります）。</p>${tabs}</div>`;
+  const ss=(await DB.list('students')).sort((a,b)=>a.id.localeCompare(b.id));let body='';
+  if(t==='acct'){const ppl=[...STAFF.map(x=>({id:x.uid,name:x.name,role:x.head?'学院長':x.vice?'副学院長':x.office&&!isTeach(x)?'事務':'専任・講師'})),...ss.map(x=>({id:x.id,name:x.name,role:`学生（${x.grade}年）`,st:x.status})),...ss.slice(0,3).map(x=>({id:'G-'+x.id,name:x.name+'さんの保証人',role:'保証人'}))];
+    body=`<div class="card"><h3>1 アカウント</h3><p class="muted" style="font-size:14px">登録コードを出す・ログインを止める・暗証番号のまちがいで止まった人を解除する。卒業・退学・退任した人は、ここで止めます。</p>
+     <div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>名前</th><th>立場</th><th>状態</th><th></th></tr></thead><tbody>${ppl.map(u=>{const stp=X.stop[u.id]||(u.st&&u.st!=='在籍'),lk=X.lock[u.id];
+      return `<tr><td class="num">${esc(u.id)}</td><td>${esc(u.name)}</td><td>${esc(u.role)}</td><td>${stp?'<span class="sysng">止めている</span>':lk?'<span class="sysng">ロック中（暗証番号を5回まちがい）</span>':'<span class="sysok">使える</span>'}${X.code[u.id]?`<div style="font-size:13px">登録コード：<b class="num">${esc(X.code[u.id])}</b>（1回だけ・7日で切れる）</div>`:''}</td>
+       <td><div class="actions" style="margin:0">${lk?`<button class="ghost" style="min-height:32px;font-size:13px" data-act="sysdo" data-k="unlock" data-u="${esc(u.id)}">ロックを解除</button>`:''}<button class="ghost" style="min-height:32px;font-size:13px" data-act="sysdo" data-k="code" data-u="${esc(u.id)}">登録コードを出す</button><button class="ghost" style="min-height:32px;font-size:13px" data-act="sysdo" data-k="stop" data-u="${esc(u.id)}">${stp?'再開する':'止める'}</button></div></td></tr>`}).join('')}</tbody></table></div></div>`}
+  else if(t==='role'){const P=[['出欠の確認・最終確定','','','○','○'],['試験の結果・最終合格を入れる','','○','',''],['成績の最終決定（認証）','','','○','○（認証する人）'],['受験資格・進級の判定を見る','','○（専任）','○','○'],['学生の記録・保管庫','','','○','○'],['卒業生の記録の保管','','','○','○'],['学年の担当・講師を入れる','','','○',''],['名簿・成績の書き出し','','','○（責任者だけ）','○']];
+    body=`<div class="card"><h3>2 立場と権限</h3><p class="muted" style="font-size:14px">立場ごとに、できることを決めます。事務の中でも、名簿の書き出しなどの重い操作は、責任者だけにします。</p>
+     <div class="scroll"><table class="stack"><thead><tr><th>できること</th><th>学生・保証人</th><th>専任・講師</th><th>事務</th><th>学院長・副学院長</th></tr></thead><tbody>${P.map(r=>`<tr><td>${esc(r[0])}</td>${r.slice(1).map(v=>`<td>${v?esc(v):'<span class="muted">—</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
+     <div class="card"><h3>職員の立場</h3><div class="scroll"><table class="stack"><thead><tr><th>名前</th><th>立場</th></tr></thead><tbody>${STAFF.map(x=>{const def=x.head?'学院長':x.vice?'副学院長':x.office&&!isTeach(x)?(x.admin?'事務（責任者）':'事務'):'専任・講師',v=X.role[x.uid]||def;
+      return `<tr><td>${esc(x.name)}</td><td><select data-act-change="sysrole" data-u="${esc(x.uid)}">${['専任・講師','事務','事務（責任者）','学院長','副学院長'].map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select></td></tr>`}).join('')}</tbody></table></div></div>`}
+  else if(t==='log'){const [ap,al,vac]=await Promise.all([DB.list('approvals'),DB.list('archiveLog'),Promise.resolve(ss.flatMap(x=>(x.vaultLog||[]).map(l=>({...l,who:x.name}))))]);
+    const rows=[...ap.filter(Boolean).map(a=>({at:a.at,what:`認証：${a.kind}（${a.target||''}）・認証した人 ${a.approver||''}`,by:a.by})),...al.map(a=>({at:a.at,what:a.what,by:a.by})),...vac.map(v=>({at:v.at,what:`保管庫を開いた：${v.who}さん（${v.why||''}）`,by:v.by}))].filter(r=>r.at).sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,40);
+    body=`<div class="card"><h3>3 記録（ログ）</h3><p class="muted" style="font-size:14px">だれが、いつ、何を見た・直したか。学院長・副学院長の認証、卒業生の記録、学生の記録・保管庫を開いた記録をまとめて出します（新しい順に40件）。</p>
+     ${rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>日時</th><th>した人</th><th>何をしたか</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(jpTime(r.at))}</td><td>${esc(r.by||'')}</td><td>${esc(r.what)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">まだ記録はありません。</p>'}</div>`}
+  else if(t==='backup'){const ga=await DB.list('gradArchives');const fys=[...new Set(ga.map(x=>x.fy))];const d=new Date();
+    body=`<div class="card"><h3>4 バックアップと保管</h3>
+     <p><b>毎日の自動バックアップ（A：Supabase）</b>：<span class="sysok">✅ 成功</span>　${d.getMonth()+1}月${d.getDate()}日 3:00（見本）・7日分を残す</p>
+     <p class="muted" style="font-size:14px">本番では、有料プランの自動バックアップを使い、失敗したときは管理人にメールで知らせます。</p>
+     <h4>卒業生の記録の保管</h4>${fys.length?fys.map(fy=>{const xs=ga.filter(x=>x.fy===fy);const b=xs.every(x=>x.savedB);return `<p>${fy}年度（${xs.length}名）：<span class="sysok">A 保管済み</span>・${b?'<span class="sysok">B 控え済み</span>':'<span class="sysng">B まだ（Google の共有ドライブ）</span>'}</p>`}).join(''):'<p class="muted">まだ保管した記録はありません（年度の切り替えで卒業を済みにすると、まとまります）。</p>'}</div>`}
+  else if(t==='link'){const ml=await DB.list('mailLog');
+    const row=(n,ok,txt)=>`<tr><td><b>${n}</b></td><td>${ok===true?'<span class="sysok">つながっている</span>':ok===false?'<span class="sysng">まだ設定していない</span>':'<span class="muted">見本</span>'}</td><td style="font-size:14px">${txt}</td></tr>`;
+    body=`<div class="card"><h3>5 つながりの設定</h3><div class="scroll"><table class="stack"><thead><tr><th>相手</th><th>状態</th><th>説明</th></tr></thead><tbody>
+     ${row('台帳（Supabase）',SHARED,SHARED?'みんなで共有のモードで動いています（試作用の台帳）。':'このブラウザの中だけで動いています。')}
+     ${row('メール通知',null,`送ったことにして記録だけ残しています（これまで ${ml.length}件）。本番は GAS かメールの仕組みで送ります。`)}
+     ${row('公式LINE（リッチメニュー）',false,'教職員用・生徒用に分ける。卒業したら同窓生用に切りかえる（計画表）。鍵はリポジトリに入れず、外の場所に置く。')}
+     ${row('GAS（Google Apps Script）',false,'メールの通知、共有ドライブへの控え、LINE の切りかえに使う予定。')}
+     ${row('Google の共有ドライブ',false,'卒業生の記録の控え（B）を入れる場所。')}</tbody></table></div></div>`}
+  else{body=`<div class="card"><h3>6 点検・お知らせ</h3><p class="muted" style="font-size:14px">点検や不具合でポータルを止めるときに、全員の画面のいちばん上に出す表示です。</p>
+     <label>表示する文<input value="${esc(X.msg)}" data-act-input="sysmsg"></label>
+     <div class="actions"><button data-act="sysdo" data-k="maint">${X.maint?'「点検中」の表示をやめる':'「点検中」の表示を出す（見本）'}</button></div>
+     <p style="font-size:14px">いまの状態：${X.maint?'<span class="sysng">点検中の表示を出している</span>':'<span class="sysok">ふだんどおり</span>'}</p>
+     ${X.maint?`<div class="card flag" style="margin:0"><b>🔧 ${esc(X.msg)}</b></div><p class="muted" style="font-size:13px">↑ 本番では、全員の画面にこう出ます（見本では、この画面の中だけ）。</p>`:''}</div>`}
+  return head+body};
+
 V.assign=async()=>{if(me.role!=='admin')return empty('この画面は、事務だけが使います');const cs=await DB.list('courses');
   const names=STAFF.filter(isTeach).map(x=>x.name);const dl=`<datalist id="tnames">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`;
   const nm=u=>u?staffName(u):'';const of=(g,k)=>STAFF.filter(x=>isTeach(x)&&(x[k]||[]).includes(g)).map(x=>x.name);
@@ -1674,6 +1719,15 @@ Object.assign(FORM,{
 });
 Object.assign(ACT,{
   yetab(el){st.ye=el.dataset.t;render()},
+  sysopen(){st.sys=true;st.sysT='acct';render();scrollTo(0,0)},
+  sysclose(){st.sys=false;st.sysX=null;render();scrollTo(0,0)},
+  systab(el){st.sysT=el.dataset.t;render()},
+  sysdo(el){const X=st.sysX,u=el.dataset.u,k=el.dataset.k;
+    if(k==='code'){const c=Array.from({length:8},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');X.code[u]=c.slice(0,4)+'-'+c.slice(4);toast('登録コードを出しました（見本）')}
+    if(k==='stop'){X.stop[u]=!X.stop[u];toast(X.stop[u]?'ログインを止めました（見本）':'ログインを再開しました（見本）')}
+    if(k==='unlock'){delete X.lock[u];toast('ロックを解除しました（見本）')}
+    if(k==='maint'){X.maint=!X.maint;toast(X.maint?'点検中の表示を出しました（見本）':'点検中の表示をやめました')}
+    render()},
   async aropen(el){if(!arCan())throw new Error('事務・学院長・副学院長だけが開けます');const x=await DB.get('gradArchives',el.dataset.id);if(!x)return;
     const a=await askOK({title:'卒業生の記録を開きます',lead:`<b>${esc(x.name)}</b>さん（${esc(x.fy)}年度 卒業）。開いた人と日時を記録に残します。`,btn:'開く'});if(!a)return;
     await DB.add('archiveLog',{at:new Date().toISOString(),by:me.name,what:`${x.name}さんの記録を開いた`});st.arOpen=x.id;await render();document.getElementById('ardetail')?.scrollIntoView({behavior:'smooth',block:'start'})},
@@ -1991,6 +2045,8 @@ document.addEventListener('input',e=>{const x=e.target.closest('form[data-form=g
   RTK.forEach((_,j)=>{const r=f.querySelector(`input.retake[name="${sid}__r${j+1}"]`);if(!r)return;const open=prev!==''&&Number(prev)<60;r.disabled=!open;r.closest('.rt').hidden=!open;if(!open)r.value='';if(r.value!=='')best=Math.max(best,Number(r.value));prev=open?r.value:''});
   const z=i.closest('td').parentNode.querySelector('.rt0');if(z)z.hidden=i.value!==''&&Number(i.value)<60;
   const pp=f.querySelector(`select.pass[name="${sid}__p"]`);if(pp)pp.options[0].text=`（点数から：${i.value===''?'未入力':best>=60?'合格':'不合格'}）`});
+document.addEventListener('change',e=>{const x=e.target.closest('[data-act-change=sysrole]');if(x&&st.sysX){st.sysX.role[x.dataset.u]=x.value;toast(`${staffName(x.dataset.u)}：${x.value}にしました（見本）`)}});
+document.addEventListener('input',e=>{const x=e.target.closest('[data-act-input=sysmsg]');if(x&&st.sysX)st.sysX.msg=x.value});
 document.addEventListener('change',e=>{const r=e.target.closest('form[data-form=todo] input[name=scope]');if(r)r.form.dataset.scope=r.value;
   const kd=e.target.closest('form[data-form=staffmsg] input[name=kind]');if(kd)kd.form.dataset.kind=kd.value;
   const c=e.target.closest('form[data-form=staffmsg] input[name=to]');if(c){destFix(c.form);const f=c.form,ks=[...f.querySelectorAll('input[name=to]:checked')].map(x=>x.value),m=smsgMulti(ks),n=m.rcpt.filter(x=>x!==me.uid).length;
@@ -2052,6 +2108,7 @@ function header(){
     :'Firebaseに接続中';
 }
 async function render(){await syncAssign();if(st.vault&&(st.view!=='sfiles'||st.vault.sid!==(st.fs||'S004'))){st.vault=null;if(PREV){URL.revokeObjectURL(PREV.url);PREV=null}}header();const m=$('#main');
+  if(!me&&st.sys){m.innerHTML=await V.sysadmin();return}
   if(!me&&MODE==='demo'){m.innerHTML=`<form class="card login" data-form="demologin" novalidate><h3>ログイン</h3>
     <p class="muted" style="font-size:14px">これは試作です。IDとパスワードは<b>何を入れても、空のままでも</b>入れます。表示されるのは架空のサンプルデータです。実際の個人情報は入力しないでください。</p>
     <label>ID（学籍番号・職員番号。保証人の方は、学生の学籍番号）<input name="id" autocomplete="off" placeholder="例 S004"></label>
@@ -2059,7 +2116,8 @@ async function render(){await syncAssign();if(st.vault&&(st.view!=='sfiles'||st.
     <fieldset><legend>立場</legend><div class="rate roles">${[['student','学生','在校生'],['parent','保証人','ご家族'],['teacher','専任・講師','授業をする先生'],['admin','事務','事務局']].map(([r,l,c],i)=>`<label><input type="radio" name="role" value="${r}" ${i?'':'checked'}><span><b>${l}</b><small>${c}</small></span></label>`).join('')}</div></fieldset>
     <p class="muted" style="font-size:14px">保証人の方のIDは、学生の学籍番号です。パスワードは学生とは別のものを、学院からお渡しする想定です（試作では空のままで入れます）。</p>
     <button style="width:100%">ログイン</button>
-    <p class="muted" style="font-size:14px;margin:16px 0 0">試したあとは、画面右上の「感想を送る」からアンケート（約3分・無記名）にご協力ください。</p></form>`;return}
+    <p class="muted" style="font-size:14px;margin:16px 0 0">試したあとは、画面右上の「感想を送る」からアンケート（約3分・無記名）にご協力ください。</p></form>
+    <p class="syslink"><button type="button" data-act="sysopen">管理人</button></p>`;return}
   if(!me){m.innerHTML=`<form class="card login" data-form="login"><h3>ログイン</h3><label>メールアドレス<input type="email" name="email" required autocomplete="username"></label><label>パスワード<input type="password" name="pw" required autocomplete="current-password"></label><button>ログイン</button></form>`;return}
   const free=OPEN.includes(st.view)||SAMPLES[st.view];
   if(!free&&!NAV[me.role].some(([v])=>v===st.view))st.view=NAV[me.role][0][0];
