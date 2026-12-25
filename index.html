@@ -795,8 +795,9 @@ function funWalk(){const td=funToday();const t=td.length&&Math.random()<.5?pickO
   setTimeout(()=>{if(!d.isConnected)return;d.querySelector('img').src='img/fun/mm-book.png';d.insertAdjacentHTML('afterbegin',`<div class="bub">${esc(t)}<button type="button" data-funoff>もう出さない</button></div>`)},2650);
   setTimeout(()=>{if(!d.isConnected)return;d.querySelector('.bub')?.remove();d.querySelector('img').src='img/fun/mm-run.png';d.classList.add('leave')},8200);
   setTimeout(()=>d.remove(),10000)}
-// キジはレアキャラ：その日に会えるかを、その日はじめて見たときに10分の1で決める（このブラウザごと）。会える日だけ出る。
-function kijiDay(){const d=new Date(),k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();try{const v=JSON.parse(localStorage.getItem('gp-kiji')||'null');if(v&&v.d===k)return v.y;const y=Math.random()<.1;localStorage.setItem('gp-kiji',JSON.stringify({d:k,y}));return y}catch(e){return false}}
+// キジはレアキャラ：出る場面ごとに、30回に1回くらい（1/30）で出る。前の「その日に会えるか」の記録（gp-kiji）は使わない
+const KIJI_RATE=1/30;
+function kijiDay(){try{localStorage.removeItem('gp-kiji')}catch(e){}return Math.random()<KIJI_RATE}
 function funFly(say){if(!kijiDay())return;const f=funMake('fly','kiji','',5600);if(f&&say)setTimeout(()=>{if(f.isConnected)toast(say)},1200)}
 function funPeek(img,text){funMake('peek',img,text,4300)}
 function funHop(text){funMake('hop','mm-jump',text,2900)}
