@@ -74,6 +74,11 @@ details.card form{margin-top:16px}
 .rate{display:flex;gap:6px}
 .rate.dests{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.dests span{padding:9px 8px!important;line-height:1.3}.dests small{display:block;font-size:11px;font-weight:400;opacity:.85}.dests input:checked+span b::before{content:'✓ '}.syslink{text-align:center;margin:28px 0 8px}.syslink button{background:none;border:0;min-height:0;padding:4px 8px;color:var(--mut,#8a94a6);font-size:12px;font-weight:400;opacity:.55;text-decoration:underline}
 .systabs{display:flex;flex-wrap:wrap;gap:6px}.systabs button{min-height:38px;padding:0 12px;font-size:14px}.sysok{color:var(--ok);font-weight:700}.sysng{color:light-dark(#c62828,#ff8a7a);font-weight:700}
+.ksday{border-top:1px solid var(--line,#dfe6f0);padding:8px 0}.ksday h4{margin:4px 0 6px;font-size:15px}
+details.ks{margin:4px 0}details.ks>summary{cursor:pointer;font-size:14px;padding:4px 2px;}details.ks .ksb{font-size:13px;padding:6px 10px;background:light-dark(#f6f8fb,#1c2230);border-radius:8px;margin:4px 0}
+details.ks>summary::-webkit-details-marker{display:none}details.ks>summary{list-style:none}details.ks.imp>summary{font-size:15px;font-weight:700;line-height:1.5;padding:6px 10px;border-left:4px solid #e0457b;background:light-dark(#fff1f5,#3a1f2a);border-radius:6px}
+.ksstar{display:inline-block;background:#e0457b;color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;margin-right:6px}
+details.kssm{margin:6px 0 2px}details.kssm>summary{cursor:pointer;font-size:13px;color:var(--mut,#6b7686)}details.kssm details.ks>summary{font-size:13px;color:var(--mut,#55606e)}
 .dests label.inc{opacity:.45}.rtk .rt{display:flex;align-items:center;gap:6px;margin:2px 0}.rtk .rt[hidden]{display:none}.rtk .rt small{min-width:6.5em;font-size:12px}.rtk .rt input{max-width:6em}form[data-kind=staff] .fornotice,form[data-kind=notice] .forstaff{display:none}.dests label.inc span::after{content:attr(data-inc);display:block;font-size:11px;font-weight:700}
 form[data-form=todo] .tfor{display:none}form[data-form=todo][data-scope=grade] .tfor[data-for=grade],form[data-form=todo][data-scope=person] .tfor[data-for=person],form[data-form=todo][data-scope=all] .tfor[data-for=all]{display:block}.rate label{flex:1;margin:0}.rate input{position:absolute;opacity:0}
 .rate span{display:block;text-align:center;padding:9px 0;border:1.5px solid var(--line);border-radius:10px;font-weight:700}
@@ -1148,21 +1153,33 @@ const arCan=()=>me.role==='admin'||!!me.head||!!me.vice;
 // 本番：ポータル担当の先生と事務の責任者（1〜2人）だけが、開くたびに確認して入る。試作は、ログイン画面のいちばん下の小さな「管理人」から、ログインなしで見られる。
 // 見本のため、ここでの操作（止める・権限・点検中）は、この画面の中だけで、台帳には保存しない（st.sysX）。記録とバックアップの欄は、台帳を読むだけ。
 const SYSTABS=[['acct','1 アカウント'],['role','2 立場と権限'],['log','3 記録'],['backup','4 バックアップと保管'],['link','5 つながり'],['maint','6 点検・お知らせ'],['kaishu','7 改修記録']];
-// 改修記録：docs/HANDOFF.md（作業のたびに上に1件ずつ足す記録）を読んで、1件1行で出す。別に書き写さないので、HANDOFF に足せばここにも出る
+// 改修記録：docs/HANDOFF.md（作業のたびに上に1件ずつ足す記録）を読んで出す。別に書き写さないので、HANDOFF に足せばここにも出る
+// 分け方：題の言葉から5つの区分に分ける。★重要は、KS_KEY の言葉を含む記録と、見出しに【重要】と書いた記録。重要でないものは、日ごとに「ほかの小さな直し」にたたむ
+const KS_AREAS=[['portal','🏫 学院ポータル'],['quiz','📝 国試クイズ'],['hp','🌐 ホームページ・出願'],['plan','📋 計画・決めたこと・LINE'],['dev','🔧 作り方の決まり']];
+const KS_KEY=['公開と Supabase 化','WEB出願・見学の申し込み・同窓生ページを Supabase','試作を /hp/ に置く','=国試対策クイズ','学生の記録・保管庫','出欠の最終確定と','メニューと画面の骨組み','国試クイズを学年別に','国試クイズを2,000問','運用案（連絡の手段とログイン）','保証人に見せるのは','緊急の連絡を送れる人','合言葉で開く形で置いた','「安全の点検」を入れた','「何をしますか？」から順に選ぶ入口','「職員の掲示板」を足す','立場を「専任・講師」と「事務」に分け','卒業生の記録を一括','「年度の切り替え」を','学年主任・学年の専任・講座の講師','管理人の画面（見本）を','「学院からのお知らせ」を書けるように','同窓生用に切りかえる案','CLAUDE.md と HANDOFF.md を作る','試作から本番までの進め方','ホームページの作り直しの設計案'];
 let KAISHU=null;
+function ksArea(t){return /CLAUDE\.md|HANDOFF|README|DUET|Gemini|受け渡し役|上げ方の約束|マージする形|自動レビュー|安全の点検|OPUS を足/.test(t)?'dev'
+  :/国試|クイズ|ポイント集|ランキング|もも丸ポイント|ノロウイルス/.test(t)?'quiz'
+  :/LINE|リッチメニュー|計画|運用案|決めた|決めて|進め方/.test(t)?'plan'
+  :/見本の|ホームページ|HP|WEB出願|見学|同窓生/.test(t)?'hp':'portal'}
 async function kaishuLoad(){if(KAISHU)return KAISHU;const r=await fetch('docs/HANDOFF.md',{cache:'no-store'});if(!r.ok)throw new Error('記録を読めませんでした');const md=await r.text();
-  KAISHU=md.split(/^## /m).slice(1).map(sec=>{const [h,...rest]=sec.split('\n');const m=h.match(/^(\d{4})-(\d{2})-(\d{2})(?:\s*以前)?\s*(?:（([^）]*)）)?\s*(.*)$/);if(!m)return null;
-    const who=m[4]||((m[5].match(/（([^）]*)）\s*$/)||[])[1]||'');const title=m[5].replace(/（[^）]*）\s*$/,'').trim();
-    const area=/国試クイズ|クイズ/.test(title)?'国試クイズ':/ホームページ|HP|\/hp\//.test(title)?'ホームページ':/WEB出願|見学|同窓/.test(title)?'出願・同窓生':/ポータル|掲示板|もも丸|キジ|時間割/.test(title)?'学院ポータル':'そのほか';
-    return {date:`${m[1]}-${m[2]}-${m[3]}`,who,title,area,body:rest.join('\n').trim()}}).filter(Boolean);return KAISHU}
+  KAISHU=md.split(/^## /m).slice(1).map(sec=>{const [h,...rest]=sec.split('\n');const m=h.match(/^(\d{4})-(\d{2})-(\d{2})(?:〜\d+)?(?:\s*以前)?\s*(?:（([^）]*)）)?\s*(.*)$/);if(!m)return null;
+    let raw=m[5];const who=m[4]||((raw.match(/（([^）]*)）\s*$/)||[])[1]||'');
+    const imp=/【重要】/.test(raw)||KS_KEY.some(k=>k[0]==='='?raw.trim()===k.slice(1):raw.includes(k));
+    const title=raw.replace(/【重要】/g,'').replace(/\s*（[^）]*(プルリク|実装の|Claude|土居)[^）]*）\s*$/,'').replace(/（プルリクエスト[^）]*）/g,'').replace(/^(学院ポータル|ポータル|国試クイズ|計画表)[：:]\s*/,'').replace(/\*\*/g,'').trim();
+    return {date:`${m[1]}-${m[2]}-${m[3]}`,who,title,area:ksArea(raw),imp,body:rest.join('\n').trim()}}).filter(Boolean);return KAISHU}
 async function kaishuView(){let xs;try{xs=await kaishuLoad()}catch(e){return `<div class="card"><h3>7 改修記録</h3><p class="warn">${esc(e.message)}。通信を確かめて、もう一度開いてください。</p></div>`}
-  const a=st.ksA||'',q=(st.ksQ||'').trim();const areas=['学院ポータル','国試クイズ','ホームページ','出願・同窓生','そのほか'];
-  const ys=xs.filter(x=>(!a||x.area===a)&&(!q||(x.title+x.body).includes(q)));const days=[...new Set(ys.map(x=>x.date))];
+  const a=st.ksA||'portal',q=(st.ksQ||'').trim(),only=!!st.ksImp;
+  const inA=xs.filter(x=>x.area===a),ys=inA.filter(x=>(!only||x.imp)&&(!q||(x.title+x.body).includes(q)));const days=[...new Set(ys.map(x=>x.date))];
   const md=t=>esc(t).replace(/^\s*- /gm,'・').replace(/`([^`]+)`/g,'$1').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
-  return `<div class="card"><h3>7 改修記録</h3><p class="muted" style="font-size:14px">ポータル・国試クイズ・ホームページなどを直した記録です（新しい順・全${xs.length}件）。もとの記録は、リポジトリの <b>docs/HANDOFF.md</b> にあり、直すたびに1件ずつ足しています。行を押すと、くわしい内容が出ます。</p>
-   <div class="grid2"><label>どこの改修<select data-act-change="ksA"><option value="">すべて</option>${areas.map(x=>`<option ${x===a?'selected':''}>${x}</option>`).join('')}</select></label><label>ことばでさがす<input data-act-input="ksQ" value="${esc(q)}" placeholder="例：再試験、掲示板"></label></div>
-   <p style="font-size:14px;margin:6px 0">${ys.length}件</p>
-   ${days.map(d=>{const [y,m,dd]=d.split('-').map(Number);const wd='日月火水木金土'[new Date(y,m-1,dd).getDay()];return `<h4 style="margin:14px 0 4px">${m}月${dd}日（${wd}）</h4>${ys.filter(x=>x.date===d).map(x=>`<details class="smsg"><summary><span class="stitle">${esc(x.title)}</span><span class="smeta">${esc(x.area)}${x.who?'・'+esc(x.who):''}</span></summary><div style="font-size:14px">${md(x.body)}</div></details>`).join('')}`}).join('')||'<p class="muted">あてはまる記録はありません。</p>'}</div>`}
+  const one=(x,big)=>`<details class="ks ${big?'imp':''}"><summary>${big?'<span class="ksstar">★重要</span>':''}<span class="kst">${esc(x.title)}</span></summary><div class="ksb">${md(x.body)}</div></details>`;
+  const jd=d=>{const [y,m,dd]=d.split('-').map(Number);return `${m}月${dd}日（${'日月火水木金土'[new Date(y,m-1,dd).getDay()]}）`};
+  return `<div class="card"><h3>7 改修記録</h3><p class="muted" style="font-size:14px">直した記録を、区分ごとに新しい順に出します。<b>★重要</b>は大きな変更です。小さな直しは、日ごとにたたんでいます（押すと開きます）。もとの記録は docs/HANDOFF.md です。</p>
+   <div class="systabs">${KS_AREAS.map(([k,l])=>{const n=xs.filter(x=>x.area===k).length;return `<button class="${k===a?'':'ghost'}" data-act="kstab" data-t="${k}">${l} <small>${n}</small></button>`}).join('')}</div>
+   <div class="grid2" style="margin-top:10px"><label>ことばでさがす<input data-act-input="ksQ" value="${esc(q)}" placeholder="例：再試験、掲示板"></label><label class="check" style="align-self:end"><input type="checkbox" data-act="ksimp" ${only?'checked':''}> ★重要だけを出す</label></div>
+   <p style="font-size:14px;margin:6px 0">${ys.length}件（★重要 ${ys.filter(x=>x.imp).length}件）</p>
+   ${days.map(d=>{const ds=ys.filter(x=>x.date===d),im=ds.filter(x=>x.imp),sm=ds.filter(x=>!x.imp);
+     return `<div class="ksday"><h4>${jd(d)}</h4>${im.map(x=>one(x,true)).join('')}${sm.length?(im.length||sm.length>2?`<details class="kssm"><summary>${im.length?'ほかの小さな直し':'小さな直し'} ${sm.length}件</summary>${sm.map(x=>one(x,false)).join('')}</details>`:sm.map(x=>one(x,false)).join('')):''}</div>`}).join('')||'<p class="muted">あてはまる記録はありません。</p>'}</div>`}
 V.sysadmin=async()=>{const t=st.sysT||'acct';const X=st.sysX=st.sysX||{stop:{},lock:{S005:true},code:{},role:{},maint:false,msg:'ただいま点検中です。12時ごろに使えるようになります。'};
   const tabs=`<div class="systabs" role="tablist">${SYSTABS.map(([k,l])=>`<button class="${t===k?'':'ghost'}" data-act="systab" data-t="${k}" role="tab" aria-selected="${t===k}">${l}</button>`).join('')}</div>`;
   const head=`<div class="card note"><div class="head"><h3>🔧 管理人の画面（見本）</h3><button class="ghost" data-act="sysclose">ログイン画面にもどる</button></div>
@@ -1738,6 +1755,8 @@ Object.assign(ACT,{
   sysopen(){st.sys=true;st.sysT='acct';render();scrollTo(0,0)},
   sysclose(){st.sys=false;st.sysX=null;render();scrollTo(0,0)},
   systab(el){st.sysT=el.dataset.t;render()},
+  kstab(el){st.ksA=el.dataset.t;render()},
+  ksimp(el){st.ksImp=el.checked;render()},
   sysdo(el){const X=st.sysX,u=el.dataset.u,k=el.dataset.k;
     if(k==='code'){const c=Array.from({length:8},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');X.code[u]=c.slice(0,4)+'-'+c.slice(4);toast('登録コードを出しました（見本）')}
     if(k==='stop'){X.stop[u]=!X.stop[u];toast(X.stop[u]?'ログインを止めました（見本）':'ログインを再開しました（見本）')}
@@ -2063,7 +2082,7 @@ document.addEventListener('input',e=>{const x=e.target.closest('form[data-form=g
   const pp=f.querySelector(`select.pass[name="${sid}__p"]`);if(pp)pp.options[0].text=`（点数から：${i.value===''?'未入力':best>=60?'合格':'不合格'}）`});
 document.addEventListener('change',e=>{const x=e.target.closest('[data-act-change=sysrole]');if(x&&st.sysX){st.sysX.role[x.dataset.u]=x.value;toast(`${staffName(x.dataset.u)}：${x.value}にしました（見本）`)}});
 document.addEventListener('input',e=>{const x=e.target.closest('[data-act-input=sysmsg]');if(x&&st.sysX)st.sysX.msg=x.value});
-document.addEventListener('change',e=>{const a=e.target.closest('[data-act-change=ksA]');if(a){st.ksA=a.value;render()}const q=e.target.closest('[data-act-input=ksQ]');if(q){st.ksQ=q.value;render().then(()=>{const i=document.querySelector('[data-act-input=ksQ]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}})}});
+document.addEventListener('change',e=>{const q=e.target.closest('[data-act-input=ksQ]');if(q){st.ksQ=q.value;render().then(()=>{const i=document.querySelector('[data-act-input=ksQ]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}})}});
 document.addEventListener('change',e=>{const r=e.target.closest('form[data-form=todo] input[name=scope]');if(r)r.form.dataset.scope=r.value;
   const kd=e.target.closest('form[data-form=staffmsg] input[name=kind]');if(kd)kd.form.dataset.kind=kd.value;
   const c=e.target.closest('form[data-form=staffmsg] input[name=to]');if(c){destFix(c.form);const f=c.form,ks=[...f.querySelectorAll('input[name=to]:checked')].map(x=>x.value),m=smsgMulti(ks),n=m.rcpt.filter(x=>x!==me.uid).length;
