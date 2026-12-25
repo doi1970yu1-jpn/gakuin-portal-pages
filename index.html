@@ -184,6 +184,12 @@ table.vac select.vs{min-width:96px;min-height:38px;padding:4px 8px;font-weight:7
 .ystep.cur .yno{background:var(--pri);color:light-dark(#fff,#062026)}
 .ystep.done{opacity:.75}
 .ystep.done .yno{background:light-dark(#e2f4ec,#143327);color:var(--ok)}
+.ystep.todo{border:2px solid light-dark(#c62828,#ff8a7a);background:light-dark(#fdecea,#3a1714)}
+.ystep.todo .yno{background:light-dark(#c62828,#ff8a7a);color:light-dark(#fff,#2a0a07)}
+.ybad{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:800;background:light-dark(#c62828,#ff8a7a);color:light-dark(#fff,#2a0a07)}
+.ygood{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:800;background:light-dark(#e2f4ec,#143327);color:var(--ok)}
+.ybar{height:12px;border-radius:999px;background:light-dark(#fdecea,#3a1714);overflow:hidden;margin:8px 0}.ybar i{display:block;height:100%;background:var(--ok)}
+.ycheck li{margin:4px 0}.ycheck .ng{color:light-dark(#c62828,#ff8a7a);font-weight:700}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--acc);display:inline-block;flex:none}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut);font-size:13px}.stack td:empty{display:none}.bars>div{grid-template-columns:minmax(0,1fr) auto}.bars .meter{grid-column:1/-1;grid-row:2}}
 
@@ -1106,8 +1112,26 @@ V.yearend=async()=>{const [ss,done,ps]=await Promise.all([DB.list('students'),DB
   const seg=[['year','年度の切り替え'],['student','学生の異動'],['staff','先生・職員の交代']].map(([k,l])=>`<button class="${tab===k?'':'ghost'}" data-act="yetab" data-t="${k}">${l}</button>`).join('');
   const hist=k=>{const x=ps.filter(p=>p.kind===k).sort((a,b)=>String(b.date).localeCompare(String(a.date)));return x.length?`<div class="scroll"><table class="stack"><thead><tr><th>日付</th><th>種類</th><th>氏名</th><th>${k==='staff'?'担任・担当':''}</th><th>メモ</th><th>記録した人</th></tr></thead><tbody>${x.map(p=>`<tr><td class="num">${esc(p.date)}</td><td>${badge(p.type)}</td><td>${esc(p.name)}</td><td>${esc(p.target||'')}</td><td>${esc(p.memo||'')}</td><td>${esc(p.by)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">まだ記録はありません</p>'};
   const head=`<div class="card flag"><h3>年度替わり・人事の手続き</h3><p class="warn" style="font-size:14px">見本の画面です。押しても、実際の学籍や先生の登録は変わりません。記録だけが、この画面に残ります。</p><p class="muted" style="font-size:14px">本番では、実行する前に人数を確かめる画面を出し、だれがいつ実行したかを残します。取り消しは、事務局の責任者だけができる形にします。</p><div class="actions">${seg}</div></div>`;
-  if(tab==='year')return head+`<h3 class="sec">年度の切り替え（2027年度へ）</h3>${YSTEPS.map(([t,d],i)=>{const ok=isDone(i),cur=i===next;return `<div class="card ystep ${ok?'done':''} ${cur?'cur':''}"><div class="yno">${ok?'✓':i+1}</div><div style="flex:1"><h3>${esc(t)}</h3><p class="muted" style="font-size:14px">${esc(d)}</p><p style="font-size:14px">対象：<b>${esc(cnt[i])}</b></p>${ok?`<p class="ok" style="font-size:14px;margin:0">済み（${esc(done.find(x=>x.id==='Y'+(i+1)).date)}・${esc(done.find(x=>x.id==='Y'+(i+1)).by)}）</p>`:cur?`<button data-act="yestep" data-n="${i+1}">確かめて進める（見本）</button>`:'<p class="muted" style="font-size:14px;margin:0">前の手続きが済むと進めます</p>'}</div></div>`}).join('')}
-    <div class="actions"><button class="ghost" data-act="yereset">見本を最初に戻す</button></div>`;
+  if(tab==='year'){const rec=i=>done.find(x=>x.id==='Y'+(i+1))||{};const sw=done.find(x=>x.id==='SWITCH'&&x.done);
+    const idx=YSTEPS.map((_,i)=>i),todo=idx.filter(i=>!isDone(i)),fin=idx.filter(isDone);
+    const card=i=>{const [t,d]=YSTEPS[i],ok=isDone(i),r=rec(i);
+      return `<div class="card ystep ${ok?'done':'todo'}" id="ys${i+1}"><div class="yno">${ok?'✓':'!'}</div><div style="flex:1"><h3>${esc(t)} ${ok?'<span class="ygood">済み</span>':'<span class="ybad">まだ</span>'}</h3>
+        <p class="muted" style="font-size:14px">${esc(d)}</p><p style="font-size:14px">対象：<b>${esc(cnt[i])}</b></p>
+        ${r.fix?`<p style="font-size:14px;margin:0 0 6px">🔁 ${esc(r.fix)}</p>`:''}
+        ${ok?`<p class="ok" style="font-size:14px;margin:0 0 6px">済み（${esc(r.date)}・${esc(r.by)}）</p><button class="ghost" data-act="yefix" data-n="${i+1}">修正する（学院長・副学院長の許可が要ります）</button>`
+          :`<button data-act="yestep" data-n="${i+1}">確かめて済みにする（見本）</button>`}</div></div>`};
+    const chk=st.yeCheck?`<div class="card ycheck" id="yecheck"><h3>年度切り替えの確認</h3>${todo.length?`<p class="ng">まだの手続きが ${todo.length}件 あります。すべて済むと、切り替えられます。</p>`:'<p class="ok"><b>すべての手続きが済んでいます。</b>切り替えられます。</p>'}
+      <ul style="padding-left:20px">${todo.map(i=>`<li class="ng">⚠ まだ：${esc(YSTEPS[i][0])}</li>`).join('')}${fin.map(i=>`<li>✅ 済み：${esc(YSTEPS[i][0])}（${esc(rec(i).date)}・${esc(rec(i).by)}）</li>`).join('')}</ul>
+      <div class="actions">${todo.length?`<button data-act="yego" data-n="${todo[0]+1}">まだの手続きへ</button>`:`<button data-act="yedo">2027年度に切り替える（見本）</button>`}<button class="ghost" data-act="yechk" data-c="0">閉じる</button></div></div>`:'';
+    return head+`<h3 class="sec">年度の切り替え（2027年度へ）</h3>
+    <div class="card">${sw?`<p class="ok" style="margin:0"><b>✅ 2027年度に切り替えました（見本）</b>（${esc(sw.date)}・${esc(sw.by)}／許可：${esc(sw.approver||'')}）</p>`:''}
+      <p style="margin:0">手続きは、どの順番で進めてもかまいません。済み <b>${fin.length}</b> / ${YSTEPS.length}　${todo.length?`<span class="ybad">まだ ${todo.length}件</span>`:'<span class="ygood">すべて済み</span>'}</p>
+      <div class="ybar" aria-hidden="true"><i style="width:${Math.round(fin.length/YSTEPS.length*100)}%"></i></div>
+      <div class="actions"><button data-act="yechk" data-c="1">年度切り替えの操作をする</button></div></div>
+    ${chk}${todo.length?`<h3 class="sec" style="color:light-dark(#c62828,#ff8a7a)">⚠ まだの手続き（${todo.length}件）</h3>`:''}${todo.map(card).join('')}
+    ${fin.length?`<h3 class="sec">✅ 済んだ手続き（${fin.length}件）</h3><p class="muted" style="font-size:14px;margin-top:0">済んだものを直すときは、学院長か副学院長の許可（認証）が要ります。</p>`:''}${fin.map(card).join('')}
+    ${await apprLog(['進級の決定','年度の切り替えの修正','年度の切り替え'],'年度の切り替えの許可の記録')}
+    <div class="actions"><button class="ghost" data-act="yereset">見本を最初に戻す</button></div>`}
   const sel=(n,opts)=>`<select name="${n}">${opts.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`;
   if(tab==='student')return head+`<form class="card" data-form="ymove" data-k="student"><h3>学生の異動を記録する</h3><div class="grid2"><label>学生${`<select name="name">${ss.map(x=>`<option>${esc(x.grade+'年 '+x.name)}</option>`).join('')}<option>（新入生・転入生）</option></select>`}</label><label>種類${sel('type',YTYPES.student)}</label><label>日付<input type="date" name="date" required value="${today}"></label></div><label>理由・メモ<input name="memo" placeholder="例：家庭の事情のため。保証人と面談済み"></label><button>記録する（見本）</button></form><div class="card"><h3>学生の異動の記録</h3>${hist('student')}</div><p class="muted" style="font-size:14px">退学・除籍・留年を記録するときは、学院長か副学院長の認証が要ります。</p>${await apprLog(['進級の決定','卒業の決定','退学などの決定','学籍の変更'])}`;
   return head+`<form class="card" data-form="ymove" data-k="staff"><h3>先生・職員の交代を記録する</h3><div class="grid2"><label>種類${sel('type',YTYPES.staff)}</label><label>氏名<input name="name" required placeholder="例：森本 先生"></label><label>担任・担当<input name="target" placeholder="例：2年の担任、口腔解剖学"></label><label>日付<input type="date" name="date" required value="${today}"></label></div><label>メモ<input name="memo" placeholder="例：前任の佐藤先生から引き継ぎ"></label><button>記録する（見本）</button></form>
@@ -1551,8 +1575,19 @@ Object.assign(ACT,{
   async yestep(el){const n=Number(el.dataset.n);const [t]=YSTEPS[n-1];
     if(n===1){const a=await askOK({title:`「${t}」を進めます`,lead:'見本のため、実際の学籍は変わりません。',need:true,btn:'認証して進める'});if(!a)return;await logAppr('進級の決定','年度の切り替え：'+t,a)}
     else if(!confirm(`「${t}」を進めます。\n見本のため、実際の学籍は変わりません。よろしいですか？`))return;
-    await DB.set('yearSteps','Y'+n,{done:true,date:today,by:me.name});toast('済みにしました（見本）');render()},
-  async yereset(){if(!confirm('年度の切り替えの見本を、最初の状態に戻します。'))return;for(let i=1;i<=YSTEPS.length;i++)await DB.set('yearSteps','Y'+i,{done:false});toast('最初に戻しました');render()}
+    const old=await DB.get('yearSteps','Y'+n);await DB.set('yearSteps','Y'+n,{done:true,date:today,by:me.name,fix:old&&old.fix?old.fix+'→ 直して、もう一度済みにしました':''});toast('済みにしました（見本）');render()},
+  async yefix(el){const n=Number(el.dataset.n);const [t]=YSTEPS[n-1];
+    const a=await askOK({title:`「${t}」を修正します`,lead:'済みの手続きを「まだ」に戻して、直せるようにします。見本のため、実際の学籍は変わりません。',need:true,reason:true,ph:'例：判定会議のあとで、1名の進級が変わったため',btn:'許可を得て修正する'});if(!a)return;
+    await logAppr('年度の切り替えの修正','年度の切り替え：'+t,a);
+    await DB.set('yearSteps','Y'+n,{done:false,fix:`${today} 修正のため「まだ」に戻しました（許可：${a.approver}・理由：${a.why}・${me.name}）`});
+    const sw=await DB.get('yearSteps','SWITCH');if(sw&&sw.done)await DB.set('yearSteps','SWITCH',{done:false});
+    toast('「まだ」に戻しました。直してから、もう一度済みにしてください');render()},
+  async yechk(el){st.yeCheck=el.dataset.c==='1';await render();if(st.yeCheck)document.getElementById('yecheck')?.scrollIntoView({behavior:'smooth',block:'start'})},
+  async yego(el){st.yeCheck=false;await render();document.getElementById('ys'+el.dataset.n)?.scrollIntoView({behavior:'smooth',block:'center'})},
+  async yedo(){const ds=await DB.list('yearSteps');if(YSTEPS.some((_,i)=>!ds.some(d=>d.id==='Y'+(i+1)&&d.done)))throw new Error('まだの手続きがあります');
+    const a=await askOK({title:'2027年度に切り替えます',lead:'すべての手続きが済んでいます。見本のため、実際の学籍は変わりません。',items:YSTEPS.map(([t])=>'✅ '+esc(t)),need:true,btn:'許可を得て切り替える'});if(!a)return;
+    await logAppr('年度の切り替え','2027年度への切り替え',a);await DB.set('yearSteps','SWITCH',{done:true,date:today,by:me.name,approver:a.approver});st.yeCheck=false;toast('2027年度に切り替えました（見本）');render()},
+  async yereset(){if(!confirm('年度の切り替えの見本を、最初の状態に戻します。'))return;for(let i=1;i<=YSTEPS.length;i++)await DB.set('yearSteps','Y'+i,{done:false});await DB.set('yearSteps','SWITCH',{done:false});st.yeCheck=false;toast('最初に戻しました');render()}
 });
 
 // ===== 最終確定と、学院長・副学院長の認証 =====
