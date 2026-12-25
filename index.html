@@ -364,7 +364,7 @@ function seed(){
   let x=11;const rnd=()=>((x=(x*16807)%2147483647)/2147483647);
   const students=[['S001','山田 花子',1],['S002','佐々木 美咲',1],['S003','高橋 愛',1],['S004','井上 結衣',2],['S005','木村 七海',2],['S006','林 優花',2],['S007','清水 彩',3],['S008','森 千尋',3]]
     .map(([id,name,grade])=>({id,name,grade,status:'在籍',admit:2027-grade}));
-  const courses=[{id:'C1',name:'歯科予防処置論',teacherId:'T01',teacher:'佐藤',gradesFinal:true},{id:'C2',name:'歯科保健指導論',teacherId:'T01',teacher:'佐藤',gradesFinal:false},{id:'C3',name:'臨床実習Ⅰ',teacherId:'T02',teacher:'中村',gradesFinal:false},{id:'C4',name:'口腔解剖学',teacherId:'T03',teacher:'小林',gradesFinal:false}];
+  const courses=[{id:'C1',name:'歯科予防処置論',grade:2,teacherId:'T01',teacher:'佐藤',gradesFinal:true},{id:'C2',name:'歯科保健指導論',grade:2,teacherId:'T01',teacher:'佐藤',gradesFinal:false},{id:'C3',name:'臨床実習Ⅰ',grade:3,teacherId:'T02',teacher:'中村',gradesFinal:false},{id:'C4',name:'口腔解剖学',grade:1,teacherId:'T03',teacher:'小林',gradesFinal:false}];
   const attendance=[],grades=[];
   for(const s of students)for(const c of courses){
     const abs=(s.id==='S001'&&c.id==='C4')?3:(s.id==='S005'&&c.id==='C2')?4:Math.floor(rnd()*2);
@@ -410,6 +410,17 @@ function seed(){
 const STAFF=[{uid:'P01',name:'学院長',head:true},{uid:'V01',name:'副学院長',vice:true},{uid:'A01',name:'事務局',admin:true,office:true},{uid:'J01',name:'事務 岡田',office:true},{uid:'T01',name:'佐藤 先生',grades:[2],sen:[2],chief:[2]},{uid:'T02',name:'中村 先生',grades:[3],sen:[3],chief:[3]},{uid:'T03',name:'小林 先生',grades:[1],sen:[1],chief:[1]},{uid:'T05',name:'森本 先生',grades:[1,2]},{uid:'T06',name:'藤井 先生',grades:[3]}];
 const SMSG_MAIL=[['T02','nakamura@example.jp'],['T03','kobayashi@example.jp'],['T05','morimoto@example.jp']]; // 見本：メール通知を登録している先生（架空のアドレス）
 const staffName=u=>(STAFF.find(x=>x.uid===u)||{}).name||u;
+// ===== 学年の担当・講座の講師（事務が入れる）=====
+// staffAssign の A：grades{1:{chief,sen[],team[]}}（名前）、extra[{uid,name}]（あとから足した先生）。保存すると STAFF の印（chief・sen・grades）と、科目の担当（courses.teacher・teacherId）に反映する
+const isTeach=x=>/^T/.test(x.uid);
+const tName=n=>String(n||'').trim().replace(/\s+/g,' ');
+const tUid=n=>{const k=tName(n).replace(/ ?先生$/,'');const x=STAFF.find(y=>isTeach(y)&&y.name.replace(/ ?先生$/,'')===k);return x&&x.uid};
+function applyAssign(a){if(!a||!a.grades)return;for(const e of a.extra||[])if(!STAFF.some(x=>x.uid===e.uid))STAFF.push({uid:e.uid,name:e.name});
+  for(const x of STAFF.filter(isTeach)){x.grades=[];x.sen=[];x.chief=[]}
+  for(const g of [1,2,3]){const r=a.grades[g]||{};const add=(n,k)=>{const u=tUid(n);const x=u&&STAFF.find(y=>y.uid===u);if(x&&!x[k].includes(g))x[k].push(g)};
+    add(r.chief,'chief');add(r.chief,'grades');(r.sen||[]).forEach(n=>{add(n,'sen');add(n,'grades')});(r.team||[]).forEach(n=>add(n,'grades'))}
+  if(me&&me.role==='teacher'){const x=STAFF.find(y=>y.uid===me.uid);if(x){me.grades=[...x.grades];me.sen=[...x.sen]}}}
+async function syncAssign(){if(!me||!['teacher','admin'].includes(me.role))return;try{applyAssign(await DB.get('staffAssign','A'))}catch(e){}}
 // 宛先 → 受け取る人の uid。送った時点の顔ぶれを、メッセージに残す。
 // 宛先のえらびかた（だれからでも同じ）
 const SMOPTS=[['everyone','全職員'],['sen1','1年の専任'],['sen2','2年の専任'],['sen3','3年の専任'],['team1','1年の学年団'],['team2','2年の学年団'],['team3','3年の学年団'],['office','事務'],['head','学院長'],['vice','副学院長']];
@@ -455,7 +466,7 @@ try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S)S=seed();
 if(Array.isArray(S.smsgs)&&!S.smsgs.some(m=>m.id==='SM8'))S.smsgs.push(seedSmsg().find(m=>m.id==='SM8')); // 後から足した見本（学院長から全職員へ）
 if(!('smsgs' in S)){S.mailSettings=S.mailSettings||[];SMSG_MAIL.forEach(([uid,email])=>{if(!S.mailSettings.some(r=>r.id===uid))S.mailSettings.push({id:uid,uid,role:'teacher',name:staffName(uid),email,kinds:['staffmsg']})})} // 職員の掲示板の見本：メール通知を登録している先生（架空のアドレス）
-{const d0=seed();for(const k in d0)if(!(k in S))S[k]=d0[k];for(const m of S.pmsgs||[])if(!m.threadId)m.threadId=m.id==='M3'?'M2':m.id;if(Array.isArray(S.pmsgs)&&!S.pmsgs.some(m=>m.id==='M4'))S.pmsgs.push(seed().pmsgs[0])} // 以前の保存データに、後から増えた台帳を足す
+{const d0=seed();for(const k in d0)if(!(k in S))S[k]=d0[k];{const CG={C1:2,C2:2,C3:3,C4:1};for(const c of S.courses||[])if(c.grade==null&&CG[c.id])c.grade=CG[c.id]}for(const m of S.pmsgs||[])if(!m.threadId)m.threadId=m.id==='M3'?'M2':m.id;if(Array.isArray(S.pmsgs)&&!S.pmsgs.some(m=>m.id==='M4'))S.pmsgs.push(seed().pmsgs[0])} // 以前の保存データに、後から増えた台帳を足す
 if(Array.isArray(S.posts))seed().posts.filter(p=>['P00','P0'].includes(p.id)&&!S.posts.some(q=>q.id===p.id)).forEach(p=>S.posts.push(p)); // 後から足したお知らせを、以前の保存データにも足す
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const Demo={
@@ -524,7 +535,7 @@ const DEMO_USERS={student:{uid:'S004',role:'student',name:'井上 結衣',studen
 const NAV={parent:[['home','ホーム'],['record','出欠'],['pmsg','学院とのやりとり'],['timetable','時間割・行事'],['syllabus','シラバス'],['guide','学院案内'],['mailset','メール通知']],
   student:[['home','ホーム'],['menu','すべての機能'],['timetable','時間割'],['record','出欠・成績'],['request','届け出'],['vaccine','予防接種'],['syllabus','シラバス'],['jobs','求人検索'],['eval','授業評価'],['voice','意見箱'],['consult','相談窓口'],['smsg','学院とのやりとり'],['todo','やることリスト'],['guide','学院案内'],['mailset','メール通知']],
   teacher:[['home','掲示板'],['todoAdmin','課題・持ち物'],['menu','すべての機能'],['guide','学院案内'],['timetable','時間割'],['absent','欠席・遅刻の報告'],['roster','出欠一覧'],['grades','試験の結果・最終合格'],['stulist','学生ごとの試験・出欠'],['eligible','受験資格・進級の判定（専任）'],['classbook','1〜3年の成績・出欠'],['requestAdmin','届け出'],['syllabus','シラバス'],['evalres','授業評価の結果']],
-  admin:[['home','掲示板'],['shutsuganAdmin','WEB出願'],['kengakuAdmin','見学の申込'],['contactAdmin','資料請求・問い合わせ'],['hpNewsAdmin','HPのお知らせ'],['yearend','年度替わり・人事'],['gradArchive','卒業生の記録の保管'],['notice','学院からの連絡'],['pmsgAdmin','保証人・学生との連絡'],['todoAdmin','課題・持ち物'],['gradebook','成績一覧'],['stulist','学生ごとの試験・出欠'],['sfiles','学生の記録・保管庫'],['mailset','メール通知'],['menu','すべての機能'],['guide','学院案内'],['students','学籍管理'],['absentCheck','出欠の確認'],['absent','欠席・遅刻の報告'],['alerts','欠席の警告'],['eligible','受験資格・進級'],['classbook','学年ごとの成績・出欠'],['requestAdmin','届け出'],['vaccineAdmin','予防接種'],['voiceAdmin','意見箱の管理'],['consultAdmin','相談の受付'],['timetable','時間割']]};
+  admin:[['home','掲示板'],['shutsuganAdmin','WEB出願'],['kengakuAdmin','見学の申込'],['contactAdmin','資料請求・問い合わせ'],['hpNewsAdmin','HPのお知らせ'],['yearend','年度替わり・人事'],['assign','学年の担当・講師'],['gradArchive','卒業生の記録の保管'],['notice','学院からの連絡'],['pmsgAdmin','保証人・学生との連絡'],['todoAdmin','課題・持ち物'],['gradebook','成績一覧'],['stulist','学生ごとの試験・出欠'],['sfiles','学生の記録・保管庫'],['mailset','メール通知'],['menu','すべての機能'],['guide','学院案内'],['students','学籍管理'],['absentCheck','出欠の確認'],['absent','欠席・遅刻の報告'],['alerts','欠席の警告'],['eligible','受験資格・進級'],['classbook','学年ごとの成績・出欠'],['requestAdmin','届け出'],['vaccineAdmin','予防接種'],['voiceAdmin','意見箱の管理'],['consultAdmin','相談の受付'],['timetable','時間割']]};
 // どの立場でも開ける画面（見本の画面は SAMPLES 側で別に許可）
 const OPEN=['menu','timetable','syllabus','jobs','guide','mailset'];
 
@@ -1110,7 +1121,7 @@ const YSTEPS=[
   ['3年生を卒業にし、卒業生管理へ移す','卒業生は、本人の同意のうえで、連絡先と勤務先を卒業生管理に引き継ぎます。あわせて、全成績・出欠などの記録を1人ずつまとめて保管します（A：Supabaseの非公開の保管場所、B：学院のGoogleの共有ドライブ）。'],
   ['1・2年生の学年を1つ上げる','留年・休学の人は、学年を上げずに残します。'],
   ['合格者を新入生として登録する','入試管理の合格者に、学籍番号を振って学籍に入れます。保証人のIDも、学籍番号で作ります。'],
-  ['新しい年度の時間割と担任を決める','クラス担任・担当科目・時間割を、新しい年度に切り替えます。'],
+  ['新しい年度の時間割と担任を決める','クラス担任・担当科目・時間割を、新しい年度に切り替えます。学年主任・学年の専任・講座の講師は「学年の担当・講師」の画面で入れます。'],
   ['卒業・退学した人のログインを止める','学生と保証人の両方を止めます。記録は消さずに、決められた年数のあいだ残します。']];
 const YTYPES={student:['入学','退学','休学','復学','留年','転入','除籍'],staff:['着任','退任','担任の交代','担当科目の交代','役職の変更']};
 // ===== 卒業生の記録の保管（事務）=====
@@ -1127,6 +1138,20 @@ async function archiveGrads(){const [ss,cs,gr,att,el]=await Promise.all([DB.list
   return gs.length}
 // 開けるのは、事務・学院長・副学院長（head・vice は、学院長・副学院長のログインを作ったときの印）
 const arCan=()=>me.role==='admin'||!!me.head||!!me.vice;
+V.assign=async()=>{if(me.role!=='admin')return empty('この画面は、事務だけが使います');const cs=await DB.list('courses');
+  const names=STAFF.filter(isTeach).map(x=>x.name);const dl=`<datalist id="tnames">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`;
+  const nm=u=>u?staffName(u):'';const of=(g,k)=>STAFF.filter(x=>isTeach(x)&&(x[k]||[]).includes(g)).map(x=>x.name);
+  const card=g=>{const chief=of(g,'chief')[0]||'',sen=of(g,'sen'),team=of(g,'grades').filter(n=>n!==chief&&!sen.includes(n));const gc=cs.filter(c=>Number(c.grade)===g);
+    return `<fieldset class="card"><legend><b>${g}年生</b></legend><div class="grid2">
+     <label>学年主任<input name="chief${g}" list="tnames" value="${esc(chief)}" placeholder="例：小林 先生"></label>
+     <label>学年の専任<small class="muted">（2人以上は「、」で区切る）</small><input name="sen${g}" list="tnames" value="${esc(sen.join('、'))}" placeholder="例：小林 先生"></label></div>
+     <label>ほかに学年団に入る先生<small class="muted">（「、」で区切る。学年主任・専任は自動で入ります）</small><input name="team${g}" value="${esc(team.join('、'))}" placeholder="例：森本 先生、藤井 先生"></label>
+     <h4 style="margin:10px 0 4px">講座の講師</h4>${gc.length?gc.map(c=>`<label>${esc(c.name)}<input name="c_${esc(c.id)}" list="tnames" value="${esc(nm(c.teacherId)||c.teacher||'')}" placeholder="講師の名前"></label>`).join(''):'<p class="muted" style="font-size:14px">この学年の講座は、まだ登録されていません。</p>'}</fieldset>`};
+  return `<div class="card note"><h3>学年の担当・講座の講師</h3><p style="margin:0">学年ごとに、<b>学年主任・学年の専任・各講座の講師</b>の名前を入れて保存すると、ポータル全体に反映されます。</p>
+   <ul style="margin:6px 0 0;padding-left:20px;font-size:15px"><li>職員の掲示板の宛先（○年の専任・○年の学年団）</li><li>各講座の担当（「試験の結果・最終合格」を入れられる先生）と、学生ごとの一覧の担当の名前</li><li>専任の先生が見る「受験資格・進級の判定」の学年</li></ul>
+   <p class="muted" style="font-size:14px;margin:8px 0 0">名前は、入れ始めると登録されている先生が出ます。まだ登録されていない名前を入れると、新しい先生として足します。年度の切り替えの「新しい年度の時間割と担任を決める」のときにも使います。名前はすべて架空です。</p></div>
+   <form data-form="assign">${dl}${[1,2,3].map(card).join('')}<div class="actions"><button>保存して反映する</button></div></form>`};
+
 V.gradArchive=async()=>{if(!arCan())return empty('この画面は、事務・学院長・副学院長だけが開けます');
   const [xs,log]=await Promise.all([DB.list('gradArchives'),DB.list('archiveLog')]);const fys=[...new Set(xs.map(x=>x.fy))].sort((a,b)=>b-a);
   const head=`<div class="card note"><h3>卒業生の記録の保管</h3><p style="margin:0 0 6px">卒業のときに、1人ずつ<b>全成績（本試験・再試験・最終合格）・出欠・受験資格・入試の記録・前の学年の記録・賞罰</b>をまとめ、2か所に保管します。</p>
@@ -1631,6 +1656,14 @@ Object.assign(ACT,{
   async fdel(el){if(!confirm('このファイルを削除します。元に戻せません。よろしいですか？'))return;await FDB.del(el.dataset.id);toast('削除しました');render()}
 });
 Object.assign(FORM,{
+  async assign(f,d){const split=v=>String(v||'').split(/[、,，]/).map(tName).filter(Boolean);const old=await DB.get('staffAssign','A')||{};const extra=[...(old.extra||[])];
+    const need=new Set();for(const g of [1,2,3]){[d['chief'+g],...split(d['sen'+g]),...split(d['team'+g])].forEach(n=>{if(tName(n))need.add(tName(n))})}
+    for(const c of await DB.list('courses'))if(tName(d['c_'+c.id]))need.add(tName(d['c_'+c.id]));
+    const added=[];for(const n of need)if(!tUid(n)){const uid='T'+(100+extra.length+1);const name=/先生$/.test(n)?n:n+' 先生';extra.push({uid,name});STAFF.push({uid,name,grades:[],sen:[],chief:[]});added.push(name)}
+    const grades={};for(const g of [1,2,3])grades[g]={chief:tName(d['chief'+g]),sen:split(d['sen'+g]),team:split(d['team'+g])};
+    await DB.set('staffAssign','A',{grades,extra,at:new Date().toISOString(),by:me.name});applyAssign({grades,extra});
+    for(const c of await DB.list('courses')){const n=tName(d['c_'+c.id]);if(!n)continue;const u=tUid(n);if(u&&u!==c.teacherId)await DB.update('courses',c.id,{teacherId:u,teacher:staffName(u).replace(/ ?先生$/,'')})}
+    return `保存しました。掲示板の宛先・講座の担当に反映しました${added.length?`（新しい先生：${added.join('、')}）`:''}`},
   async ymove(f,d){let a=null;if(f.dataset.k==='student'&&['退学','除籍','留年'].includes(d.type)){a=await askOK({title:`「${d.type}」を記録します`,lead:`<b>${esc(d.name)}</b>：${esc(d.type)}（${esc(d.date)}）`,need:true,btn:'認証して記録する'});if(!a)throw new Error('やめました');await logAppr('退学などの決定',`${d.name}：${d.type}`,a)}
     await DB.add('personnel',{kind:f.dataset.k,type:d.type,name:d.name,target:d.target||'',date:d.date,memo:d.memo||'',by:me.name,at:new Date().toISOString()});return '記録しました（見本のため、学籍や先生の登録は変わりません）'}
 });
@@ -1975,11 +2008,11 @@ const NAVG={
   parent:[['毎日見る',['home','record','pmsg','timetable']],['調べる',['syllabus','guide']],['設定',['mailset']]],
   student:[['毎日見る',['home','timetable','todo','record']],['手続き・連絡',['request','smsg','vaccine','eval']],['相談',['voice','consult']],['調べる',['syllabus','jobs','guide']],['そのほか',['menu','mailset']]],
   teacher:[['毎日使う',['home','timetable','absent','roster']],['授業',['grades','todoAdmin','syllabus','evalres']],['学生',['stulist','classbook','eligible','requestAdmin']],['そのほか',['menu','guide']]],
-  admin:[['毎日使う',['home','absentCheck','requestAdmin','pmsgAdmin','notice']],['受験生・ホームページ',['shutsuganAdmin','kengakuAdmin','contactAdmin','hpNewsAdmin']],['学生の管理',['students','classbook','absent','alerts','eligible','gradebook','stulist','vaccineAdmin','sfiles']],['学生の声',['voiceAdmin','consultAdmin']],['授業',['todoAdmin','timetable']],['年度・設定',['yearend','gradArchive','mailset','menu','guide']]]};
+  admin:[['毎日使う',['home','absentCheck','requestAdmin','pmsgAdmin','notice']],['受験生・ホームページ',['shutsuganAdmin','kengakuAdmin','contactAdmin','hpNewsAdmin']],['学生の管理',['students','classbook','absent','alerts','eligible','gradebook','stulist','vaccineAdmin','sfiles']],['学生の声',['voiceAdmin','consultAdmin']],['授業',['todoAdmin','timetable']],['年度・設定',['assign','yearend','gradArchive','mailset','menu','guide']]]};
 const TABS={parent:['home','record','pmsg','timetable'],student:['home','timetable','record','smsg'],teacher:['home','timetable','absent','grades'],admin:['home','absentCheck','pmsgAdmin','shutsuganAdmin']};
 const SHORT={pmsg:'やりとり',smsg:'やりとり',pmsgAdmin:'連絡',absent:'欠席報告',record:'出欠・成績',timetable:'時間割',shutsuganAdmin:'WEB出願',absentCheck:'出欠確認'};
 const IP={home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',cal:'M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5',chart:'M5 20V11 M12 20V4 M19 20v-7',chat:'M4 5h16v11H10l-5 4v-4H4z',check:'M4 12l5 5L20 6',pen:'M4 20l4-1 11-11-3-3L5 16z M14 7l3 3',doc:'M6 3h9l4 4v14H6z M14 3v5h5 M9 13h7 M9 17h5',list:'M9 6h11 M9 12h11 M9 18h11 M4.5 6h.01 M4.5 12h.01 M4.5 18h.01',grid:'M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z',book:'M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z M5 16a4 4 0 0 1 4-4h10',bell:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 20a2 2 0 0 0 4 0',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0',mail:'M3 6h18v12H3z M3 7l9 6 9-6',info:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 11v5 M12 8h.01',heart:'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z',globe:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18',shield:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z M9 12l2 2 4-4',folder:'M3 6h7l2 2h9v11H3z',warn:'M12 4l9 16H3z M12 10v4 M12 17h.01',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',job:'M4 8h16v11H4z M9 8V5h6v3',arrow:'M5 12h14 M13 6l6 6-6 6'};
-const IK={gradArchive:'shield',stulist:'list',classbook:'chart',home:'home',timetable:'cal',record:'chart',gradebook:'chart',evalres:'chart',pmsg:'chat',smsg:'chat',pmsgAdmin:'chat',absent:'check',absentCheck:'check',roster:'list',grades:'pen',shutsuganAdmin:'doc',kengakuAdmin:'doc',contactAdmin:'mail',hpNewsAdmin:'globe',request:'doc',requestAdmin:'doc',todo:'list',todoAdmin:'list',vaccine:'shield',vaccineAdmin:'shield',syllabus:'book',jobs:'job',eval:'star',voice:'heart',voiceAdmin:'heart',consult:'heart',consultAdmin:'heart',guide:'info',mailset:'mail',menu:'grid',notice:'bell',students:'user',alerts:'warn',eligible:'check',sfiles:'folder',yearend:'arrow'};
+const IK={assign:'user',gradArchive:'shield',stulist:'list',classbook:'chart',home:'home',timetable:'cal',record:'chart',gradebook:'chart',evalres:'chart',pmsg:'chat',smsg:'chat',pmsgAdmin:'chat',absent:'check',absentCheck:'check',roster:'list',grades:'pen',shutsuganAdmin:'doc',kengakuAdmin:'doc',contactAdmin:'mail',hpNewsAdmin:'globe',request:'doc',requestAdmin:'doc',todo:'list',todoAdmin:'list',vaccine:'shield',vaccineAdmin:'shield',syllabus:'book',jobs:'job',eval:'star',voice:'heart',voiceAdmin:'heart',consult:'heart',consultAdmin:'heart',guide:'info',mailset:'mail',menu:'grid',notice:'bell',students:'user',alerts:'warn',eligible:'check',sfiles:'folder',yearend:'arrow'};
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IP[IK[k]||k]||IP.grid}"/></svg>`;
 const LABEL={};for(const r in NAV)for(const [v,l] of NAV[r])LABEL[v]=LABEL[v]||l;
 function navLabel(v){return (me&&(NAV[me.role].find(([k])=>k===v)||[])[1])||LABEL[v]||(SAMPLES[v]&&SAMPLES[v].title)||''}
@@ -2007,7 +2040,7 @@ function header(){
     ?!me?'':`<details><summary>試作：${esc(me.name)}としてログイン中（説明を見る）</summary><p>${SHARED?'データは<b>みんなで共有</b>されます（ほかの人の変更は20秒ほどで反映）。<b>架空のデータだけ</b>を入れてください。本物の名前や個人情報は入れないでください。':'データはこのブラウザの中だけに保存されます（サンプルデータ）。'}別の立場を試すときは、ログアウトして入り直してください。 <button class="ghost" style="min-height:32px;padding:0 10px;font-size:13px" data-act="reset">${SHARED?'みんなのデータを初期状態に戻す':'初期状態に戻す'}</button></p></details>`
     :'Firebaseに接続中';
 }
-async function render(){if(st.vault&&(st.view!=='sfiles'||st.vault.sid!==(st.fs||'S004'))){st.vault=null;if(PREV){URL.revokeObjectURL(PREV.url);PREV=null}}header();const m=$('#main');
+async function render(){await syncAssign();if(st.vault&&(st.view!=='sfiles'||st.vault.sid!==(st.fs||'S004'))){st.vault=null;if(PREV){URL.revokeObjectURL(PREV.url);PREV=null}}header();const m=$('#main');
   if(!me&&MODE==='demo'){m.innerHTML=`<form class="card login" data-form="demologin" novalidate><h3>ログイン</h3>
     <p class="muted" style="font-size:14px">これは試作です。IDとパスワードは<b>何を入れても、空のままでも</b>入れます。表示されるのは架空のサンプルデータです。実際の個人情報は入力しないでください。</p>
     <label>ID（学籍番号・職員番号。保証人の方は、学生の学籍番号）<input name="id" autocomplete="off" placeholder="例 S004"></label>
