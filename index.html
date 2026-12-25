@@ -72,7 +72,8 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:700;font-size:15p
 details.card summary{cursor:pointer;font-weight:700;display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:32px}
 details.card form{margin-top:16px}
 .rate{display:flex;gap:6px}
-.rate.dests{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.dests span{padding:9px 8px!important;line-height:1.3}.dests small{display:block;font-size:11px;font-weight:400;opacity:.85}.dests input:checked+span b::before{content:'✓ '}.syslink{text-align:center;margin:28px 0 8px}.syslink button{background:none;border:0;min-height:0;padding:4px 8px;color:var(--mut,#8a94a6);font-size:12px;font-weight:400;opacity:.55;text-decoration:underline}
+.rate.dests{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.dests span{padding:9px 8px!important;line-height:1.3}.dests small{display:block;font-size:11px;font-weight:400;opacity:.85}.dests input:checked+span b::before{content:'✓ '}.sysplan{margin:10px 0;padding:8px 12px;border-left:4px solid var(--ok,#2e7d32);background:light-dark(#eef7ef,#1d2b20);border-radius:6px;font-size:14px}.sysplan ul{margin:4px 0 0;padding-left:1.2em}
+.syslink{text-align:center;margin:28px 0 8px}.syslink button{background:none;border:0;min-height:0;padding:4px 8px;color:var(--mut,#8a94a6);font-size:12px;font-weight:400;opacity:.55;text-decoration:underline}
 .systabs{display:flex;flex-wrap:wrap;gap:6px}.systabs button{min-height:38px;padding:0 12px;font-size:14px}.sysok{color:var(--ok);font-weight:700}.sysng{color:light-dark(#c62828,#ff8a7a);font-weight:700}
 .ksday{border-top:1px solid var(--line,#dfe6f0);padding:8px 0}.ksday h4{margin:4px 0 6px;font-size:15px}
 details.ks{margin:4px 0}details.ks>summary{cursor:pointer;font-size:14px;padding:4px 2px;}details.ks .ksb{font-size:13px;padding:6px 10px;background:light-dark(#f6f8fb,#1c2230);border-radius:8px;margin:4px 0}
@@ -1183,7 +1184,8 @@ async function kaishuView(){let xs;try{xs=await kaishuLoad()}catch(e){return `<d
 V.sysadmin=async()=>{const t=st.sysT||'acct';const X=st.sysX=st.sysX||{stop:{},lock:{S005:true},code:{},role:{},maint:false,msg:'ただいま点検中です。12時ごろに使えるようになります。'};
   const tabs=`<div class="systabs" role="tablist">${SYSTABS.map(([k,l])=>`<button class="${t===k?'':'ghost'}" data-act="systab" data-t="${k}" role="tab" aria-selected="${t===k}">${l}</button>`).join('')}</div>`;
   const head=`<div class="card note"><div class="head"><h3>🔧 管理人の画面（見本）</h3><button class="ghost" data-act="sysclose">ログイン画面にもどる</button></div>
-   <p class="warn" style="font-size:14px;margin:0">見本の画面です。本番では、ポータル担当の先生と事務の責任者（1〜2人）だけが、開くたびに確認をして入ります。今はログインなしで見られます。表示はすべて架空で、ここで押した操作は保存しません（この画面を閉じると元にもどります）。</p>${tabs}</div>`;
+   <p class="warn" style="font-size:14px;margin:0">見本の画面です。本番では、ポータル担当の先生と事務の責任者（1〜2人）だけが、開くたびに確認をして入ります。今はログインなしで見られます。表示はすべて架空で、ここで押した操作は保存しません（この画面を閉じると元にもどります）。</p>
+   <div class="sysplan"><b>🔐 入室と管理人について（予定）</b><ul><li>GitHub か Google の<b>二段階認証（2重認証）</b>で入室します。</li><li>最初は<b>ポータル担当の2名</b>で管理し、慣れてきたら、学院の先生方か事務の方へ管理人を引き継いでもらいます。</li></ul></div>${tabs}</div>`;
   const ss=(await DB.list('students')).sort((a,b)=>a.id.localeCompare(b.id));let body='';
   if(t==='acct'){const ppl=[...STAFF.map(x=>({id:x.uid,name:x.name,role:x.head?'学院長':x.vice?'副学院長':x.office&&!isTeach(x)?'事務':'専任・講師'})),...ss.map(x=>({id:x.id,name:x.name,role:`学生（${x.grade}年）`,st:x.status})),...ss.slice(0,3).map(x=>({id:'G-'+x.id,name:x.name+'さんの保証人',role:'保証人'}))];
     body=`<div class="card"><h3>1 アカウント</h3><p class="muted" style="font-size:14px">登録コードを出す・ログインを止める・暗証番号のまちがいで止まった人を解除する。卒業・退学・退任した人は、ここで止めます。</p>
