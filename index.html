@@ -784,13 +784,15 @@ function funToday(){const d=new Date(),m=d.getMonth()+1,dd=d.getDate(),w=d.getDa
   if(md===1108)L.push('11月8日は「いい歯の日」！');
   return L}
 function funWho(){const W=FUN.say.who;if(!me)return [];if(me.role==='student')return W['student'+Number(me.grade)]||[];return W[me.role]||[]}
-function funLine(){const t=funToday(),w=funWho();let x,n=0;do{const r=Math.random();x=t.length&&r<.25?pickOne(t):w.length&&r<.45?pickOne(w):r<.62?pickOne(FUN.say.black):pickOne(FUN.say.poke);n++}while(x===FUN.lastLine&&n<6);FUN.lastLine=x;return x}
+// たまに（12回に1回くらい）、試作の直したいところを知らせてもらう一言を言う
+const FB_LINE='直したいところは、ポータル担当の先生に伝えてね',FB_RATE=1/12;
+function funLine(){if(FUN.lastLine!==FB_LINE&&Math.random()<FB_RATE)return FUN.lastLine=FB_LINE;const t=funToday(),w=funWho();let x,n=0;do{const r=Math.random();x=t.length&&r<.25?pickOne(t):w.length&&r<.45?pickOne(w):r<.62?pickOne(FUN.say.black):pickOne(FUN.say.poke);n++}while(x===FUN.lastLine&&n<6);FUN.lastLine=x;return x}
 function funMake(cls,img,text,ms){if(FUN.off||!me)return null;const L=document.getElementById('fun');if(!L)return null;
   const d=document.createElement('div');d.className='fm '+cls;d.innerHTML=`${text?`<div class="bub">${esc(text)}<button type="button" data-funoff>もう出さない</button></div>`:''}<img src="img/fun/${img}.png" alt="">`;
   d.addEventListener('click',e=>{if(e.target.closest('[data-funoff]')){FUN.off=true;try{localStorage.setItem('gp-fun-off','1')}catch(_){}d.remove();toast('このブラウザでは、もも丸たちはもう出てきません');return}
     const b=d.querySelector('.bub');if(b){b.firstChild.textContent=funLine()}else{d.insertAdjacentHTML('afterbegin',`<div class="bub">${esc(funLine())}</div>`)}});
   L.append(d);if(ms)setTimeout(()=>d.remove(),ms);return d}
-function funWalk(){const td=funToday();const t=td.length&&Math.random()<.5?pickOne(td):FUN.say.hi[new Date().getHours()<11?0:1+Math.floor(Math.random()*3)];
+function funWalk(){const td=funToday();const t=Math.random()<FB_RATE?FB_LINE:td.length&&Math.random()<.5?pickOne(td):FUN.say.hi[new Date().getHours()<11?0:1+Math.floor(Math.random()*3)];
   const d=funMake('walk','mm-walk','',0);if(!d)return;
   setTimeout(()=>{if(!d.isConnected)return;d.querySelector('img').src='img/fun/mm-book.png';d.insertAdjacentHTML('afterbegin',`<div class="bub">${esc(t)}<button type="button" data-funoff>もう出さない</button></div>`)},2650);
   setTimeout(()=>{if(!d.isConnected)return;d.querySelector('.bub')?.remove();d.querySelector('img').src='img/fun/mm-run.png';d.classList.add('leave')},8200);
