@@ -72,7 +72,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:700;font-size:15p
 details.card summary{cursor:pointer;font-weight:700;display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:32px}
 details.card form{margin-top:16px}
 .rate{display:flex;gap:6px}
-.rate.dests{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.dests span{padding:9px 8px!important;line-height:1.3}.dests small{display:block;font-size:11px;font-weight:400;opacity:.85}.dests input:checked+span b::before{content:'✓ '}.dests label.inc{opacity:.45}form[data-kind=staff] .fornotice,form[data-kind=notice] .forstaff{display:none}.dests label.inc span::after{content:attr(data-inc);display:block;font-size:11px;font-weight:700}
+.rate.dests{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.dests span{padding:9px 8px!important;line-height:1.3}.dests small{display:block;font-size:11px;font-weight:400;opacity:.85}.dests input:checked+span b::before{content:'✓ '}.dests label.inc{opacity:.45}.rtk .rt{display:flex;align-items:center;gap:6px;margin:2px 0}.rtk .rt[hidden]{display:none}.rtk .rt small{min-width:6.5em;font-size:12px}.rtk .rt input{max-width:6em}form[data-kind=staff] .fornotice,form[data-kind=notice] .forstaff{display:none}.dests label.inc span::after{content:attr(data-inc);display:block;font-size:11px;font-weight:700}
 form[data-form=todo] .tfor{display:none}form[data-form=todo][data-scope=grade] .tfor[data-for=grade],form[data-form=todo][data-scope=person] .tfor[data-for=person],form[data-form=todo][data-scope=all] .tfor[data-for=all]{display:block}.rate label{flex:1;margin:0}.rate input{position:absolute;opacity:0}
 .rate span{display:block;text-align:center;padding:9px 0;border:1.5px solid var(--line);border-radius:10px;font-weight:700}
 .rate input:checked+span{background:var(--pri);border-color:var(--pri);color:light-dark(#fff,#062026)}
@@ -963,11 +963,12 @@ const V={
        <td class="num">${E.x.p} / ${E.x.t}回${absNote(E.x)}</td>
        <td>${E.ok?'<span class="badge ok">○ あり</span>':`<span class="badge warn">× なし</span><div class="muted" style="font-size:12px">${esc(E.why.join('・'))}</div>`}</td>
        <td><input class="score" type="number" min="0" max="100" inputmode="numeric" name="${esc(s.id)}" value="${esc(g?.score??'')}" aria-label="${esc(s.name)}の本試験の点数" ${dis}></td>
-       <td><input class="retake" type="number" min="0" max="100" inputmode="numeric" name="${esc(s.id)}__r" value="${esc(g?.retake??'')}" aria-label="${esc(s.name)}の再試験の点数" ${dis||(low?'':'disabled')} placeholder="${low?'':'—'}"></td>
+       <td class="rtk">${RTK.map(([k,l],n)=>{const prev=n===0?g?.score:g?.[RTK[n-1][0]],open=hasV(prev)&&Number(prev)<60,v=g?.[k]??'';
+         return `<label class="rt" ${open||hasV(v)?'':'hidden'}><small>${l}</small><input class="retake" data-n="${n}" type="number" min="0" max="100" inputmode="numeric" name="${esc(s.id)}__r${n+1}" value="${esc(v)}" aria-label="${esc(s.name)}の${l}の点数" ${dis||(open?'':'disabled')}></label>`}).join('')}${low?'':'<span class="muted rt0">—</span>'}</td>
        <td>${E.ok?`<select class="pass" name="${esc(s.id)}__p" aria-label="${esc(s.name)}の最終合格" ${lock?'disabled':''}><option value="">（点数から：${esc(passOf(g?{...g,pass:''}:null)||'未入力')}）</option><option ${pv==='合格'?'selected':''}>合格</option><option ${pv==='不合格'?'selected':''}>不合格</option></select>`:'<span class="badge warn">不合格（受験資格なし）</span>'}</td></tr>`}).join('');
     return `<form class="card" data-form="grades" data-c="${esc(c.id)}"><div class="head"><h3>試験の結果・最終合格</h3>${courseSel(cs,c)}</div>
-    ${c.gradesLocked?`<p><span class="badge ok">最終決定済み（${esc(c.lockedBy||'')}）・学生に公開中</span></p>`:lock?'<p><span class="badge ok">確定済み・学生に公開中</span> <span class="muted" style="font-size:14px">事務で、学院長・副学院長の最終決定待ち</span></p>':'<p class="muted" style="font-size:14px">出欠から、受験資格（○／×）が自動で出ます。受験資格がない人は点数を入れられません。本試験が60点未満の人は、再試験の点数を入れられます。<b>最終合格</b>は先生が付けます（空のときは点数から：60点以上で合格）。「保存」だけでは学生に公開されません。</p>'}
-    <div class="scroll"><table class="stack gtable"><thead><tr><th>学籍番号</th><th>氏名</th><th>出席</th><th>受験資格</th><th>本試験</th><th>再試験</th><th>最終合格</th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${c.gradesLocked?`<p><span class="badge ok">最終決定済み（${esc(c.lockedBy||'')}）・学生に公開中</span></p>`:lock?'<p><span class="badge ok">確定済み・学生に公開中</span> <span class="muted" style="font-size:14px">事務で、学院長・副学院長の最終決定待ち</span></p>':'<p class="muted" style="font-size:14px">出欠から、受験資格（○／×）が自動で出ます。受験資格がない人は点数を入れられません。本試験が60点未満の人は再試験、再試験も60点未満なら再々試験、その次は再々再試験と、3回まで点数を入れられます。<b>最終合格</b>は先生が付けます（空のときは点数から：60点以上で合格）。「保存」だけでは学生に公開されません。</p>'}
+    <div class="scroll"><table class="stack gtable"><thead><tr><th>学籍番号</th><th>氏名</th><th>出席</th><th>受験資格</th><th>本試験</th><th>再試験（3回まで）</th><th>最終合格</th></tr></thead><tbody>${rows}</tbody></table></div>
     ${lock?'':`<div class="actions"><button>保存</button><button type="button" class="ghost" data-act="finalize">確定して公開</button></div>`}</form>
     <p class="muted" style="font-size:14px">学生ひとりずつの、全科目の試験と出欠は「<a href="#" data-act="view" data-v="stulist">学生ごとの試験・出欠</a>」で見られます。</p>`},
 
@@ -1135,7 +1136,7 @@ const GRAD_FY=2026;
 async function archiveGrads(){const [ss,cs,gr,att,el]=await Promise.all([DB.list('students'),DB.list('courses'),DB.list('grades'),DB.list('attendance'),DB.list('eligibility')]);
   const gs=ss.filter(s=>s.status==='在籍'&&Number(s.grade)===3);const now=new Date().toISOString();
   for(const s of gs){const cur=cs.map(c=>{const g=gr.find(r=>r.studentId===s.id&&r.courseId===c.id),E=eligOf(s.id,c.id,att,el);
-      return {course:c.name,teacher:c.teacher,p:E.x.p,t:E.x.t,elig:E.ok,why:E.why,score:g?g.score:'',retake:g?g.retake??'':'',pass:E.ok?passOf(g):'不合格'}});
+      return {course:c.name,teacher:c.teacher,p:E.x.p,t:E.x.t,elig:E.ok,why:E.why,score:g?g.score:'',retake:g?g.retake??'':'',retake2:g?g.retake2??'':'',retake3:g?g.retake3??'':'',pass:E.ok?passOf(g):'不合格'}});
     await DB.set('gradArchives',`G${GRAD_FY}_${s.id}`,{fy:GRAD_FY,sid:s.id,name:s.name,admit:s.admit,at:now,by:me.name,
       record:{nyushi:nyOf(s),shobatsu:sbOf(s),hist:histOf(s),cur,attAll:rateOf(att.filter(a=>a.studentId===s.id))},savedA:now,savedB:''})}
   return gs.length}
@@ -1167,7 +1168,7 @@ V.gradArchive=async()=>{if(!arCan())return empty('この画面は、事務・学
     return `<div class="card" id="ardetail"><div class="head"><h3>${esc(x.name)}さん（${esc(x.fy)}年度 卒業・学籍番号 ${esc(x.sid)}）</h3><button class="ghost" data-act="arclose">閉じる</button></div>
      <p class="muted" style="font-size:14px">${esc(jpTime(x.at))}に${esc(x.by)}がまとめました。入学 ${esc(x.admit)}年度・入試：${esc(ny.type||'—')}（${esc(ny.school||'—')}）。全体の出席率 ${esc((r.attAll||{}).r??'—')}%。</p>
      <h4>3年次の成績・出欠</h4><div class="scroll"><table class="stack"><thead><tr><th>科目</th><th>出席</th><th>受験資格</th><th>本試験</th><th>再試験</th><th>最終合格</th></tr></thead><tbody>
-     ${(r.cur||[]).map(c=>`<tr><td>${esc(c.course)}<div class="muted" style="font-size:12px">${esc(c.teacher)}</div></td><td class="num">${c.p} / ${c.t}回</td><td>${c.elig?'○':`<span class="warn">×</span> <span style="font-size:12px">${esc(c.why.join('・'))}</span>`}</td><td class="num">${c.score!==''?esc(c.score)+'点':'—'}</td><td class="num">${c.retake!==''?esc(c.retake)+'点':'—'}</td><td>${passTag(c.pass)}</td></tr>`).join('')}</tbody></table></div>
+     ${(r.cur||[]).map(c=>`<tr><td>${esc(c.course)}<div class="muted" style="font-size:12px">${esc(c.teacher)}</div></td><td class="num">${c.p} / ${c.t}回</td><td>${c.elig?'○':`<span class="warn">×</span> <span style="font-size:12px">${esc(c.why.join('・'))}</span>`}</td><td class="num">${c.score!==''?esc(c.score)+'点':'—'}</td><td style="font-size:13px">${esc(rtTxt(c))||'—'}</td><td>${passTag(c.pass)}</td></tr>`).join('')}</tbody></table></div>
      ${(r.hist||[]).map(h=>`<h4>${h.year}年次（${h.fy}年度）</h4><p style="font-size:14px;margin:0">${h.scores.map(([c,v])=>`${esc(c)} ${v}点`).join('・')}　出席率 ${h.att}%${h.clinic?`<br>臨床実習：${esc(h.clinic.where)}（${esc(h.clinic.term)}・評価 ${esc(h.clinic.eval)}）`:''}</p>`).join('')}
      <h4>賞罰</h4><p style="font-size:14px;margin:0">${(r.shobatsu||[]).map(b=>`${esc(b.date)} ${esc(b.kind)}：${esc(b.body)}`).join('<br>')||'なし'}</p></div>`};
   const groups=fys.map(fy=>{const ys=xs.filter(x=>x.fy===fy).sort((a,b)=>a.sid.localeCompare(b.sid));const a=ys.every(x=>x.savedA),bAt=ys.every(x=>x.savedB)?ys[0].savedB:'';
@@ -1279,7 +1280,7 @@ V.stulist=async()=>{const [ss,cs,gr,att,el]=await Promise.all([DB.list('students
     const pv=E.ok?passOf(g):'不合格';const stt=c.gradesLocked?'<span class="badge ok">最終決定</span>':c.gradesFinal?'<span class="badge">先生が確定</span>':g?'<span class="muted">入力中</span>':'<span class="muted">—</span>';
     return `<tr><td>${esc(c.name)}${mine?' <span class="badge ok">担当</span>':''}<div class="muted" style="font-size:12px">${esc(c.teacher)}</div></td><td class="num">${E.x.p} / ${E.x.t}回<div class="muted" style="font-size:12px">欠席 ${E.x.t-E.x.p}回</div>${absNote(E.x)}</td>
      <td>${E.ok?'<span class="badge ok">○</span>':`<span class="badge warn">×</span><div class="muted" style="font-size:12px">${esc(E.why.join('・'))}</div>`}</td>
-     <td class="num ${g&&Number(g.score)<60?'warn':''}">${g&&g.score!==''&&g.score!=null?esc(g.score)+'点':'<span class="muted">—</span>'}</td><td class="num">${g&&g.retake!==''&&g.retake!=null?esc(g.retake)+'点':'<span class="muted">—</span>'}</td>
+     <td class="num ${g&&Number(g.score)<60?'warn':''}">${g&&g.score!==''&&g.score!=null?esc(g.score)+'点':'<span class="muted">—</span>'}</td><td style="font-size:13px">${rtTxt(g)?esc(rtTxt(g)):'<span class="muted">—</span>'}</td>
      <td>${passTag(pv)}${E.ok?'':'<div class="muted" style="font-size:12px">受験資格なし</div>'}</td><td>${stt}</td></tr>`}).join('');
   const ngN=cs.filter(c=>{const g=gr.find(r=>r.studentId===s.id&&r.courseId===c.id),E=eligOf(s.id,c.id,att,el);return !E.ok||passOf(g)==='不合格'}).length;
   return `<div class="card"><div class="head"><h3>学生ごとの試験・出欠</h3><label class="inline">学生<select data-change="slS">${act.map(x=>`<option value="${esc(x.id)}" ${x.id===s.id?'selected':''}>${esc(x.grade)}年 ${esc(x.name)}</option>`).join('')}</select></label></div>
@@ -1530,9 +1531,10 @@ let tt;function toast(m,err){const t=$('#toast');t.textContent=m;t.className='on
 
 async function saveGrades(f,final){const cid=f.dataset.c;
   for(const i of f.querySelectorAll('input.score'))if(i.value!==''&&!i.disabled){const n=Number(i.value);if(n<0||n>100)throw new Error('点数は0〜100で入力してください');
-    const r=f.querySelector(`input.retake[name="${i.name}__r"]`),pp=f.querySelector(`select.pass[name="${i.name}__p"]`);const rv=r&&!r.disabled&&r.value!==''?Number(r.value):'';
-    if(rv!==''&&(rv<0||rv>100))throw new Error('再試験の点数は0〜100で入力してください');
-    await DB.set('grades',`${i.name}_${cid}`,{studentId:i.name,courseId:cid,score:n,retake:n<60?rv:'',pass:pp?pp.value:'',final})}
+    const pp=f.querySelector(`select.pass[name="${i.name}__p"]`);const rt={};let prev=n;
+    RTK.forEach(([k,l],j)=>{const r=f.querySelector(`input.retake[name="${i.name}__r${j+1}"]`);const v=prev!==''&&prev<60&&r&&!r.disabled&&r.value!==''?Number(r.value):'';
+      if(v!==''&&(v<0||v>100))throw new Error(`${l}の点数は0〜100で入力してください`);rt[k]=v;prev=v});
+    await DB.set('grades',`${i.name}_${cid}`,{studentId:i.name,courseId:cid,score:n,...rt,pass:pp?pp.value:'',final})}
   if(final)await DB.update('courses',cid,{gradesFinal:true})}
 
 const FORM={
@@ -1864,7 +1866,11 @@ function absLv(x){const a=absRate(x);return a>=1/3?'ng':a>=1/4?'warn':''}
 function absNote(x){const lv=absLv(x);return lv==='ng'?' <span class="badge warn">受験資格なし</span>':lv==='warn'?' <span class="badge warn">注意</span>':''}
 // 教務規定 第12条：100点満点、60点以上が合格。80以上A、70〜79 B、60〜69 C、60未満 D
 // 試験：本試験(score)・再試験(retake)・最終合格(pass)。最終合格は担当の先生が付ける。付けていないときは点数から出す（60点以上で合格）
-const bestOf=g=>Math.max(Number(g&&g.score)||0,g&&g.retake!==''&&g.retake!=null?Number(g.retake):0);
+// 再試験は3回まで：再試験(retake)・再々試験(retake2)・再々再試験(retake3)。前の回が60点未満のときだけ受ける
+const RTK=[['retake','再試験'],['retake2','再々試験'],['retake3','再々再試験']];
+const hasV=v=>v!==''&&v!=null;
+const bestOf=g=>!g?0:Math.max(Number(g.score)||0,...RTK.map(([k])=>hasV(g[k])?Number(g[k]):0));
+const rtTxt=g=>!g?'':RTK.filter(([k])=>hasV(g[k])).map(([k,l])=>`${l} ${g[k]}点`).join(' → ');
 const passOf=g=>!g?'':g.pass||(g.score===''||g.score==null?'':bestOf(g)>=60?'合格':'不合格');
 const passTag=v=>v==='合格'?'<span class="badge ok">合格</span>':v==='不合格'?'<span class="badge warn">不合格</span>':'<span class="muted">—</span>';
 // その科目の受験資格（出欠・提出物・学納金）
@@ -1882,7 +1888,7 @@ V.record=async()=>{const pa=me.role==='parent';const [cs,att,gr]=await Promise.a
   return `${ng.length?`<div class="card flag"><h3>受験資格を失っている科目があります</h3><p>${ng.map(r=>esc(r.c.name)).join('、')}：欠席が3分の1以上です。担任の先生に相談してください。</p></div>`:''}
   <div class="card"><h3>${pa?`出欠（${esc(me.childName)}さん）`:'出欠・成績'}</h3><p class="muted" style="font-size:14px">${RULE25}</p><p class="muted" style="font-size:14px">${pa?'成績はこのページには出ません。学院から面談や郵送でお伝えします。':'成績は担当教員が確定した科目だけ表示します。60点以上が合格で、80点以上A・70〜79点B・60〜69点C・60点未満D（不合格）です。'}遅刻・早退は、合わせて3回で欠課1回と数えます（学生生活の規則）。</p>
   <table class="stack"><thead><tr><th>科目</th><th>担当</th><th>出席</th><th>欠席</th><th>出席率</th>${pa?'':'<th>成績</th>'}</tr></thead><tbody>
-  ${rs.map(({c,x,g})=>`<tr><td>${esc(c.name)}</td><td>${esc(c.teacher)}</td><td class="num">${x.p} / ${x.t}回</td><td class="num">${x.t-x.p}回${x.lt?`<div class="muted" style="font-size:13px">遅刻・早退 ${x.lt}回（3回で欠課1回）</div>`:''}${absNote(x)}</td><td>${meter(x.r)}</td>${pa?'':`<td>${g?gradeTag(g.score)+(g.retake!==''&&g.retake!=null?`<div style="font-size:14px">再試験 <b class="num">${esc(g.retake)}点</b></div>`:'')+`<div style="font-size:14px">最終：${passTag(passOf(g))}</div>`:'<span class="muted">未確定</span>'}</td>`}</tr>`).join('')}
+  ${rs.map(({c,x,g})=>`<tr><td>${esc(c.name)}</td><td>${esc(c.teacher)}</td><td class="num">${x.p} / ${x.t}回</td><td class="num">${x.t-x.p}回${x.lt?`<div class="muted" style="font-size:13px">遅刻・早退 ${x.lt}回（3回で欠課1回）</div>`:''}${absNote(x)}</td><td>${meter(x.r)}</td>${pa?'':`<td>${g?gradeTag(g.score)+(rtTxt(g)?`<div style="font-size:14px">${esc(rtTxt(g))}</div>`:'')+`<div style="font-size:14px">最終：${passTag(passOf(g))}</div>`:'<span class="muted">未確定</span>'}</td>`}</tr>`).join('')}
   </tbody></table></div>`};
 
 V.alerts=async()=>{const [ss,cs,att]=await Promise.all([DB.list('students'),DB.list('courses'),DB.list('attendance')]);const rows=[];
@@ -1980,9 +1986,11 @@ Object.assign(ACT,{pmaud(el){st.pmAud=el.dataset.a;render()},async mailoff(){awa
 document.addEventListener('toggle',e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||!d.matches('details.nitem')||!d.open||!me)return;const nid=d.dataset.nid;
   DB.set('noticeReads',me.uid+'_'+nid,{uid:me.uid,nid}).catch(()=>{});d.classList.remove('unread');d.querySelector('.dot')?.remove()},true);
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-act]');if(!el)return;try{await ACT[el.dataset.act](el)}catch(err){toast(err.message,true)}});
-document.addEventListener('input',e=>{const i=e.target.closest('form[data-form=grades] input.score');if(!i)return;const r=i.form.querySelector(`input.retake[name="${i.name}__r"]`);
-  if(r){const low=i.value!==''&&Number(i.value)<60;r.disabled=!low;r.placeholder=low?'':'—';if(!low)r.value=''}
-  const pp=i.form.querySelector(`select.pass[name="${i.name}__p"]`);if(pp){const best=Math.max(Number(i.value)||0,r&&r.value!==''?Number(r.value):0);pp.options[0].text=`（点数から：${i.value===''?'未入力':best>=60?'合格':'不合格'}）`}});
+document.addEventListener('input',e=>{const x=e.target.closest('form[data-form=grades] input.score,form[data-form=grades] input.retake');if(!x)return;const f=x.form,sid=x.name.split('__')[0];
+  const i=f.querySelector(`input.score[name="${sid}"]`);let prev=i.value,best=Number(i.value)||0;
+  RTK.forEach((_,j)=>{const r=f.querySelector(`input.retake[name="${sid}__r${j+1}"]`);if(!r)return;const open=prev!==''&&Number(prev)<60;r.disabled=!open;r.closest('.rt').hidden=!open;if(!open)r.value='';if(r.value!=='')best=Math.max(best,Number(r.value));prev=open?r.value:''});
+  const z=i.closest('td').parentNode.querySelector('.rt0');if(z)z.hidden=i.value!==''&&Number(i.value)<60;
+  const pp=f.querySelector(`select.pass[name="${sid}__p"]`);if(pp)pp.options[0].text=`（点数から：${i.value===''?'未入力':best>=60?'合格':'不合格'}）`});
 document.addEventListener('change',e=>{const r=e.target.closest('form[data-form=todo] input[name=scope]');if(r)r.form.dataset.scope=r.value;
   const kd=e.target.closest('form[data-form=staffmsg] input[name=kind]');if(kd)kd.form.dataset.kind=kd.value;
   const c=e.target.closest('form[data-form=staffmsg] input[name=to]');if(c){destFix(c.form);const f=c.form,ks=[...f.querySelectorAll('input[name=to]:checked')].map(x=>x.value),m=smsgMulti(ks),n=m.rcpt.filter(x=>x!==me.uid).length;
